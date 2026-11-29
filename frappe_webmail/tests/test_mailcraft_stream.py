@@ -338,7 +338,23 @@ def test_the_capability_says_correct_only_where_the_site_takes_corrections(monke
 	assert ms.session_parts(ACCOUNT)[1][ms.STREAM]["correct"] is True
 
 
-def test_the_set_method_is_unknown_without_the_key(box):
+def test_a_person_may_correct_wherever_the_tabs_are_with_no_site_key(monkeypatch):
+	"""The key nora_decide_mail_feedback is retired (29.11.2026, neoffice-maintenance#3474): absent or at 0, the tabs and the
+	migrated record field alone say whether a person may correct a tab."""
+	fake_db = SimpleNamespace(table_exists=lambda doctype: True, has_column=lambda doctype, column: True)
+	monkeypatch.setattr(frappe.local, "db", fake_db, raising=False)
+	monkeypatch.setattr(frappe.local, "conf", frappe._dict(), raising=False)
+	monkeypatch.setattr(ms, "enabled", lambda: True)
+	assert ms.corrections_enabled() is True
+	for value in (0, "0"):
+		frappe.local.conf["nora_decide_mail_feedback"] = value
+		assert ms.corrections_enabled() is True
+	monkeypatch.setattr(ms, "enabled", lambda: False)
+	assert ms.corrections_enabled() is False
+
+
+def test_the_set_method_is_unknown_where_the_tabs_are_off(box, monkeypatch):
+	monkeypatch.setattr(ms, "enabled", lambda: False)
 	with pytest.raises(jmap.JmapError) as error:
 		_correct((_ids(3)[0], "newsletter"))
 	assert error.value.type == "unknownMethod" and box.reads == [] and box.enqueued == []

@@ -22,7 +22,8 @@ This module is the part that reads the mailbox and keeps the answer:
   not offered, and the method answers `unknownMethod`.
 
 A person may correct a tab (19.11.2026, neoffice-maintenance#3142): `NeomailStream/set {accountId, corrections: [{id, stream,
-sender?}]}`, offered where the site also says `nora_decide_mail_feedback` = 1 (the capability then says `correct: true`). The
+sender?}]}`, offered wherever the tabs are (the capability then says `correct: true`; its own site key,
+`nora_decide_mail_feedback`, is retired since 29.11.2026, neoffice-maintenance#3474, and nothing reads it). The
 message moves at once (`source: person`), for this person and this mailbox; with `sender: true` (the person said yes to « the
 next ones from this sender too », as Gmail asks), so do this sender's other messages and the next ones. Both are kept in their
 NeoMail Setting of the mailbox (`sender_streams`: a hash of the sender's address, or `m:` and a hash of the message's place, and
@@ -39,7 +40,6 @@ from concurrent.futures import ThreadPoolExecutor, wait
 
 import frappe
 from frappe import _
-from frappe.utils import cint
 
 from frappe_webmail import mailcraft_jmap as jmap
 from frappe_webmail import stream
@@ -52,8 +52,7 @@ CACHE_S = 30 * 24 * 3600  # settled by the headers or the model: a message does 
 DEFAULT_CACHE_S = 3600  # settled by nothing: another look later, the model may have been away
 SOURCES = ("headers", "model", "default", "person")
 STREAMS = ("person", "notification", "newsletter")
-# A person's corrections: the site's key, the record field, how many choices (messages and senders) a mailbox keeps (the newest)
-CORRECT_KEY = "nora_decide_mail_feedback"
+# A person's corrections: the record field, how many choices (messages and senders) a mailbox keeps (the newest)
 PREFS_DOCTYPE = "NeoMail Setting"
 PREFS_FIELD = "sender_streams"
 MAX_PREFS = 1_000
@@ -69,10 +68,9 @@ def enabled():
 
 
 def corrections_enabled():
-	"""Whether a person may correct a tab here: the tabs, and `nora_decide_mail_feedback` = 1, and the record field migrated."""
-	return (
+	"""Whether a person may correct a tab here: the tabs, and the record field migrated (no site key since 29.11.2026)."""
+	return bool(
 		enabled()
-		and cint(frappe.conf.get(CORRECT_KEY))
 		and frappe.db.table_exists(PREFS_DOCTYPE)
 		and frappe.db.has_column(PREFS_DOCTYPE, PREFS_FIELD)
 	)
@@ -100,7 +98,7 @@ def message_key(folder, validity, uid):
 
 
 def _prefs(user, account_name):
-	"""{sender hash or message key: stream} of this person in this mailbox, {} without any or where the key is off."""
+	"""{sender hash or message key: stream} of this person in this mailbox, {} without any or where no one may correct."""
 	if not corrections_enabled():
 		return {}
 	value = frappe.db.get_value(PREFS_DOCTYPE, {"user": user, "account": account_name}, PREFS_FIELD)
