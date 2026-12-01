@@ -432,8 +432,8 @@ class TestMailCraftContacts(FrappeTestCase):
 		refused = self._set(READER, BOX, create={"chevrons": {"name": {"full": "Test <b> chevrons"}}})[1]
 		self.assertEqual(refused["created"], {})
 		self.assertEqual(refused["notCreated"]["chevrons"]["type"], "invalidProperties", refused)
-		# The reason names the characters: Frappe's strip_html cut "'<', '>'" out of it.
-		self.assertIn("'<'", refused["notCreated"]["chevrons"]["description"], refused)
+		# The reason names the characters (Frappe's strip_html cut "'<', '>'" out of it), as NeoMail leaves them shown.
+		self.assertIn("'\u2039'", refused["notCreated"]["chevrons"]["description"], refused)
 		self.assertEqual(frappe.db.count("Error Log", {"method": ["like", "MailCraft contacts%"]}), before)
 
 	def test_the_reason_loses_the_markup_and_keeps_the_characters_it_names(self):
@@ -444,7 +444,8 @@ class TestMailCraftContacts(FrappeTestCase):
 			"Only one Email ID is kept",
 		)
 		self.assertEqual(
-			_reason(ValueError("special characters like '<', '>'")), "special characters like '<', '>'"
+			_reason(ValueError("special characters like '<', '>'")),
+			"special characters like '\u2039', '\u203a'",
 		)
 
 	def test_queries_follow_rfc_8620(self):

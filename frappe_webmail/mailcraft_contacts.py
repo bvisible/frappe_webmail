@@ -329,11 +329,14 @@ IGNORED = {"@type", "version", "addressBookIds", "uid", "kind", "created", "upda
 # Markup in a message of the desk: a tag opens with a letter (or "/", "!--") right after "<". Frappe's strip_html takes
 # anything between "<" and ">", which turned the desk's "special characters like '<', '>'" into "like ''".
 MARKUP = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>", re.S)
+# NeoMail takes anything between "<" and ">" out of a server's reason too (`strip_tags` of its contacts' push): the
+# characters the reason names are written as the angle quotation marks that look like them (U+2039, U+203A), which it leaves.
+NAMED = str.maketrans({"<": "\u2039", ">": "\u203a"})
 
 
 def _reason(error):
 	"""The desk's message without its markup ("Only one <strong>Email ID</strong>…"), as NeoMail shows it."""
-	return MARKUP.sub("", str(error)).strip()[:200]
+	return MARKUP.sub("", str(error)).translate(NAMED).strip()[:200]
 
 
 def _refusal(error):
