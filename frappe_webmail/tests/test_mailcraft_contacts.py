@@ -14,7 +14,6 @@ Run with:
 """
 
 import json
-import unittest
 import uuid
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -426,15 +425,27 @@ class TestMailCraftContacts(FrappeTestCase):
 			"alpha@contacts.test",
 		)
 
-	@unittest.expectedFailure  # red on 01.12.2026: the desk's NameError ("<", ">" in a name) is answered serverFail and logged
 	def test_a_name_the_desk_refuses_is_refused_as_invalid_not_as_a_crash(self):
-		"""NeoMail retries a `serverFail` for ever and prints it raw; `invalidProperties` shows the desk's French reason once.
-		Remove the expectedFailure when `_refusal` maps the desk's NameError (a name with « < » or « > »)."""
+		"""NeoMail asks a `serverFail` again and prints it raw; `invalidProperties` shows the desk's reason once (red on
+		01.12.2026: the desk's NameError, a name with « < » or « > », was answered serverFail and logged)."""
 		before = frappe.db.count("Error Log", {"method": ["like", "MailCraft contacts%"]})
 		refused = self._set(READER, BOX, create={"chevrons": {"name": {"full": "Test <b> chevrons"}}})[1]
 		self.assertEqual(refused["created"], {})
 		self.assertEqual(refused["notCreated"]["chevrons"]["type"], "invalidProperties", refused)
+		# The reason names the characters: Frappe's strip_html cut "'<', '>'" out of it.
+		self.assertIn("'<'", refused["notCreated"]["chevrons"]["description"], refused)
 		self.assertEqual(frappe.db.count("Error Log", {"method": ["like", "MailCraft contacts%"]}), before)
+
+	def test_the_reason_loses_the_markup_and_keeps_the_characters_it_names(self):
+		from frappe_webmail.mailcraft_contacts import _reason
+
+		self.assertEqual(
+			_reason(ValueError("Only one <strong>Email ID</strong> is<!-- x --> kept")),
+			"Only one Email ID is kept",
+		)
+		self.assertEqual(
+			_reason(ValueError("special characters like '<', '>'")), "special characters like '<', '>'"
+		)
 
 	def test_queries_follow_rfc_8620(self):
 		self._as(LIMITED)

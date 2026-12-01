@@ -14,11 +14,12 @@ person offers them, their own first (by name), else the first shared with them, 
 """
 
 import hashlib
+import re
 from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import cint, strip_html
+from frappe.utils import cint
 
 from frappe_webmail import mailcraft_jmap as jmap
 
@@ -325,6 +326,16 @@ WRITABLE = {"name", "emails", "phones", "organizations", "titles"}
 IGNORED = {"@type", "version", "addressBookIds", "uid", "kind", "created", "updated"}
 
 
+# Markup in a message of the desk: a tag opens with a letter (or "/", "!--") right after "<". Frappe's strip_html takes
+# anything between "<" and ">", which turned the desk's "special characters like '<', '>'" into "like ''".
+MARKUP = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>", re.S)
+
+
+def _reason(error):
+	"""The desk's message without its markup ("Only one <strong>Email ID</strong>…"), as NeoMail shows it."""
+	return MARKUP.sub("", str(error)).strip()[:200]
+
+
 def _refusal(error):
 	"""A JMAP SetError for what stopped a card."""
 	if isinstance(error, frappe.PermissionError):
@@ -333,10 +344,11 @@ def _refusal(error):
 		return {"type": "notFound"}
 	if isinstance(error, frappe.LinkExistsError):
 		# The desk's rule: a contact that documents name is not deleted (Frappe says which).
-		return {"type": "forbidden", "description": strip_html(str(error)).strip()[:200]}
-	if isinstance(error, frappe.ValidationError | ValueError | TypeError):
-		# NeoMail shows it as it is: Frappe's messages carry markup ("Only one <strong>Email ID</strong>…").
-		return {"type": "invalidProperties", "description": strip_html(str(error)).strip()[:200]}
+		return {"type": "forbidden", "description": _reason(error)}
+	if isinstance(error, frappe.ValidationError | frappe.NameError | ValueError | TypeError):
+		# A name the desk refuses (frappe.NameError is no ValidationError: "<" or ">" in it, a name taken) is the card's
+		# fault like any other: NeoMail shows the reason once. As serverFail it was logged and asked again (01.12).
+		return {"type": "invalidProperties", "description": _reason(error)}
 	frappe.log_error("MailCraft contacts: a card could not be written", frappe.get_traceback())
 	return {"type": "serverFail"}
 
