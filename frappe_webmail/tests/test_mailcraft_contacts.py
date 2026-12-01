@@ -14,6 +14,7 @@ Run with:
 """
 
 import json
+import unittest
 import uuid
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -424,6 +425,16 @@ class TestMailCraftContacts(FrappeTestCase):
 			frappe.db.get_value("Contact Email", {"parent": self.alpha, "is_primary": 1}, "email_id"),
 			"alpha@contacts.test",
 		)
+
+	@unittest.expectedFailure  # red on 01.12.2026: the desk's NameError ("<", ">" in a name) is answered serverFail and logged
+	def test_a_name_the_desk_refuses_is_refused_as_invalid_not_as_a_crash(self):
+		"""NeoMail retries a `serverFail` for ever and prints it raw; `invalidProperties` shows the desk's French reason once.
+		Remove the expectedFailure when `_refusal` maps the desk's NameError (a name with « < » or « > »)."""
+		before = frappe.db.count("Error Log", {"method": ["like", "MailCraft contacts%"]})
+		refused = self._set(READER, BOX, create={"chevrons": {"name": {"full": "Test <b> chevrons"}}})[1]
+		self.assertEqual(refused["created"], {})
+		self.assertEqual(refused["notCreated"]["chevrons"]["type"], "invalidProperties", refused)
+		self.assertEqual(frappe.db.count("Error Log", {"method": ["like", "MailCraft contacts%"]}), before)
 
 	def test_queries_follow_rfc_8620(self):
 		self._as(LIMITED)
