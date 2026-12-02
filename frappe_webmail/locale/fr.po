@@ -118,12 +118,12 @@ msgstr "Une boîte partagée avec vous est configurée par son propriétaire."
 #. (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:144
 msgid "A mailbox that someone else owns and shares with them signs as the mailbox by default: its name and the company's main number. Checked, each person signs with their own name, job and numbers, from the mailbox's address. A mailbox that names a signature of its own keeps that one."
-msgstr "Une boîte partagée avec vous par son propriétaire signe par défaut au nom de la boîte : son nom et le numéro principal de l'entreprise. Si cette case est cochée, chaque personne signe à son propre nom, avec son poste et ses numéros, depuis l'adresse de la boîte. Une boîte qui indique une signature propre garde celle-ci."
+msgstr "Une boîte partagée avec vous par son propriétaire signe par défaut au nom de la boîte : son nom et le numéro principal de l'entreprise. Si cette case est cochée, chaque personne signe à son propre nom, avec son poste et ses numéros, depuis l'adresse de la boîte. Une boîte qui indique une signature propre garde celle-ci."
 
 #. Description of a DocType
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json
 msgid "A message a person put away in NeoMail until a chosen time (« Plus tard »): it waits in its mailbox's Snoozed folder and comes back to the folder it came from, unread, at that time."
-msgstr "Un message qu’une personne a mis de côté dans NeoMail jusqu’à une heure choisie (« Plus tard ») : il attend dans le dossier Plus tard de sa boîte et revient, non lu, dans le dossier d’où il venait, à cette heure-là."
+msgstr "Un message qu’une personne a mis de côté dans NeoMail jusqu’à une heure choisie (« Plus tard ») : il attend dans le dossier Plus tard de sa boîte et revient, non lu, dans le dossier d’où il venait, à cette heure-là."
 
 #: frappe_webmail/mailcraft_jmap.py:1696
 msgid "A message goes into one folder."
@@ -157,12 +157,12 @@ msgstr "Une personne qui a rédigé sa propre signature la conserve. Les autres 
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:359
 msgid "A picture under the signature, whatever its layout (a fair, an offer): a PNG, JPEG or GIF, uploaded as a public file. No picture, no banner."
-msgstr "Une image placée sous la signature, quelle que soit sa mise en page (un salon, une offre) : au format PNG, JPEG ou GIF, chargée comme fichier public. Sans image, pas de bannière."
+msgstr "Une image placée sous la signature, quelle que soit sa mise en page (un salon, une offre) : au format PNG, JPEG ou GIF, chargée comme fichier public. Sans image, pas de bannière."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AutomationsPanel.vue:254
 msgid "A short list of the new emails: sender, time, subject."
-msgstr "Une courte liste des nouveaux e-mails : expéditeur, heure, objet."
+msgstr "Une courte liste des nouveaux e-mails : expéditeur, heure, objet."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.py:36
 msgid "A signature cannot be given to someone else."
@@ -182,17 +182,17 @@ msgstr "Un dossier spécial garde son nom et sa place."
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:73
 msgid "A template that is not enabled is not used: people keep the signature they have."
-msgstr "Un modèle désactivé n'est pas utilisé : les personnes gardent la signature qu'elles ont."
+msgstr "Un modèle désactivé n'est pas utilisé : les personnes gardent la signature qu'elles ont."
 
 #: frappe_webmail/neomail_share.py:427
 #, python-brace-format
 msgid "About the e-mail \"{0}\""
-msgstr "À propos de l’e-mail « {0} »"
+msgstr "À propos de l’e-mail « {0} »"
 
 #: frappe_webmail/neomail_share.py:426
 #, python-brace-format
 msgid "About the e-mail \"{0}\" from {1}"
-msgstr "À propos de l’e-mail « {0} » de {1}"
+msgstr "À propos de l’e-mail « {0} » de {1}"
 
 #. Label of a Color field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:288
@@ -310,7 +310,7 @@ msgstr "Ajouter aux contacts"
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:543
 #, python-brace-format
 msgid "Add {0} to this message's channel in Synk?"
-msgstr "Ajouter {0} au canal de ce message dans Synk ?"
+msgstr "Ajouter {0} au canal de ce message dans Synk ?"
 
 #. Label of a Section Break field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:328
@@ -364,7 +364,7 @@ msgstr "Toutes les boîtes"
 
 #: frappe_webmail/public/js/signature_builder.js:203
 msgid "All the settings: logo, font, small print, banner"
-msgstr "Tous les réglages : logo, police, mention de confidentialité, bandeau"
+msgstr "Tous les réglages : logo, police, mention de confidentialité, bandeau"
 
 #: frappe_webmail/attachments.py:160 frappe_webmail/neomail_attachments.py:870
 msgid "Already among the scanned documents"
@@ -416,7 +416,7 @@ msgstr "Une icône devant chaque numéro et adresse"
 
 #: frappe_webmail/public/js/mail_team.js:480
 msgid "Another mailbox? Your administrator adds it in Settings › Mail."
-msgstr "Une autre boîte ? Votre administrateur l'ajoute dans Paramètres › Courrier."
+msgstr "Une autre boîte ? Votre administrateur l'ajoute dans Paramètres › Courrier."
 
 #: frappe_webmail/mail_team.py:91 frappe_webmail/mail_team.py:95
 #: frappe_webmail/public/js/mail_team.js:95
@@ -425,12 +425,12 @@ msgstr "Un autre fournisseur"
 
 #: frappe_webmail/mail_team.py:466
 msgid "Another provider's servers are set by the mailbox's owner: add it for yourself, or choose Neoservice, Google or Microsoft."
-msgstr "Les serveurs d'un autre fournisseur sont fixés par le propriétaire de la boîte : ajoutez-la pour vous, ou choisissez Neoservice, Google ou Microsoft."
+msgstr "Les serveurs d'un autre fournisseur sont fixés par le propriétaire de la boîte : ajoutez-la pour vous, ou choisissez Neoservice, Google ou Microsoft."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AgentPanel.vue:448
 msgid "Any invoices to process in this mailbox?"
-msgstr "Des factures à traiter dans cette boîte ?"
+msgstr "Des factures à traiter dans cette boîte ?"
 
 #: frontend/src/components/AgentPanel.vue:86
 msgid "Applied"
@@ -477,32 +477,32 @@ msgstr "Dossier d'archives"
 #: frontend/src/components/FolderTree.vue:922
 #, python-brace-format
 msgid "Are you sure you want to delete the folder '{0}'? This action cannot be undone."
-msgstr "Êtes-vous sûr(e) de vouloir supprimer le dossier « {0} » ? Cette action est irréversible."
+msgstr "Êtes-vous sûr(e) de vouloir supprimer le dossier « {0} » ? Cette action est irréversible."
 
 #: frontend/src/components/EmailComposer.vue:797
 msgid "Are you sure you want to delete this draft?"
-msgstr "Voulez-vous vraiment supprimer ce brouillon ?"
+msgstr "Voulez-vous vraiment supprimer ce brouillon ?"
 
 #: frontend/src/pages/Webmail.vue:1490
 msgid "Are you sure you want to delete this email?"
-msgstr "Voulez-vous vraiment supprimer cet email ?"
+msgstr "Voulez-vous vraiment supprimer cet email ?"
 
 #: frontend/src/components/SignatureEditor.vue:477
 msgid "Are you sure you want to delete this signature?"
-msgstr "Voulez-vous vraiment supprimer cette signature ?"
+msgstr "Voulez-vous vraiment supprimer cette signature ?"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:279
 msgid "Are you sure you want to disconnect OAuth? You will need to reconnect to use this account."
-msgstr "Êtes-vous sûr de vouloir déconnecter OAuth ? Vous devrez vous reconnecter pour utiliser ce compte."
+msgstr "Êtes-vous sûr de vouloir déconnecter OAuth ? Vous devrez vous reconnecter pour utiliser ce compte."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/FolderTree.vue:889
 msgid "Are you sure you want to permanently delete all emails in this folder? This action cannot be undone."
-msgstr "Êtes-vous sûr(e) de vouloir supprimer définitivement tous les e-mails de ce dossier ? Cette action est irréversible."
+msgstr "Êtes-vous sûr(e) de vouloir supprimer définitivement tous les e-mails de ce dossier ? Cette action est irréversible."
 
 #: frontend/src/pages/Webmail.vue:2060
 msgid "Are you sure you want to permanently delete this email? This action cannot be undone."
-msgstr "Êtes-vous sûr(e) de vouloir supprimer définitivement cet e-mail ? Cette action est irréversible."
+msgstr "Êtes-vous sûr(e) de vouloir supprimer définitivement cet e-mail ? Cette action est irréversible."
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
@@ -527,7 +527,7 @@ msgstr "Demander à Nora"
 
 #: frontend/src/components/AgentPanel.vue:70
 msgid "Ask Nora about this mailbox: invoices to process, recurring jobs, searches. Nothing is sent without your approval."
-msgstr "Interrogez-moi sur cette boîte mail : factures à traiter, automatisations, recherches. Rien n'est envoyé sans votre validation."
+msgstr "Interrogez-moi sur cette boîte mail : factures à traiter, automatisations, recherches. Rien n'est envoyé sans votre validation."
 
 #: frontend/src/components/AgentPanel.vue:304
 msgid "Ask Nora about this mailbox…"
@@ -535,7 +535,7 @@ msgstr "Interrogez-moi sur cette boîte mail…"
 
 #: frontend/src/components/AgentPanel.vue:63
 msgid "Ask Nora about this message: summarise it, decide what to answer, draft the reply. Nothing is sent without your approval."
-msgstr "Interrogez-moi sur ce message : le résumer, décider de la réponse à donner, la rédiger. Rien n'est envoyé sans votre validation."
+msgstr "Interrogez-moi sur ce message : le résumer, décider de la réponse à donner, la rédiger. Rien n'est envoyé sans votre validation."
 
 #: frontend/src/components/AgentPanel.vue:303
 msgid "Ask Nora about this message…"
@@ -675,7 +675,7 @@ msgstr "Cci"
 
 #: frontend/src/components/EmailComposer.vue:64
 msgid "Bcc:"
-msgstr "Cci :"
+msgstr "Cci :"
 
 #: frontend/src/components/EmailComposer.vue:68
 msgid "Blind copy..."
@@ -765,12 +765,12 @@ msgstr "Cc"
 
 #: frontend/src/components/EmailComposer.vue:52
 msgid "Cc:"
-msgstr "Cc :"
+msgstr "Cc :"
 
 #: frontend/src/components/EmailViewer.vue:137
 #, python-brace-format
 msgid "Cc: {0}"
-msgstr "Cc : {0}"
+msgstr "Cc : {0}"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
@@ -949,7 +949,7 @@ msgstr "Connexion réussie"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:228
 msgid "Connection successful! Both IMAP and SMTP are working."
-msgstr "Connexion réussie ! IMAP et SMTP fonctionnent."
+msgstr "Connexion réussie ! IMAP et SMTP fonctionnent."
 
 #. Label of a Check field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:268
@@ -1078,12 +1078,12 @@ msgstr ""
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:627
 #: frontend/src/components/EmailComposer.vue:498
 msgid "Date:"
-msgstr "Date :"
+msgstr "Date :"
 
 #: frappe_webmail/neomail_share.py:553
 #, python-brace-format
 msgid "Date: {0}"
-msgstr "Date : {0}"
+msgstr "Date : {0}"
 
 #: frontend/src/components/SignatureEditor.vue:29
 msgid "Default"
@@ -1117,7 +1117,7 @@ msgstr "Supprimer le dossier"
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:254
 #, python-brace-format
 msgid "Delete all the mail in {0} for good?"
-msgstr "Supprimer définitivement tout le courrier de {0} ?"
+msgstr "Supprimer définitivement tout le courrier de {0} ?"
 
 #: frontend/src/components/EmailComposer.vue:31
 msgid "Delete draft"
@@ -1132,7 +1132,7 @@ msgstr "Erreur de suppression"
 #: frontend/src/components/FilterManager.vue:391
 #, python-brace-format
 msgid "Delete filter \"{0}\"?"
-msgstr "Supprimer le filtre « {0} » ?"
+msgstr "Supprimer le filtre « {0} » ?"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/FolderTree.vue:343
@@ -1149,12 +1149,12 @@ msgstr "Supprimer définitivement"
 #: frontend/src/components/AutomationsPanel.vue:416
 #, python-brace-format
 msgid "Delete the automation « {0} »?"
-msgstr "Supprimer l’automatisation « {0} » ?"
+msgstr "Supprimer l’automatisation « {0} » ?"
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:252
 #, python-brace-format
 msgid "Delete the folder {0}?"
-msgstr "Supprimer le dossier {0} ?"
+msgstr "Supprimer le dossier {0} ?"
 
 #: frontend/src/components/AgentPanel.vue:119
 msgid "Delivery"
@@ -1265,7 +1265,7 @@ msgstr "Terminé."
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:265
 msgid "Done: NeoMail shows it at its next Send/Receive."
-msgstr "Terminé : NeoMail l’affichera à son prochain Envoyer/Recevoir."
+msgstr "Terminé : NeoMail l’affichera à son prochain Envoyer/Recevoir."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:617
 #: frontend/src/components/EmailComposer.vue:317
@@ -1321,7 +1321,7 @@ msgstr "Déposez des fichiers ici ou cliquez pour parcourir"
 #. Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:76
 msgid "Each message marked done in this mailbox (by its Message-ID): the folder it came from, when, and what its row said."
-msgstr "Chaque message marqué comme traité dans cette boîte (par son Message-ID) : le dossier d'où il venait, quand, et ce qu'en disait sa ligne."
+msgstr "Chaque message marqué comme traité dans cette boîte (par son Message-ID) : le dossier d'où il venait, quand, et ce qu'en disait sa ligne."
 
 #: frappe_webmail/public/js/signature_builder.js:467
 msgid "Each person may keep their own signature"
@@ -1457,7 +1457,7 @@ msgstr "Email envoyé avec succès"
 
 #: frontend/src/components/EmailComposer.vue:770
 msgid "Email sent!"
-msgstr "Email envoyé !"
+msgstr "Email envoyé !"
 
 # no opinion on purpose: a provider's name, the same in every language
 #. Option for the 'Provider preset' (Select) field in DocType 'Webmail Account'
@@ -1624,7 +1624,7 @@ msgstr "Erreur lors de la mise à jour des e-mails"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:250
 msgid "Errors:"
-msgstr "Erreurs :"
+msgstr "Erreurs :"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:638
 #: frontend/src/components/AgentPanel.vue:1150
@@ -1670,19 +1670,19 @@ msgstr ""
 
 #: frontend/src/components/FilterManager.vue:110
 msgid "Ex: Newsletters"
-msgstr "Ex : Newsletters"
+msgstr "Ex : Newsletters"
 
 #: frontend/src/components/FilterManager.vue:149
 msgid "Ex: [SPAM]"
-msgstr "Ex : [SPAM]"
+msgstr "Ex : [SPAM]"
 
 #: frontend/src/components/FilterManager.vue:140
 msgid "Ex: me@example.com"
-msgstr "Ex : moi@exemple.com"
+msgstr "Ex : moi@exemple.com"
 
 #: frontend/src/components/FilterManager.vue:131
 msgid "Ex: newsletter@"
-msgstr "Ex : newsletter@"
+msgstr "Ex : newsletter@"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/FolderTree.vue:62
@@ -1724,17 +1724,17 @@ msgstr "Échec"
 #: frontend/src/components/AttachmentPicker.vue:989
 #, python-brace-format
 msgid "Failed to attach file: {0}"
-msgstr "Échec de l'ajout de la pièce jointe : {0}"
+msgstr "Échec de l'ajout de la pièce jointe : {0}"
 
 #: frappe_webmail/utils/imap_client.py:316
 #, python-brace-format
 msgid "Failed to connect to IMAP server: {0}"
-msgstr "Échec de connexion au serveur IMAP : {0}"
+msgstr "Échec de connexion au serveur IMAP : {0}"
 
 #: frappe_webmail/webmail_api.py:4247
 #, python-brace-format
 msgid "Failed to generate PDF: {0}"
-msgstr "Échec de la génération du PDF : {0}"
+msgstr "Échec de la génération du PDF : {0}"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:521
 #: frontend/src/components/EmailViewer.vue:813
@@ -1757,12 +1757,12 @@ msgstr "Échec du rafraîchissement du jeton OAuth"
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.py:279
 #, python-brace-format
 msgid "Failed to refresh OAuth token: {0}"
-msgstr "Échec du rafraîchissement du jeton OAuth : {0}"
+msgstr "Échec du rafraîchissement du jeton OAuth : {0}"
 
 #: frappe_webmail/webmail_api.py:1727
 #, python-brace-format
 msgid "Failed to send email: {0}"
-msgstr "Échec de l'envoi de l'email : {0}"
+msgstr "Échec de l'envoi de l'email : {0}"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:271
 msgid "Failed to test connection. Please check your settings."
@@ -1772,7 +1772,7 @@ msgstr "Échec du test de connexion. Veuillez vérifier vos paramètres."
 #: frontend/src/components/AutomationsPanel.vue:385
 #, python-brace-format
 msgid "Failed: {0}"
-msgstr "Échec : {0}"
+msgstr "Échec : {0}"
 
 #: frontend/src/components/AutomationsPanel.vue:69
 msgid "Failing"
@@ -1905,7 +1905,7 @@ msgstr ""
 
 #: frappe_webmail/public/js/signature_builder.js:429
 msgid "For example: Support"
-msgstr "Par exemple : Support"
+msgstr "Par exemple : Support"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:334
 msgid "Forget my style"
@@ -1977,12 +1977,12 @@ msgstr "De — adresse expéditeur"
 #: frontend/src/components/EmailComposer.vue:497
 #: frontend/src/components/FilterManager.vue:37
 msgid "From:"
-msgstr "De :"
+msgstr "De :"
 
 #: frappe_webmail/neomail_share.py:551
 #, python-brace-format
 msgid "From: {0}"
-msgstr "De : {0}"
+msgstr "De : {0}"
 
 #. Label of a Check field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:172
@@ -2013,7 +2013,7 @@ msgstr "Allemand"
 #: frappe_webmail/neomail_folders.py:60
 #, python-brace-format
 msgid "Give the folder a name, without « {0} »."
-msgstr "Donnez un nom au dossier, sans « {0} »."
+msgstr "Donnez un nom au dossier, sans « {0} »."
 
 #: frappe_webmail/public/js/signature_builder.js:680
 msgid "Give the model a name."
@@ -2034,7 +2034,7 @@ msgstr "Gmail"
 
 #: frappe_webmail/public/js/mail_team.js:82
 msgid "Gmail or Google Workspace. The person signs in once at Google: no password here."
-msgstr "Gmail ou Google Workspace. La personne se connecte une seule fois chez Google : aucun mot de passe ici."
+msgstr "Gmail ou Google Workspace. La personne se connecte une seule fois chez Google : aucun mot de passe ici."
 
 #: frappe_webmail/mail_team.py:90 frappe_webmail/public/js/mail_team.js:81
 msgid "Google"
@@ -2107,7 +2107,7 @@ msgstr "Accueil"
 
 #: frappe_webmail/public/js/mail_team.js:166
 msgid "How does it sign in?"
-msgstr "Comment se connecte-t-elle ?"
+msgstr "Comment se connecte-t-elle ?"
 
 #: frappe_webmail/public/js/signature_builder.js:541
 msgid "How it is seen"
@@ -2191,7 +2191,7 @@ msgstr "Serveur IMAP"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:238
 msgid "IMAP: Connected successfully"
-msgstr "IMAP : Connexion réussie"
+msgstr "IMAP : Connexion réussie"
 
 #: frontend/src/components/AgentPanel.vue:98
 msgid "Ignore"
@@ -2209,7 +2209,7 @@ msgstr "Image"
 #: frontend/src/components/EmailComposer.vue:581
 #: frontend/src/components/SignatureEditor.vue:416
 msgid "Image URL:"
-msgstr "URL de l'image :"
+msgstr "URL de l'image :"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
@@ -2263,13 +2263,13 @@ msgstr "En pixels, de 60 à 240."
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:303
 msgid "In place of the company's logo: a PNG, JPEG or GIF among the public files. Mail clients do not show a vector logo, and dark letters on a transparent picture disappear when the reader's mail is dark: a logo on a light background stays readable."
-msgstr "À la place du logo de la société : une image PNG, JPEG ou GIF parmi les fichiers publics. Les clients de messagerie n'affichent pas de logo vectoriel, et les lettres sombres sur une image transparente disparaissent lorsque la messagerie du destinataire est en mode sombre : un logo sur fond clair reste lisible."
+msgstr "À la place du logo de la société : une image PNG, JPEG ou GIF parmi les fichiers publics. Les clients de messagerie n'affichent pas de logo vectoriel, et les lettres sombres sur une image transparente disparaissent lorsque la messagerie du destinataire est en mode sombre : un logo sur fond clair reste lisible."
 
 #. Description of the 'Photo' (Check) field in DocType 'Email Signature
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:246
 msgid "In the Photo left layout, for the people who agree to show theirs: each person chooses in their own signature settings."
-msgstr "Dans la mise en page « Photo à gauche », pour les personnes qui acceptent de montrer la leur : chacun choisit dans ses propres paramètres de signature."
+msgstr "Dans la mise en page « Photo à gauche », pour les personnes qui acceptent de montrer la leur : chacun choisit dans ses propres paramètres de signature."
 
 #. Label of a Section Break field in DocType 'Email Signature Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:31
@@ -2331,7 +2331,7 @@ msgstr "Numéro de port SMTP invalide"
 #: frappe_webmail/mail_team.py:319
 #, python-brace-format
 msgid "Invalid email address: {0}"
-msgstr "Adresse email invalide : {0}"
+msgstr "Adresse email invalide : {0}"
 
 #: frappe_webmail/webmail_api.py:299
 msgid "Invalid or expired OAuth state"
@@ -2366,7 +2366,7 @@ msgstr "Par défaut"
 #: frappe_webmail/public/js/mail_team.js:334
 #, python-brace-format
 msgid "It does not sign in: {0}"
-msgstr "Elle ne se connecte pas : {0}"
+msgstr "Elle ne se connecte pas : {0}"
 
 #: frontend/src/components/EmailComposer.vue:102
 #: frontend/src/components/SignatureEditor.vue:135
@@ -2449,13 +2449,13 @@ msgstr "Apprendre mon style d’écriture à partir de mes e-mails envoyés"
 
 #: frappe_webmail/public/js/mail_team.js:201
 msgid "Leave it empty for a mailbox of their own. Each person named here sees it in their NeoMail; its owner sees who reads it."
-msgstr "Laissez vide pour une boîte personnelle. Chaque personne citée ici la voit dans son NeoMail ; son propriétaire voit qui la lit."
+msgstr "Laissez vide pour une boîte personnelle. Chaque personne citée ici la voit dans son NeoMail ; son propriétaire voit qui la lit."
 
 #. Description of the 'SMTP Password' (Password) field in DocType 'Webmail
 #. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:264
 msgid "Left empty: the IMAP password. The same address signs in to both servers at most providers."
-msgstr "Laissé vide : le mot de passe IMAP. La même adresse permet de se connecter aux deux serveurs chez la plupart des fournisseurs."
+msgstr "Laissé vide : le mot de passe IMAP. La même adresse permet de se connecter aux deux serveurs chez la plupart des fournisseurs."
 
 #: frappe_webmail/public/js/signature_builder.js:543
 msgid "Light"
@@ -2470,7 +2470,7 @@ msgstr "Lien"
 #: frontend/src/components/EmailComposer.vue:546
 #: frontend/src/components/SignatureEditor.vue:409
 msgid "Link URL:"
-msgstr "URL du lien :"
+msgstr "URL du lien :"
 
 #: frappe_webmail/webmail_api.py:3012
 msgid "Link already exists"
@@ -2604,7 +2604,7 @@ msgstr "Courrier"
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:277
 msgid "Mail clients load no font of the web: Karla shows where the reader has it, Helvetica or Arial elsewhere."
-msgstr "Les clients de messagerie ne chargent aucune police du web : Karla s'affiche là où le destinataire l'a installée, Helvetica ou Arial ailleurs."
+msgstr "Les clients de messagerie ne chargent aucune police du web : Karla s'affiche là où le destinataire l'a installée, Helvetica ou Arial ailleurs."
 
 #: frontend/src/pages/Webmail.vue:187 frontend/src/pages/Webmail.vue:188
 msgid "Mail settings"
@@ -2630,7 +2630,7 @@ msgstr "Action principale"
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:544
 #, python-brace-format
 msgid "Make a private channel in Synk with {0} about this message?"
-msgstr "Créer un canal privé dans Synk avec {0} à propos de ce message ?"
+msgstr "Créer un canal privé dans Synk avec {0} à propos de ce message ?"
 
 #: frontend/src/components/SignatureEditor.vue:4
 msgid "Manage signatures"
@@ -2843,7 +2843,7 @@ msgstr "NeoMail n’est pas proposé sur ce site."
 #: frappe_webmail/mail_team.py:347 frappe_webmail/public/js/mail_team.js:253
 #, python-brace-format
 msgid "Neoffice could not look up where {0} receives its mail: try again in a moment."
-msgstr "Neoffice n'a pas pu trouver chez qui {0} reçoit son courrier : réessayez dans un instant."
+msgstr "Neoffice n'a pas pu trouver chez qui {0} reçoit son courrier : réessayez dans un instant."
 
 #: frappe_webmail/mail_team.py:94 frappe_webmail/public/js/mail_team.js:74
 msgid "Neoservice e-mail"
@@ -2940,11 +2940,11 @@ msgstr "Prochaine tentative (UTC)"
 
 #: frappe_webmail/public/js/mail_team.js:273
 msgid "Next: the password and the two servers. Neoffice tries them before adding."
-msgstr "Ensuite : le mot de passe et les deux serveurs. Neoffice les teste avant d'ajouter."
+msgstr "Ensuite : le mot de passe et les deux serveurs. Neoffice les teste avant d'ajouter."
 
 #: frappe_webmail/public/js/mail_team.js:270
 msgid "Next: the person signs in once at their provider and says yes, from « My mail »."
-msgstr "Ensuite : la personne se connecte une fois chez son fournisseur et confirme depuis « Mon courrier »."
+msgstr "Ensuite : la personne se connecte une fois chez son fournisseur et confirme depuis « Mon courrier »."
 
 #: frontend/src/components/AutomationsPanel.vue:34
 msgid "No automation yet. Create one below — Nora will check this mailbox on schedule."
@@ -3025,7 +3025,7 @@ msgstr "Aucun résultat dans {0}"
 
 #: frappe_webmail/public/js/signature_builder.js:715
 msgid "No model of the company applies to you: your messages carry your own signature, if you wrote one in the webmail."
-msgstr "Aucun modèle de la société ne vous concerne : vos messages portent votre propre signature, si vous en avez rédigé une dans le webmail."
+msgstr "Aucun modèle de la société ne vous concerne : vos messages portent votre propre signature, si vous en avez rédigé une dans le webmail."
 
 #: frappe_webmail/neomail_share.py:324
 msgid "No one else on this message is in your Synk workspace."
@@ -3042,7 +3042,7 @@ msgstr "Aucune autorisation pour lire {0}"
 
 #: frontend/src/components/SignatureEditor.vue:50
 msgid "No photo of you was found: add one in My Settings."
-msgstr "Aucune photo de vous n'a été trouvée : ajoutez-en une dans « Mes paramètres »."
+msgstr "Aucune photo de vous n'a été trouvée : ajoutez-en une dans « Mes paramètres »."
 
 #: frontend/src/components/AdvancedSearch.vue:113
 msgid "No results found"
@@ -3054,16 +3054,16 @@ msgstr "Aucune signature"
 
 #: frappe_webmail/public/js/signature_builder.js:404
 msgid "No user group yet: make one in User Group, then come back."
-msgstr "Aucun groupe d'utilisateurs pour l'instant : créez-en un dans Groupe d'utilisateurs, puis revenez ici."
+msgstr "Aucun groupe d'utilisateurs pour l'instant : créez-en un dans Groupe d'utilisateurs, puis revenez ici."
 
 #: frappe_webmail/public/js/signature_builder.js:640
 #, python-brace-format
 msgid "No {0} on their record"
-msgstr "Manque sur sa fiche : {0}"
+msgstr "Manque sur sa fiche : {0}"
 
 #: frappe_webmail/public/js/signature_builder.js:621
 msgid "Nobody yet: choose whom it is given to."
-msgstr "Personne pour l'instant : choisissez à qui il est donné."
+msgstr "Personne pour l'instant : choisissez à qui il est donné."
 
 #: frontend/src/components/AgentPanel.vue:144
 msgid "None yet."
@@ -3157,7 +3157,7 @@ msgstr "Nora oubliera ce qu'elle a appris de votre manière d'écrire et n'appre
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:321
 msgid "Nora will prepare replies to your e-mails in your way of writing, learnt from your sent e-mails. She never sends anything: you choose, change and send."
-msgstr "Nora préparera des réponses à vos e-mails à votre manière d'écrire, apprise de vos e-mails envoyés. Elle n'envoie jamais rien : c'est vous qui choisissez, modifiez et envoyez."
+msgstr "Nora préparera des réponses à vos e-mails à votre manière d'écrire, apprise de vos e-mails envoyés. Elle n'envoie jamais rien : c'est vous qui choisissez, modifiez et envoyez."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:638
 #: frontend/src/components/AgentPanel.vue:699
@@ -3262,7 +3262,7 @@ msgstr "OAuth déconnecté avec succès."
 #: frappe_webmail/webmail_api.py:291
 #, python-brace-format
 msgid "OAuth error: {0}"
-msgstr "Erreur OAuth : {0}"
+msgstr "Erreur OAuth : {0}"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.py:229
 msgid "OAuth token expired. Please reconnect your account."
@@ -3298,16 +3298,16 @@ msgstr "Sur une boîte partagée, chacun signe à son nom"
 #: frontend/src/components/EmailComposer.vue:470
 #, python-brace-format
 msgid "On {0}, {1} wrote:"
-msgstr "Le {0}, {1} a écrit :"
+msgstr "Le {0}, {1} a écrit :"
 
 #: frappe_webmail/public/js/mail_team.js:527
 #, python-brace-format
 msgid "Once connected, {0} will read this mailbox too. Connect it?"
-msgstr "Une fois connectée, {0} lira aussi cette boîte. La connecter maintenant ?"
+msgstr "Une fois connectée, {0} lira aussi cette boîte. La connecter maintenant ?"
 
 #: frappe_webmail/public/js/signature_builder.js:263
 msgid "One model for each group of people: give it to roles, a user group, a department or the whole company. Each person gets it filled from their own record."
-msgstr "Un modèle par groupe de personnes : attribuez-le à des rôles, à un groupe d'utilisateurs, à un département ou à toute la société. Chaque personne le reçoit rempli à partir de sa propre fiche."
+msgstr "Un modèle par groupe de personnes : attribuez-le à des rôles, à un groupe d'utilisateurs, à un département ou à toute la société. Chaque personne le reçoit rempli à partir de sa propre fiche."
 
 #: frappe_webmail/neomail_folders.py:75
 msgid "Only Trash and Junk Email are emptied."
@@ -3428,7 +3428,7 @@ msgstr "Ouvrir le webmail pour en ajouter une"
 #: frappe_webmail/neomail_attachments.py:647
 #, python-brace-format
 msgid "Opened in {0}: {1}"
-msgstr "Ouvert dans {0} : {1}"
+msgstr "Ouvert dans {0} : {1}"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:617
 #: frontend/src/components/AttachmentPicker.vue:485
@@ -3456,7 +3456,7 @@ msgstr "Outlook"
 
 #: frappe_webmail/public/js/mail_team.js:89
 msgid "Outlook or Microsoft 365. The person signs in once at Microsoft: no password here."
-msgstr "Outlook ou Microsoft 365. La personne se connecte une seule fois chez Microsoft : aucun mot de passe ici."
+msgstr "Outlook ou Microsoft 365. La personne se connecte une seule fois chez Microsoft : aucun mot de passe ici."
 
 #. Label of a Link field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:73
@@ -3511,7 +3511,7 @@ msgstr "Les personnes peuvent utiliser leur propre signature à la place."
 #: frontend/src/pages/Webmail.vue:2151
 #, python-brace-format
 msgid "Permanently delete {0} emails? This action cannot be undone."
-msgstr "Supprimer définitivement {0} e-mails ? Cette action est irréversible."
+msgstr "Supprimer définitivement {0} e-mails ? Cette action est irréversible."
 
 #. Label of a Check field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:191
@@ -3881,7 +3881,7 @@ msgstr "Racine"
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:150
 #, python-brace-format
 msgid "Row {0}: the address of a social link must start with https://"
-msgstr "Ligne {0} : l'adresse d'un lien social doit commencer par https://"
+msgstr "Ligne {0} : l'adresse d'un lien social doit commencer par https://"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:49
@@ -3936,7 +3936,7 @@ msgstr "Serveur SMTP"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:244
 msgid "SMTP: Connected successfully"
-msgstr "SMTP : Connexion réussie"
+msgstr "SMTP : Connexion réussie"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:66
@@ -4014,7 +4014,7 @@ msgstr "Enregistrement…"
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:223
 msgid "Say in a few words what the banner shows: it is what a recipient reads where the picture is not."
-msgstr "Indiquez en quelques mots ce que montre la bannière : c'est ce que lit le destinataire là où l'image ne s'affiche pas."
+msgstr "Indiquez en quelques mots ce que montre la bannière : c'est ce que lit le destinataire là où l'image ne s'affiche pas."
 
 #: frappe_webmail/scans.py:56
 msgid "Scanned documents are not available on this instance"
@@ -4161,7 +4161,7 @@ msgstr "Envoyé aux scans de documents : la lecture prend environ une minute"
 #. Description of the 'Active Key' (Data) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:139
 msgid "Set while the message waits: one waiting record per person, mailbox and message."
-msgstr "Définie tant que le message attend : un seul enregistrement en attente par personne, boîte et message."
+msgstr "Définie tant que le message attend : un seul enregistrement en attente par personne, boîte et message."
 
 #: frappe_webmail/public/js/mail_team.js:457 frontend/src/pages/Webmail.vue:642
 msgid "Settings"
@@ -4266,13 +4266,13 @@ msgstr "Voir l'original"
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:209
 msgid "Shown in everyone's signature in place of their own address: the company's general address, for example. Empty: each person's own."
-msgstr "Affichée dans la signature de tout le monde à la place de sa propre adresse : l'adresse générale de la société, par exemple. Vide : celle de chaque personne."
+msgstr "Affichée dans la signature de tout le monde à la place de sa propre adresse : l'adresse générale de la société, par exemple. Vide : celle de chaque personne."
 
 #. Description of the 'Disclaimer' (Small Text) field in DocType 'Email
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:331
 msgid "Shown under the signature, in small print, when Disclaimer is ticked above."
-msgstr "Affichée sous la signature, en petits caractères, lorsque « Mention légale » est cochée ci-dessus."
+msgstr "Affichée sous la signature, en petits caractères, lorsque « Mention légale » est cochée ci-dessus."
 
 #. Label of a Check field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:326
@@ -4359,7 +4359,7 @@ msgstr "Liens sociaux"
 #. 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:184
 msgid "Some servers sign a mailbox in with something other than its address: a username, an account number. Used for IMAP and SMTP."
-msgstr "Certains serveurs identifient une boîte aux lettres autrement que par son adresse : un nom d'utilisateur, un numéro de compte. Utilisé pour IMAP et SMTP."
+msgstr "Certains serveurs identifient une boîte aux lettres autrement que par son adresse : un nom d'utilisateur, un numéro de compte. Utilisé pour IMAP et SMTP."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:521
 #: frontend/src/components/EmailViewer.vue:917
@@ -4372,7 +4372,7 @@ msgstr ""
 #: frontend/src/components/EmailList.vue:19
 #, python-brace-format
 msgid "Sort: {0}"
-msgstr "Trier : {0}"
+msgstr "Trier : {0}"
 
 #: frontend/src/utils/folderNames.js:29
 msgctxt "Mail folder"
@@ -4446,7 +4446,7 @@ msgstr "Sujet contient…"
 #: frontend/src/components/EmailComposer.vue:499
 #: frontend/src/components/FilterManager.vue:43
 msgid "Subject:"
-msgstr "Objet :"
+msgstr "Objet :"
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:226
 msgid "Success"
@@ -4577,7 +4577,7 @@ msgstr "Le Drive n'est pas installé sur cette instance"
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:195
 msgid "The Employee's cell number, else the User's mobile: often a private number, so it is off unless the company wants it."
-msgstr "Le numéro de mobile de l'employé, sinon celui de l'utilisateur : souvent un numéro privé, il reste désactivé sauf si la société le souhaite."
+msgstr "Le numéro de mobile de l'employé, sinon celui de l'utilisateur : souvent un numéro privé, il reste désactivé sauf si la société le souhaite."
 
 #. Description of the 'Phone' (Check) field in DocType 'Email Signature
 #. Template'
@@ -4588,7 +4588,7 @@ msgstr "Le téléphone de l'utilisateur, sinon le numéro principal de la socié
 #. Description of the 'Mailbox' (Data) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:33
 msgid "The Webmail Account the lists are of; * for the person's rules and categories."
-msgstr "Le compte webmail auquel appartiennent ces listes ; * pour les règles et catégories personnelles de l'utilisateur."
+msgstr "Le compte webmail auquel appartiennent ces listes ; * pour les règles et catégories personnelles de l'utilisateur."
 
 #. Description of the 'Mailbox' (Data) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:39
@@ -4630,7 +4630,7 @@ msgstr "L'adresse, son mot de passe, et les serveurs IMAP et SMTP que fournit le
 #: frappe_webmail/public/js/mail_team.js:237
 #, python-brace-format
 msgid "The address: {0}. Choose who serves it; Neoffice does the settings."
-msgstr "L'adresse : {0}. Choisissez le fournisseur ; Neoffice s'occupe des réglages."
+msgstr "L'adresse : {0}. Choisissez le fournisseur ; Neoffice s'occupe des réglages."
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:683
 msgid "The attachment could not be sent to the scanned documents."
@@ -4643,7 +4643,7 @@ msgstr "L'automatisation n'a pas pu être créée — voir le message ci-dessus.
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:217
 msgid "The banner must be a PNG, JPEG or GIF picture among this instance's public files (not private): everyone who writes with this signature shows it."
-msgstr "La bannière doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : tous ceux qui écrivent avec cette signature l'afficheront."
+msgstr "La bannière doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : tous ceux qui écrivent avec cette signature l'afficheront."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:141
 #, python-brace-format
@@ -4658,7 +4658,7 @@ msgstr "La taille de la police de base doit être comprise entre {0} et {1} pixe
 #. Description of the 'Use STARTTLS' (Check) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:172
 msgid "The connection starts unencrypted and switches to an encrypted one, usually on port 143: for servers that do not offer SSL on a port of their own. Without SSL or STARTTLS, the password is sent in the clear."
-msgstr "La connexion démarre non chiffrée puis passe à un mode chiffré, généralement sur le port 143 : pour les serveurs qui n'offrent pas SSL sur un port dédié. Sans SSL ni STARTTLS, le mot de passe est envoyé en clair."
+msgstr "La connexion démarre non chiffrée puis passe à un mode chiffré, généralement sur le port 143 : pour les serveurs qui n'offrent pas SSL sur un port dédié. Sans SSL ni STARTTLS, le mot de passe est envoyé en clair."
 
 #: frappe_webmail/mailcraft_jmap.py:1937
 msgid "The connection to the mail server ended before the message was sent."
@@ -4681,21 +4681,21 @@ msgstr "La conversation n’a pas pu être ouverte dans Synk."
 #. 'Email Signature Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:54
 msgid "The copy of your photo that your messages carry, made from the picture of your employee record, else of your user."
-msgstr "La copie de votre photo qui accompagne vos messages : elle est faite à partir de la photo de votre fiche employé ou, à défaut, de celle de votre compte utilisateur."
+msgstr "La copie de votre photo qui accompagne vos messages : elle est faite à partir de la photo de votre fiche employé ou, à défaut, de celle de votre compte utilisateur."
 
 #: frappe_webmail/mailcraft_calendars.py:1216
 msgid "The dates of the ERP are read-only here: change them in the document they come from."
-msgstr "Les dates de l’ERP sont en lecture seule ici : modifiez-les dans le document d’origine."
+msgstr "Les dates de l’ERP sont en lecture seule ici : modifiez-les dans le document d’origine."
 
 #: frappe_webmail/mail_team.py:354 frappe_webmail/public/js/mail_team.js:263
 #, python-brace-format
 msgid "The domain {0} does not receive its mail at Neoservice's: choose the provider that hosts it."
-msgstr "Le domaine {0} ne reçoit pas son courrier chez Neoservice : choisissez le fournisseur qui l'héberge."
+msgstr "Le domaine {0} ne reçoit pas son courrier chez Neoservice : choisissez le fournisseur qui l'héberge."
 
 #: frappe_webmail/public/js/mail_team.js:259
 #, python-brace-format
 msgid "The domain {0} receives its mail at our host: its servers are set."
-msgstr "Le domaine {0} reçoit son courrier chez notre hébergeur : ses serveurs sont réglés."
+msgstr "Le domaine {0} reçoit son courrier chez notre hébergeur : ses serveurs sont réglés."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:638
 #: frontend/src/components/AgentPanel.vue:965
@@ -4704,7 +4704,7 @@ msgstr "Le brouillon est déjà dans cette langue."
 
 #: frontend/src/components/SignatureEditor.vue:361
 msgid "The editor keeps text, links and pictures only: this signature's layout and colours would be lost. Open it in the editor anyway?"
-msgstr "L'éditeur ne conserve que le texte, les liens et les images : la mise en page et les couleurs de cette signature seraient perdues. Voulez-vous quand même l'ouvrir dans l'éditeur ?"
+msgstr "L'éditeur ne conserve que le texte, les liens et les images : la mise en page et les couleurs de cette signature seraient perdues. Voulez-vous quand même l'ouvrir dans l'éditeur ?"
 
 #: frontend/src/utils/webmailErrors.js:83
 msgid "The email address or password is incorrect."
@@ -4792,11 +4792,11 @@ msgstr "La boîte entière"
 
 #: frappe_webmail/public/js/mail_team.js:75
 msgid "The mailbox Neoservice provides. Its address and its password: Neoffice finds the right settings itself."
-msgstr "La boîte fournie par Neoservice. Son adresse et son mot de passe : Neoffice trouve seul les bons réglages."
+msgstr "La boîte fournie par Neoservice. Son adresse et son mot de passe : Neoffice trouve seul les bons réglages."
 
 #: frappe_webmail/neomail_snooze.py:483 frappe_webmail/neomail_snooze.py:537
 msgid "The mailbox is busy: try again in a moment."
-msgstr "La boîte est occupée : réessayez dans un instant."
+msgstr "La boîte est occupée : réessayez dans un instant."
 
 #: frappe_webmail/neomail_snooze.py:408
 msgid "The mailbox is disabled or no longer yours to open."
@@ -4805,12 +4805,12 @@ msgstr "La boîte est désactivée ou ne vous est plus accessible."
 #: frappe_webmail/public/js/mail_team.js:411
 #, python-brace-format
 msgid "The mailbox {0} is added: it opens in NeoMail."
-msgstr "La boîte {0} est ajoutée : elle s'ouvre dans NeoMail."
+msgstr "La boîte {0} est ajoutée : elle s'ouvre dans NeoMail."
 
 #: frappe_webmail/public/js/mail_team.js:407
 #, python-brace-format
 msgid "The mailbox {0} is added: its owner connects it once, from « My mail »."
-msgstr "La boîte {0} est ajoutée : son propriétaire la connecte une fois, depuis « Mon courrier »."
+msgstr "La boîte {0} est ajoutée : son propriétaire la connecte une fois, depuis « Mon courrier »."
 
 #: frappe_webmail/mail_team.py:475
 #, python-brace-format
@@ -4877,11 +4877,11 @@ msgstr "Les plus récents"
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:86
 msgid "The most specific template wins: the one for a person's department, else the one for a user group they belong to, else the one for one of their roles, else the one for their company, else the one for everyone."
-msgstr "Le modèle le plus précis l'emporte : celui du département de la personne, sinon celui d'un groupe d'utilisateurs auquel elle appartient, sinon celui de l'un de ses rôles, sinon celui de sa société, sinon celui de tout le monde."
+msgstr "Le modèle le plus précis l'emporte : celui du département de la personne, sinon celui d'un groupe d'utilisateurs auquel elle appartient, sinon celui de l'un de ses rôles, sinon celui de sa société, sinon celui de tout le monde."
 
 #: frappe_webmail/mailcraft_notes.py:423
 msgid "The note was changed elsewhere: read it again."
-msgstr "La note a été modifiée ailleurs : veuillez la relire."
+msgstr "La note a été modifiée ailleurs : veuillez la relire."
 
 #: frappe_webmail/public/js/mail_team.js:133
 msgid "The person"
@@ -4911,7 +4911,7 @@ msgstr "Le serveur sortant demande un autre identifiant de connexion que celui a
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:189
 msgid "The signature logo must be a PNG, JPEG or GIF picture among this instance's public files (not private): everyone who writes with this signature shows it."
-msgstr "Le logo de signature doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : toutes les personnes qui écrivent avec cette signature l'affichent."
+msgstr "Le logo de signature doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : toutes les personnes qui écrivent avec cette signature l'affichent."
 
 #: frappe_webmail/public/js/signature_builder.js:266
 msgid "The signature your messages carry, from NeoMail, the webmail and the phone alike."
@@ -4932,7 +4932,7 @@ msgstr "L’heure de retour du message n’est pas une heure valide."
 
 #: frappe_webmail/public/js/mail_team.js:139
 msgid "They answer for it: it opens in their NeoMail."
-msgstr "Elle en répond : la boîte s'ouvre dans son NeoMail."
+msgstr "Elle en répond : la boîte s'ouvre dans son NeoMail."
 
 #: frappe_webmail/webmail_api.py:751
 msgid "This account uses OAuth2. Please reconnect it instead of setting a password."
@@ -4949,11 +4949,11 @@ msgstr "Cette pièce jointe ne peut pas être lue depuis son message ici : enre
 
 #: frappe_webmail/neomail_attachments.py:685
 msgid "This attachment is being opened already: try again in a moment."
-msgstr "Cette pièce jointe est déjà en train de s’ouvrir : réessayez dans un instant."
+msgstr "Cette pièce jointe est déjà en train de s’ouvrir : réessayez dans un instant."
 
 #: frappe_webmail/mailcraft_calendars.py:1218
 msgid "This calendar is shared with you to read only: its events are changed by its owner."
-msgstr "Ce calendrier est partagé avec vous en lecture seule : ses événements sont modifiés par son propriétaire."
+msgstr "Ce calendrier est partagé avec vous en lecture seule : ses événements sont modifiés par son propriétaire."
 
 #: frappe_webmail/scans.py:67
 msgid "This document is already among the scanned documents"
@@ -4988,7 +4988,7 @@ msgstr "Ce message est introuvable."
 
 #: frappe_webmail/neomail_snooze.py:632
 msgid "This message has no Message-ID: it could not be found again once put away."
-msgstr "Ce message n’a pas de Message-ID : il ne peut pas être retrouvé une fois mis de côté."
+msgstr "Ce message n’a pas de Message-ID : il ne peut pas être retrouvé une fois mis de côté."
 
 #: frappe_webmail/neomail_share.py:225
 msgid "This message has no sender."
@@ -5007,7 +5007,7 @@ msgstr "Ce message ne se trouve plus dans son dossier."
 #: frappe_webmail/neomail_attachments.py:494
 #: frappe_webmail/neomail_share.py:194
 msgid "This message is no longer in its folder: refresh the list and try again."
-msgstr "Ce message ne se trouve plus dans son dossier : actualisez la liste et réessayez."
+msgstr "Ce message ne se trouve plus dans son dossier : actualisez la liste et réessayez."
 
 #: frappe_webmail/neomail_snooze.py:747 frappe_webmail/neomail_snooze.py:763
 msgid "This message is no longer put away."
@@ -5019,17 +5019,17 @@ msgstr "Ce message est trop volumineux pour être partagé."
 
 #: frappe_webmail/neomail_share.py:310
 msgid "This message's channel in Synk is archived: open it again in Synk, or ask one of its admins."
-msgstr "Le canal de ce message dans Synk est archivé : rouvrez-le dans Synk ou demandez à l’un de ses administrateurs."
+msgstr "Le canal de ce message dans Synk est archivé : rouvrez-le dans Synk ou demandez à l’un de ses administrateurs."
 
 #: frappe_webmail/mailcraft_notes.py:536
 msgid "This note is changed in Neoffice's Notes: open it there."
-msgstr "Cette note a été modifiée dans Notes de Neoffice : veuillez l'ouvrir là-bas."
+msgstr "Cette note a été modifiée dans Notes de Neoffice : veuillez l'ouvrir là-bas."
 
 #. Description of the 'Tabs Chosen per Sender' (JSON) field in DocType 'NeoMail
 #. Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:83
 msgid "This person's tab for each sender of this mailbox (Main, Notifications, Newsletters), by a hash of the sender's address: what they chose by moving a message to a tab."
-msgstr "Onglet choisi par cette personne pour chaque expéditeur de cette boîte mail (Principal, Notifications, Infolettres), identifié par un hachage de l'adresse de l'expéditeur : c'est le choix effectué en déplaçant un message vers un onglet."
+msgstr "Onglet choisi par cette personne pour chaque expéditeur de cette boîte mail (Principal, Notifications, Infolettres), identifié par un hachage de l'adresse de l'expéditeur : c'est le choix effectué en déplaçant un message vers un onglet."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/EmailComposer.vue:573
@@ -5039,7 +5039,7 @@ msgstr "Impossible de lire cette image."
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/EmailComposer.vue:556
 msgid "This picture is too large to go in the text (5 MB at most): join it instead."
-msgstr "Cette image est trop volumineuse pour être insérée dans le texte (5 Mo maximum) : joignez-la plutôt en pièce jointe."
+msgstr "Cette image est trop volumineuse pour être insérée dans le texte (5 Mo maximum) : joignez-la plutôt en pièce jointe."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.py:52
 msgid "This signature has nothing a recipient could be shown."
@@ -5052,15 +5052,15 @@ msgstr "Cette signature est trop volumineuse."
 
 #: frappe_webmail/mail_team.py:471 frappe_webmail/public/js/mail_team.js:269
 msgid "This site cannot sign in at this provider yet: ask Neoservice."
-msgstr "Ce site ne peut pas encore se connecter chez ce fournisseur : demandez à Neoservice."
+msgstr "Ce site ne peut pas encore se connecter chez ce fournisseur : demandez à Neoservice."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.js:38
 msgid "This template is not enabled: nobody gets it."
-msgstr "Ce modèle est désactivé : personne ne le reçoit."
+msgstr "Ce modèle est désactivé : personne ne le reçoit."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.js:121
 msgid "This template says nothing for this person: everything it shows is empty or off."
-msgstr "Pour cette personne, ce modèle ne contient rien : tout ce qu'il affiche est vide ou désactivé."
+msgstr "Pour cette personne, ce modèle ne contient rien : tout ce qu'il affiche est vide ou désactivé."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:617
 #: frontend/src/components/AttachmentPicker.vue:492
@@ -5126,12 +5126,12 @@ msgstr "À faire et tâches"
 #: frontend/src/components/EmailComposer.vue:500
 #: frontend/src/components/FilterManager.vue:40
 msgid "To:"
-msgstr "À :"
+msgstr "À :"
 
 #: frontend/src/components/EmailViewer.vue:136
 #, python-brace-format
 msgid "To: {0}"
-msgstr "À : {0}"
+msgstr "À : {0}"
 
 #: frontend/src/components/BulkActionBar.vue:66
 msgid "Toggle star"
@@ -5243,7 +5243,7 @@ msgstr "Saisissez le mot de passe de la boîte."
 
 #: frappe_webmail/mail_team.py:359
 msgid "Type the servers the provider gives: IMAP and SMTP."
-msgstr "Saisissez les serveurs fournis par le fournisseur : IMAP et SMTP."
+msgstr "Saisissez les serveurs fournis par le fournisseur : IMAP et SMTP."
 
 #: frontend/src/pages/Webmail.vue:154
 msgid "Type words to search subject, body and sender."
@@ -5391,7 +5391,7 @@ msgstr "Utilisateur du compte Webmail"
 
 #: frappe_webmail/www/neomail.py:95 frappe_webmail/www/webmail.py:25
 msgid "Webmail is part of the desk: your account has no access to it."
-msgstr "La messagerie fait partie du bureau : votre compte n'y a pas accès."
+msgstr "La messagerie fait partie du bureau : votre compte n'y a pas accès."
 
 #. Option for the 'Network' (Select) field in DocType 'Email Signature Social
 #. Link'
@@ -5425,7 +5425,7 @@ msgstr "Bienvenue dans la messagerie"
 #. Description of a DocType
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:5
 msgid "What NeoMail keeps of a person's window between two visits: their rules and categories, and each mailbox's Safe Senders and Blocked Senders and what was marked done in it."
-msgstr "Ce que NeoMail retient de l'espace de travail d'un utilisateur entre deux visites : ses règles et catégories, et, pour chaque boîte, ses expéditeurs de confiance et ses expéditeurs bloqués, et ce qui y a été marqué comme traité."
+msgstr "Ce que NeoMail retient de l'espace de travail d'un utilisateur entre deux visites : ses règles et catégories, et, pour chaque boîte, ses expéditeurs de confiance et ses expéditeurs bloqués, et ce qui y a été marqué comme traité."
 
 #: frappe_webmail/public/js/signature_builder.js:456
 msgid "What it shows"
@@ -5434,13 +5434,13 @@ msgstr "Ce qu'il affiche"
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AgentPanel.vue:444
 msgid "What should I reply?"
-msgstr "Que répondre ?"
+msgstr "Que répondre ?"
 
 #. Description of the 'Banner Description' (Data) field in DocType 'Email
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:377
 msgid "What the banner says, in a few words: shown where the picture is not, and read out to those who listen to their mail."
-msgstr "Ce que dit la bannière, en quelques mots : ce texte s'affiche là où l'image n'apparaît pas, et il est lu à voix haute pour ceux qui écoutent leurs e-mails."
+msgstr "Ce que dit la bannière, en quelques mots : ce texte s'affiche là où l'image n'apparaît pas, et il est lu à voix haute pour ceux qui écoutent leurs e-mails."
 
 #. Label of a Section Break field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:166
@@ -5462,7 +5462,7 @@ msgstr "Quand il est revenu, en UTC."
 
 #: frappe_webmail/public/js/signature_builder.js:292
 msgid "When several models fit a person, the most precise wins: their department, then their group, then their roles, then their company."
-msgstr "Quand plusieurs modèles conviennent à une personne, le plus précis l'emporte : son département, puis son groupe, puis ses rôles, puis sa société."
+msgstr "Quand plusieurs modèles conviennent à une personne, le plus précis l'emporte : son département, puis son groupe, puis ses rôles, puis sa société."
 
 #. Description of the 'Until (UTC)' (Datetime) field in DocType 'NeoMail
 #. Snooze'
@@ -5479,20 +5479,20 @@ msgstr "Chez qui"
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:365
 msgid "Where a click on the banner leads: an https:// address. Without one, the banner is a picture only."
-msgstr "Destination d'un clic sur la bannière : une adresse https://. Sans adresse, la bannière n'est qu'une image."
+msgstr "Destination d'un clic sur la bannière : une adresse https://. Sans adresse, la bannière n'est qu'une image."
 
 #: frappe_webmail/public/js/mail_team.js:153
 msgid "Where is this mailbox?"
-msgstr "Chez qui se trouve cette boîte ?"
+msgstr "Chez qui se trouve cette boîte ?"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AgentPanel.vue:449
 msgid "Which automations are active?"
-msgstr "Quelles automatisations sont actives ?"
+msgstr "Quelles automatisations sont actives ?"
 
 #: frappe_webmail/public/js/mail_team.js:194
 msgid "Who else reads this mailbox?"
-msgstr "Qui d'autre lit cette boîte ?"
+msgstr "Qui d'autre lit cette boîte ?"
 
 #. Label of a Section Break field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:82
@@ -5517,7 +5517,7 @@ msgstr "Pour qui"
 #: frappe_webmail/public/js/mail_team.js:119
 #: frappe_webmail/public/js/mail_team.js:127
 msgid "Whose mailbox is it?"
-msgstr "Pour qui est cette boîte ?"
+msgstr "Pour qui est cette boîte ?"
 
 #. Label of a Section Break field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:44
@@ -5568,7 +5568,7 @@ msgstr "Vous ne pouvez pas ajouter de fichiers à ce dossier du Drive"
 
 #: frappe_webmail/neomail_share.py:416
 msgid "You cannot make a channel in Synk: ask an admin of your workspace."
-msgstr "Vous ne pouvez pas créer de canal dans Synk : demandez à un administrateur de votre espace de travail."
+msgstr "Vous ne pouvez pas créer de canal dans Synk : demandez à un administrateur de votre espace de travail."
 
 #: frappe_webmail/drive.py:397
 msgid "You cannot read this file of the Drive"
@@ -5586,7 +5586,7 @@ msgstr "Vous n’avez pas encore de boîte aux lettres dans Neoffice."
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/EmailComposer.vue:714
 msgid "You have not entered a subject. Do you want to send anyway?"
-msgstr "Vous n'avez pas saisi d'objet. Voulez-vous envoyer quand même ?"
+msgstr "Vous n'avez pas saisi d'objet. Voulez-vous envoyer quand même ?"
 
 #: frontend/src/pages/Webmail.vue:373
 msgid "You haven't configured any email account yet."
@@ -5598,16 +5598,16 @@ msgstr ""
 
 #: frappe_webmail/mail_team.py:426
 msgid "You make this mailbox for someone else: its owner shares it with you, if they wish."
-msgstr "Vous créez cette boîte pour quelqu'un d'autre : son propriétaire peut la partager avec vous, s'il le souhaite."
+msgstr "Vous créez cette boîte pour quelqu'un d'autre : son propriétaire peut la partager avec vous, s'il le souhaite."
 
 #: frappe_webmail/public/js/signature_builder.js:714
 #, python-brace-format
 msgid "You send the model « {0} »."
-msgstr "Vous envoyez le modèle « {0} »."
+msgstr "Vous envoyez le modèle « {0} »."
 
 #: frappe_webmail/neomail_share.py:228
 msgid "You wrote this message: chat with everyone on it instead."
-msgstr "Vous avez écrit ce message : discutez plutôt avec tout le monde qui y figure."
+msgstr "Vous avez écrit ce message : discutez plutôt avec tout le monde qui y figure."
 
 #. Option for the 'Network' (Select) field in DocType 'Email Signature Social
 #. Link'
@@ -5655,13 +5655,13 @@ msgstr "Votre modèle"
 
 #: frontend/src/components/SignatureEditor.vue:54
 msgid "Your photo could not be used: use a PNG, JPEG or GIF picture, not a private file."
-msgstr "Votre photo n'a pas pu être utilisée : utilisez une image au format PNG, JPEG ou GIF, et non un fichier privé."
+msgstr "Votre photo n'a pas pu être utilisée : utilisez une image au format PNG, JPEG ou GIF, et non un fichier privé."
 
 #. Description of the 'Show my photo in the company signature' (Check) field in
 #. DocType 'Email Signature Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:35
 msgid "Your photo, reduced, goes in the company signature when its layout has a place for it. Untick it to take it out: its copy is deleted."
-msgstr "Votre photo, réduite, figure dans la signature de la société lorsque sa mise en page prévoit une place pour elle. Décochez cette case pour la retirer : sa copie est alors supprimée."
+msgstr "Votre photo, réduite, figure dans la signature de la société lorsque sa mise en page prévoit une place pour elle. Décochez cette case pour la retirer : sa copie est alors supprimée."
 
 #: frappe_webmail/mailcraft_contacts.py:345
 msgid "Your rights do not allow it."
@@ -5736,7 +5736,7 @@ msgstr "Le paquet imapclient n'est pas installé"
 
 #: frappe_webmail/utils/imap_client.py:283
 msgid "imapclient package is not installed. Run: pip install imapclient"
-msgstr "Le paquet imapclient n'est pas installé. Exécutez : pip install imapclient"
+msgstr "Le paquet imapclient n'est pas installé. Exécutez : pip install imapclient"
 
 #: frappe_webmail/pictures.py:751
 msgid "it came packed in a way that can't be read"
@@ -5994,7 +5994,7 @@ msgstr "{0} personnes"
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:565
 #, python-brace-format
 msgid "{0} person(s) on this message could not join: they are not in your Synk workspace."
-msgstr "{0} personne(s) de ce message n’ont pas pu être ajoutées : elles ne font pas partie de votre espace de travail Synk."
+msgstr "{0} personne(s) de ce message n’ont pas pu être ajoutées : elles ne font pas partie de votre espace de travail Synk."
 
 #: frontend/src/components/AdvancedSearch.vue:96
 #, python-brace-format
@@ -6004,7 +6004,7 @@ msgstr "{0} résultat(s) sur {1}"
 #: frappe_webmail/public/js/mail_team.js:308
 #, python-brace-format
 msgid "{0} signs in at {1} once, from « My mail »: Neoffice never sees their password."
-msgstr "{0} se connecte une fois chez {1}, depuis « Mon courrier » : Neoffice ne voit jamais son mot de passe."
+msgstr "{0} se connecte une fois chez {1}, depuis « Mon courrier » : Neoffice ne voit jamais son mot de passe."
 
 #: frontend/src/components/EmailList.vue:10
 #, python-brace-format
@@ -6019,52 +6019,52 @@ msgstr ""
 #: frappe_webmail/webmail_api.py:1004
 #, python-brace-format
 msgid "{0}: Authentication failed. Check your email address and password."
-msgstr "{0} : Échec d'authentification. Vérifiez votre adresse email et mot de passe."
+msgstr "{0} : Échec d'authentification. Vérifiez votre adresse email et mot de passe."
 
 #: frappe_webmail/webmail_api.py:999
 #, python-brace-format
 msgid "{0}: Cannot resolve server address '{1}'. Check the server hostname."
-msgstr "{0} : Impossible de résoudre l'adresse du serveur '{1}'. Vérifiez le nom d'hôte."
+msgstr "{0} : Impossible de résoudre l'adresse du serveur '{1}'. Vérifiez le nom d'hôte."
 
 #: frappe_webmail/webmail_api.py:1023
 #, python-brace-format
 msgid "{0}: Connection closed unexpectedly. Check SSL settings - you may need SSL enabled."
-msgstr "{0} : Connexion fermée de manière inattendue. Vérifiez les paramètres SSL."
+msgstr "{0} : Connexion fermée de manière inattendue. Vérifiez les paramètres SSL."
 
 #: frappe_webmail/webmail_api.py:985
 #, python-brace-format
 msgid "{0}: Connection refused to {1}:{2}. Check that the server address and port are correct."
-msgstr "{0} : Connexion refusée à {1}:{2}. Vérifiez l'adresse du serveur et le port."
+msgstr "{0} : Connexion refusée à {1}:{2}. Vérifiez l'adresse du serveur et le port."
 
 #: frappe_webmail/webmail_api.py:990
 #, python-brace-format
 msgid "{0}: Connection timeout. The server is not responding. Check your network and server settings."
-msgstr "{0} : Délai de connexion dépassé. Le serveur ne répond pas. Vérifiez votre réseau."
+msgstr "{0} : Délai de connexion dépassé. Le serveur ne répond pas. Vérifiez votre réseau."
 
 #: frappe_webmail/webmail_api.py:1019
 #, python-brace-format
 msgid "{0}: Connection was reset by the server. Check SSL/TLS settings."
-msgstr "{0} : La connexion a été réinitialisée par le serveur. Vérifiez les paramètres SSL/TLS."
+msgstr "{0} : La connexion a été réinitialisée par le serveur. Vérifiez les paramètres SSL/TLS."
 
 #: frappe_webmail/webmail_api.py:1013
 #, python-brace-format
 msgid "{0}: SSL/TLS error. This server may require SSL. Try enabling SSL."
-msgstr "{0} : Erreur SSL/TLS. Ce serveur peut nécessiter SSL. Essayez d'activer SSL."
+msgstr "{0} : Erreur SSL/TLS. Ce serveur peut nécessiter SSL. Essayez d'activer SSL."
 
 #: frappe_webmail/webmail_api.py:1009
 #, python-brace-format
 msgid "{0}: SSL/TLS error. Try disabling SSL or check the server's SSL configuration."
-msgstr "{0} : Erreur SSL/TLS. Essayez de désactiver SSL ou vérifiez la configuration SSL du serveur."
+msgstr "{0} : Erreur SSL/TLS. Essayez de désactiver SSL ou vérifiez la configuration SSL du serveur."
 
 #: frappe_webmail/webmail_api.py:1016
 #, python-brace-format
 msgid "{0}: STARTTLS error. Try toggling the STARTTLS option."
-msgstr "{0} : Erreur STARTTLS. Essayez de changer l'option STARTTLS."
+msgstr "{0} : Erreur STARTTLS. Essayez de changer l'option STARTTLS."
 
 #: frappe_webmail/webmail_api.py:1027
 #, python-brace-format
 msgid "{0}: {1}"
-msgstr "{0} : {1}"
+msgstr "{0} : {1}"
 
 #: frappe_webmail/public/js/mail_team.js:330
 msgid "✓ The mailbox signs in."
@@ -6075,7 +6075,7 @@ msgstr "✓ La boîte se connecte."
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:83
 msgid "The most specific template wins: the one for a person's department, else the one for their company, else the one for everyone."
-msgstr "Le modèle le plus précis l'emporte : celui du département de la personne, sinon celui de sa société, sinon celui qui vaut pour tout le monde."
+msgstr "Le modèle le plus précis l'emporte : celui du département de la personne, sinon celui de sa société, sinon celui qui vaut pour tout le monde."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:455
 #: frontend/src/components/BulkActionBar.vue:210
