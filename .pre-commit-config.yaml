@@ -63,6 +63,13 @@ repos:
                 frappe_webmail/public/js/lib/.*
             )$
 
+  # Every writer of a scan's link, states, channel and bundle fields is declared in .scan-writers.json with its
+  # verdict, and a writer that refuses a split PDF refuses before it writes (neoffice-maintenance#3768).
+  - repo: https://github.com/bvisible/neoffice-ci
+    rev: ec13f8df30ecfaf0dd2e0f32bcf71f9491f7c3fa
+    hooks:
+      - id: check-scan-writers
+
 ci:
     autoupdate_schedule: weekly
     skip: []

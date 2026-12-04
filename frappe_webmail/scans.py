@@ -10,7 +10,9 @@ intake (nora, scanner_ingest), the same bytes are never scanned twice (their SHA
 attached to the scan, whose rights it then follows.
 
 Its intake channel is « Upload »: « Email » and « Scanner » notify every desk user, by push, when the reading ends
-(neoffice_theme scan_notifications) — that is for a scanner's mailbox, not for one person filing one invoice.
+(neoffice_theme scan_notifications) — that is for a scanner's mailbox, not for one person filing one invoice. The
+channel goes in with the scan itself, so its reading never sees a scan without it: the reading of a PDF that holds
+several documents splits it only for the channels it accepts, « Upload » among them (neoffice-maintenance#3768).
 
 Every import from neoffice_theme is made in this module: a change on its side breaks here, under its tests.
 """
@@ -75,6 +77,8 @@ def create(payload: bytes, file_name: str, document_type: str = "Invoice") -> di
 			"source_file": source.file_url,
 			"file_name": file_name,
 			"document_type": document_type,
+			# written with the scan, before its reading is queued (the theme accepts « Upload » alone from here)
+			"intake_channel": "Upload",
 		}
 	)
 	if not result or not result.get("success"):
@@ -87,7 +91,7 @@ def create(payload: bytes, file_name: str, document_type: str = "Invoice") -> di
 	frappe.db.set_value(
 		"Document Scan",
 		name,
-		{"content_hash": content_hash, "intake_channel": "Upload"},
+		{"content_hash": content_hash},
 		update_modified=False,
 	)
 	frappe.db.set_value(
