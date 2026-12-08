@@ -1176,6 +1176,28 @@
 		state.box.append(note);
 	}
 
+	//// Neoffice — without a mailbox the page is an empty state like any other: its heading, what it is for, and the one thing to
+	// do as a button (it was two bare lines, and the link was easy to miss).
+	function say_no_mailbox() {
+		const note = document.createElement("div");
+		note.className = "neomail-desk-note neomail-desk-empty";
+		const heading = document.createElement("h1");
+		heading.textContent = __("E-mail");
+		const about = document.createElement("p");
+		about.textContent = __(
+			"Read and write your e-mail here, next to your clients and their documents."
+		);
+		const words = document.createElement("p");
+		words.className = "text-muted";
+		words.textContent = __("You have no mailbox in Neoffice yet.");
+		const go = document.createElement("a");
+		go.href = "/app/webmail-account/new";
+		go.className = "btn btn-primary btn-sm";
+		go.textContent = __("Add a mailbox");
+		note.append(heading, about, words, go);
+		state.box.append(note);
+	}
+
 	// Back to this very page after signing in, with what its address carries.
 	function point_sign_in() {
 		if (state.link) {
@@ -1351,11 +1373,7 @@
 		// Made-up mail would pass for theirs: without a mailbox the page says so, and frames nothing. A mailbox is added
 		// by its form: the webmail, where it used to be added, leads here now.
 		if (given.no_mailbox) {
-			say(
-				__("You have no mailbox in Neoffice yet."),
-				"/app/webmail-account/new",
-				__("Add a mailbox")
-			);
+			say_no_mailbox(); //// Neoffice
 			return;
 		}
 		state.pending = given;

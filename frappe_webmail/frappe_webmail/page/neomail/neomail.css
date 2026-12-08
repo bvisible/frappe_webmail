@@ -65,6 +65,16 @@ body.neomail-desk-full .page-container[data-page-route="neomail"] .layout-main-s
 .neomail-desk-note a {
 	font-weight: 600;
 }
+/* //// Neoffice — the empty state without a mailbox (neomail.js, say_no_mailbox) */
+.neomail-desk-empty {
+	text-align: center;
+}
+.neomail-desk-empty h1 {
+	margin-bottom: 12px;
+}
+.neomail-desk-empty .btn {
+	margin-top: 8px;
+}
 /* The Drive's folder picker of an attachment (neomail.js, pick_drive_folder), in a desk dialog: the old webmail's
    picker (DriveFolderPicker.vue) in the desk's own colours, light and dark. */
 .neomail-picker {

@@ -6124,3 +6124,9 @@ msgstr "Fils de discussion"
 #: frappe_webmail/neomail_snooze.py
 msgid "Snoozed"
 msgstr "Plus tard"
+
+msgid "Read and write your e-mail here, next to your clients and their documents."
+msgstr "Lisez et écrivez vos e-mails ici, à côté de vos clients et de leurs documents."
+
+msgid "E-mail"
+msgstr "E-mail"

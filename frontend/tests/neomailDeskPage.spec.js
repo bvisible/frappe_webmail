@@ -554,6 +554,21 @@ describe("the desk's page", () => {
 	});
 });
 
+//// Neoffice — the empty state of a person with no mailbox (maintenance#3423).
+describe("without a mailbox", () => {
+	it("shows a heading and the one action as a button, and frames nothing", async () => {
+		const answer = Promise.resolve(
+			new Response(JSON.stringify({ message: { ...HANDOVER, no_mailbox: true } }), { status: 200 })
+		);
+		const { wrapper } = await open({ answer });
+		await vi.waitFor(() => expect(wrapper.querySelector(".neomail-desk-empty")).toBeTruthy());
+		expect(wrapper.querySelector(".neomail-desk-empty h1")).toBeTruthy();
+		const action = wrapper.querySelector(".neomail-desk-empty a.btn-primary");
+		expect(action.getAttribute("href")).toBe("/app/webmail-account/new");
+		expect(wrapper.querySelector("iframe")).toBeFalsy();
+	});
+});
+
 // The desk's socket as the page uses it (frappe/public/js/frappe/socketio_client.js): on, doctype_subscribe; `emit`
 // plays an event the server would send.
 function socket() {
