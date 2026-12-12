@@ -246,7 +246,7 @@ def get_attachable_doctypes():
 
 
 @frappe.whitelist(methods=["POST"])
-def attach_to_document(account_name, folder, uid, attachment_id, doctype, docname):
+def attach_to_document(account_name, folder, uid, attachment_id, doctype, docname: str):
 	"""Join the attachment to a Neoffice document, as a private file in its attachments.
 
 	The same right as the desk's « Attach » on that document: writing it.

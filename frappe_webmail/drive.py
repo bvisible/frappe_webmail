@@ -134,12 +134,14 @@ def _folder(node):
 	return row
 
 
-def _can(node, role) -> bool:
-	if not isinstance(node, str) or not node or len(node) > MAX_NODE:
+def _can(node, role: str) -> bool:
+	"""Whether the Drive lets the person do `role` (`"UPLOAD"`, `"READ"` or `"EDIT"`, its own constants) on the node.
+	A name that is no node's, or a site with no Drive, is a no: nothing of suite is asked before that is known."""
+	if not isinstance(node, str) or not node or len(node) > MAX_NODE or not available():
 		return False
 	drive = _drive()
 	try:
-		drive.check(node, role)
+		drive.check(node, getattr(drive, role))
 	except (drive.DriveError, frappe.PermissionError):
 		return False
 	return True
@@ -147,18 +149,18 @@ def _can(node, role) -> bool:
 
 def can_upload(folder) -> bool:
 	"""Whether the person may add to the folder (the Drive's own rule: their folder, a grant, a share; a refusal wins)."""
-	return _can(folder, _drive().UPLOAD)
+	return _can(folder, "UPLOAD")
 
 
 def can_read(node) -> bool:
-	return _can(node, _drive().READ)
+	return _can(node, "READ")
 
 
 def usable_file(node):
 	"""The file `node` ({name, file_name, folder, …}) while it is a file of the Drive, neither in its bin nor under a
 	folder that is (a node follows the state of the tree it is in), that the person may write; else None."""
 	row = describe(node)
-	if not row or row.kind != "file" or row.state != "Active" or not _can(row.name, _drive().EDIT):
+	if not row or row.kind != "file" or row.state != "Active" or not _can(row.name, "EDIT"):
 		return None
 	return _file_entry(row)
 
