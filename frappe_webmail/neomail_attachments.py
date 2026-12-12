@@ -9,7 +9,7 @@ NeoGrille, NeoPrés or NeoPDF (`save_to_drive` with `edit`, then the page opens 
 
 « Ouvrir dans NeoGrille » (`open_in_editor`, the handover's "open", 18.11.2026): NeoMail's first action on a file one of
 the Drive's editors opens, the formats it imports included (a .xls, a .csv, a .odt…, which the Drive saves as a new .xlsx
-or .docx: suite's `opened_extensions`), in one click and with no folder to pick: the copy goes into the person's own Drive,
+or .docx: the Drive's `opened_extensions`), in one click and with no folder to pick: the copy goes into the person's own Drive,
 in « Pièces jointes » / « <the message's date> <its subject> », private to them as all of their Drive is; the same
 attachment opened again opens the same copy, edits and all (`_copy_key`, a default of the person's).
 
@@ -25,7 +25,7 @@ many as the server counts. One it cannot tell apart is refused, never guessed.
 
 The message's size is asked of its server before a byte of it is read (MAX_SOURCE, as for a share), and the file's
 name is cleaned as a share cleans it (neomail_share._file_name) for the Drive and for the scanned documents alike. The
-file is saved by the old webmail's doors (drive.deposit, scans.create), with the person's own rights. Desk people
+file is saved by the webmail's doors (drive.deposit, scans.create), with the person's own rights. Desk people
 only, on the page's session with its CSRF token, as the page's other calls, or from Neodesk's NeoMail window with the
 person's own OAuth bearer token (`_gate`): no facade token reaches here; so many calls a minute for each person
 (`per_person`). Neodesk's window draws its own folder picker (the webmail's `attachments.get_drive_folders` and
@@ -80,15 +80,15 @@ SCAN_TYPES = frozenset(
 		"image/heif",
 	)
 )
-# The Drive's editors, by the extension they open and write back: the editor's key in suite (EDITORS of
-# suite/drive/wopi/craft.py) and its name, which is a product's and is not translated.
+# The Drive's editors, by the extension they open and write back: the editor's key in the Drive (its Craft editors)
+# and its name, which is a product's and is not translated.
 EDITORS = {
 	"docx": ("word", "NeoDoc"),
 	"xlsx": ("sheet", "NeoGrille"),
 	"pptx": ("deck", "NeoPrés"),
 	"pdf": ("pdf", "NeoPDF"),
 }
-# The products by the editor's key in suite, for a format an editor imports (suite's `opened_extensions`).
+# The products by the editor's key in the Drive, for a format an editor imports (`drive.opened_extensions`).
 PRODUCTS = {"word": "NeoDoc", "sheet": "NeoGrille", "deck": "NeoPrés", "pdf": "NeoPDF"}
 # The longest name of the folder of a message's attachments (« 2026-11-18 Liste des clients »).
 MAX_MESSAGE_FOLDER = 100
@@ -182,34 +182,23 @@ def _gate():
 
 def installed_editors():
 	"""The extensions whose editor the Drive has a build of here ({"docx", "pdf", …}): none without the Drive, or with
-	a suite that has no Craft editors yet."""
+	a suite that has no Craft editors."""
 	from frappe_webmail import drive
 
-	if not drive.available():
-		return set()
-	try:
-		from suite.drive.wopi.craft import get_installed_editors
-	except ImportError:
-		return set()
-	have = get_installed_editors() or {}
+	have = drive.editors() if drive.available() else {}
 	return {extension for extension, (editor, _product) in EDITORS.items() if editor in have}
 
 
 def openable():
 	"""The extensions this site's Drive opens in one of its editors, by the editor's key ({"xlsx": "sheet", "csv":
-	"sheet", "odt": "word", …}): the formats they write back and those they import (suite's `opened_extensions`, a
-	suite that has it), else the formats they write back only (`installed_editors`)."""
+	"sheet", "odt": "word", …}): the formats they write back and those they import (the Drive's `opened_extensions`)."""
 	from frappe_webmail import drive
 
 	if not drive.available():
 		return {}
-	try:
-		from suite.drive.wopi.craft import opened_extensions
-	except ImportError:
-		return {extension: EDITORS[extension][0] for extension in installed_editors()}
 	return {
 		str(extension).lower(): key
-		for extension, key in (opened_extensions() or {}).items()
+		for extension, key in drive.opened_extensions().items()
 		if key in PRODUCTS and str(extension).isalnum()
 	}
 
@@ -548,7 +537,7 @@ def save_to_drive(account=None, email=None, attachment=None, drive_folder=None, 
 	"""Save the attachment NeoMail names (the mailbox `account`, its address or its name; the message's JMAP id
 	`email`; `attachment`, NeoMail's description of the file: {index, name, size, mime, cid}) in the Drive folder
 	`drive_folder`, with the person's right to add to it. `edit` 1: a file one of the Drive's editors opens (NeoDoc,
-	NeoGrille, NeoPrés, NeoPDF), which the page then opens. Answers {name, file_name, folder, url (/drive/f/<name>),
+	NeoGrille, NeoPrés, NeoPDF), which the page then opens. Answers {name, file_name, folder, url (the Drive's address of the file),
 	folder_url, message}."""
 	from frappe_webmail import drive
 	from frappe_webmail.attachments import LAST_DRIVE_FOLDER
@@ -599,7 +588,7 @@ def open_in_editor(account=None, email=None, attachment=None):
 	opened by the page in the Drive's editor of its type, a format the editor imports included (`openable`). The same
 	attachment opened again (the message moved to another folder included) opens the same copy, the person's edits and
 	all, while it is in their Drive and theirs to write (`_kept_copy`; for an imported format, the file the editor saved
-	its work in beside it). Answers {name, file_name, folder, url (/drive/f/<name>), editor (suite's key), product,
+	its work in beside it). Answers {name, file_name, folder, url (the Drive's address of the file), editor (the Drive's key), product,
 	reused, message}."""
 	from frappe_webmail import drive
 
@@ -685,7 +674,7 @@ def _copy_lock(key):
 		frappe.throw(_("This attachment is being opened already: try again in a moment."))
 	try:
 		# A snapshot of its own (what the open that held the lock before committed is seen: nothing of this one's is
-		# written yet), then the copy and its key committed before the lock is let go, as suite's hold_folder_names does
+		# written yet), then the copy and its key committed before the lock is let go, so that the next open finds them
 		frappe.db.commit()
 		yield
 		frappe.db.commit()
@@ -722,24 +711,21 @@ def _keep_copy(key, name):
 	).insert(ignore_permissions=True)
 
 
-# The type an editor saves an imported file as (suite's save_import): beside it, under its stem.
+# The type an editor saves an imported file as (the Drive's save of an import): beside it, under its stem.
 SAVED_AS = {"sheet": "xlsx", "word": "docx"}
 
 
 def _saved_beside(row):
 	"""For a copy of a format its editor imports, the newest file the editor saved the work in from that very copy
-	(suite's `saved_from`, which the Drive records when it saves an import), that the person may write; None otherwise.
+	(the Drive's `saved_from`, which it records when it saves an import), that the person may write; None otherwise.
 	Never a file of the same name that is not the editor's work from this copy (another attachment's copy beside it)."""
+	from frappe_webmail import drive
+
 	found = extension(row.file_name)
 	native = SAVED_AS.get(openable().get(found, ""))
 	if not native or found == native:
 		return None
-	try:
-		from suite.drive.wopi.craft import saved_from
-	except ImportError:
-		# A suite that does not record it: the copy itself, never a guess by the name
-		return None
-	for name in saved_from(row.name) or []:
+	for name in drive.saved_from(row.name):
 		usable = _usable(name)
 		if usable:
 			return usable
@@ -749,25 +735,14 @@ def _saved_beside(row):
 def _usable(name):
 	"""The Drive file `name` ({name, file_name, folder}) while it is a file in the Drive, neither in its bin nor under a
 	folder that is, that the person may write; else None."""
-	from suite.drive.api.permissions import user_has_permission
+	from frappe_webmail import drive
 
-	row = frappe.db.get_value(
-		"File", name, ["name", "file_name", "folder", "is_folder", "status"], as_dict=True
-	)
-	if not row or row.is_folder or row.status not in (None, "", "Active"):
-		return None
-	folder, depth = row.folder, 0
-	while folder and depth < 64:
-		above = frappe.db.get_value("File", folder, ["status", "folder"], as_dict=True)
-		if not above or above.status not in (None, "", "Active"):
-			return None
-		folder, depth = above.folder, depth + 1
-	return row if user_has_permission(frappe.get_doc("File", name), "write") else None
+	return drive.usable_file(name)
 
 
 def _message_folder(message):
 	"""The folder of the person's own Drive where the attachments of `message` go: « Pièces jointes » (in their
-	language), then « <its date> <its subject> », each made the first time (suite's create_folder, the person's right),
+	language), then « <its date> <its subject> », each made the first time (the Drive's ensure_folder, the person's right),
 	private as all of their Drive is. The title is cleaned as a file's name is (no path, no character a system refuses
 	or that changes how it reads)."""
 	when = _local_day(message)
@@ -815,36 +790,18 @@ def _folder_title(text):
 
 
 def _home():
-	"""The person's own Drive folder (suite's, made the first time)."""
-	from suite.drive.utils import get_user_folder
+	"""The node of the person's own Drive (made the first time)."""
+	from frappe_webmail import drive
 
-	return get_user_folder().name
+	return drive.home()
 
 
 def _subfolder(parent, title):
 	"""The folder `title` of `parent` (one of the person's), made when it is not there. Two first opens at once: the
-	one that made it second finds the other's."""
+	one that made it second finds the other's (`drive.ensure_folder` asks again)."""
 	from frappe_webmail import drive
 
-	def found():
-		names = frappe.get_all(
-			"File",
-			filters={"folder": parent, "is_folder": 1, "file_name": title, "status": "Active"},
-			pluck="name",
-			limit=1,
-		)
-		return names[0] if names else None
-
-	existing = found()
-	if existing:
-		return existing
-	try:
-		return drive.create_folder(parent, title)["name"]
-	except frappe.ValidationError:
-		again = found()
-		if again:
-			return again
-		raise
+	return drive.ensure_folder(parent, title)
 
 
 @frappe.whitelist(methods=["POST"])

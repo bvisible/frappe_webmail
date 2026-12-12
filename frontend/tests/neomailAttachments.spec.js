@@ -319,10 +319,15 @@ describe("what NeoMail asks of an attachment", () => {
 		const { driveUrl, scanUrl, sizeLabel } = helpers();
 		expect(driveUrl("/drive/f/a1B2c3_d-4")).toBe("/drive/f/a1B2c3_d-4");
 		expect(driveUrl("/drive/d/folder-1")).toBe("/drive/d/folder-1");
+		expect(driveUrl("/d/a1B2c3_d-4")).toBe("/d/a1B2c3_d-4");
 		for (const wrong of [
 			null,
 			"",
 			"/drive/f/",
+			"/d/",
+			"/d/../app",
+			"/d/a?b",
+			"/dd/a",
 			"/drive/f/../app",
 			"/drive/f/a?b",
 			"/drive/x/a",

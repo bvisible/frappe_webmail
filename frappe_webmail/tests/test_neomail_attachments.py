@@ -39,8 +39,9 @@ OTHER_MAILBOX = "webmail_attachments_other@webmail.test"
 PORTAL = "webmail_attachments_portal@example.com"
 # What NeoMail says of the invoice of `mail(invoice(), …)`: after the picture of the text, its second attachment.
 INVOICE = {"index": 1, "name": "Relevé 2026-118.pdf", "size": len(PDF), "mime": "application/pdf"}
-# What the page checks before it opens a file of the Drive (neomail_host.js, driveFileUrl).
-DRIVE_FILE = re.compile(r"^/drive/[fd]/[A-Za-z0-9_-]+$")
+# What the page checks before it opens a file of the Drive (neomail_host.js, driveUrl): a folder at /drive/f/<id>, a
+# file at /d/<id>, as the Drive says them.
+DRIVE_FILE = re.compile(r"^/(?:drive/[fd]|d)/[A-Za-z0-9_-]+$")
 
 
 def _named(part, name):
@@ -476,7 +477,7 @@ class TestReadingIt(TestWebmailAPIBase):
 
 
 class TestWhereItGoes(TestWebmailAPIBase):
-	"""The Drive, the scanned documents, an editor: by the old webmail's doors, with their refusals first."""
+	"""The Drive, the scanned documents, an editor: by the webmail's doors, with their refusals first."""
 
 	@contextmanager
 	def drive(self, editors=("pdf",)):
@@ -495,6 +496,8 @@ class TestWhereItGoes(TestWebmailAPIBase):
 				side_effect=lambda f: {"name": f, "path": "My Drive / Invoices"} if f == "folder-1" else None,
 			),
 			patch("frappe_webmail.drive.deposit", side_effect=deposit),
+			patch("frappe_webmail.drive.file_url", side_effect=lambda name: f"/d/{name}"),
+			patch("frappe_webmail.drive.folder_url", side_effect=lambda name: f"/drive/f/{name}"),
 			patch.object(files, "installed_editors", return_value=set(editors)),
 		):
 			yield put
@@ -513,57 +516,6 @@ class TestWhereItGoes(TestWebmailAPIBase):
 			frappe.defaults.get_user_default(LAST_DRIVE_FOLDER), "folder-1", "proposed first next time"
 		)
 
-	def test_a_drive_file_is_a_name_never_an_object(self):
-		from frappe_webmail import drive
-
-		with (
-			patch.object(drive, "available", return_value=True),
-			patch.object(frappe.db, "get_value") as looked,
-		):
-			for name in ({"name": ["like", "%"]}, ["x"], 7, None, "", "x" * 500):
-				with self.assertRaises(frappe.DoesNotExistError, msg=repr(name)):
-					drive.read(name)
-		looked.assert_not_called()
-
-	def test_a_name_and_its_number_stay_within_the_drive_s_length(self):
-		from frappe_webmail import drive
-
-		taken = {"a" * 136 + ".pdf"}
-
-		def free(name):
-			stem, ext = name.rsplit(".", 1)
-			return name if name not in taken else f"{stem} (1).{ext}"
-
-		self.assertEqual(drive.bounded_free("short.pdf", free), "short.pdf")
-		chosen = drive.bounded_free("a" * 136 + ".pdf", free)
-		self.assertLessEqual(len(chosen), drive.MAX_NAME)
-		self.assertTrue(chosen.endswith(".pdf"))
-		self.assertNotIn(chosen, taken)
-		# A folder that numbers every name it is asked: the stem is cut before the number
-		numbered = drive.bounded_free("b" * 136 + ".pdf", lambda name: name[:-4] + " (1).pdf")
-		self.assertEqual(len(numbered), drive.MAX_NAME)
-		self.assertTrue(numbered.endswith("b (1).pdf"))
-
-	def test_an_older_suite_names_deposits_as_before_and_says_so_once(self):
-		from frappe_webmail import drive
-
-		def hold(folder, commit=False):
-			return None
-
-		def free(name, folder, locking=True):
-			return name
-
-		self.assertEqual(
-			drive._name_lock(SimpleNamespace(hold_folder_names=hold, free_file_name=free)), (hold, free)
-		)
-		with patch.object(drive, "_UNLOCKED_SAID", False), patch.object(frappe, "log_error") as logged:
-			self.assertIsNone(drive._name_lock(SimpleNamespace(hold_folder_names=hold)))
-			self.assertIsNone(drive._name_lock(SimpleNamespace()))
-		logged.assert_called_once()
-		# The title first, then what it means
-		self.assertEqual(logged.call_args.args[0], "Webmail: Drive deposits named without the folder's lock")
-		self.assertIn("hold_folder_names", logged.call_args.args[1])
-
 	def test_a_folder_is_a_name_never_an_object(self):
 		from frappe_webmail import drive
 
@@ -574,9 +526,10 @@ class TestWhereItGoes(TestWebmailAPIBase):
 					files.save_to_drive(self.test_account_email, EMAIL_ID, INVOICE, folder)
 		client.fetch.assert_not_called()
 		self.assertEqual(put, [])
-		# The Drive's door takes no object either: it would be the filters of its query
-		for folder in ({"name": ["like", "%"]}, ["x"], None, ""):
-			self.assertIsNone(drive._folder_row(folder))
+		# The Drive's door takes no object either, and asks the Drive nothing of it
+		with patch.object(drive, "_core", side_effect=AssertionError("the Drive was asked")):
+			for folder in ({"name": ["like", "%"]}, ["x"], None, ""):
+				self.assertIsNone(drive.folder_entry(folder))
 
 	def test_a_folder_the_person_may_not_fill_is_refused_before_the_mail_is_read(self):
 		client = server(mail(invoice()))
@@ -653,7 +606,7 @@ class TestWhereItGoes(TestWebmailAPIBase):
 		client.fetch.assert_not_called()
 
 
-# What « Ouvrir dans » opens in the tests: by extension, the editor's key in suite.
+# What « Ouvrir dans » opens in the tests: by extension, the editor's key in the Drive.
 OPENS = {"pdf": "pdf", "xlsx": "sheet", "xls": "sheet", "csv": "sheet", "docx": "word"}
 
 
@@ -686,6 +639,7 @@ class TestOpenInEditor(TestWebmailAPIBase):
 			patch.object(frappe.db, "commit"),
 			patch("frappe_webmail.drive.available", return_value=True),
 			patch("frappe_webmail.drive.deposit", side_effect=deposit),
+			patch("frappe_webmail.drive.file_url", side_effect=lambda name: f"/d/{name}"),
 			patch.object(files, "openable", return_value=OPENS if opens is None else opens),
 			patch.object(files, "_home", return_value="home"),
 			patch.object(files, "_subfolder", side_effect=subfolder),
@@ -790,13 +744,13 @@ class TestOpenInEditor(TestWebmailAPIBase):
 			self.assertNotEqual(files._copy_key("ada@example.org", "INBOX-id", INVOICE, message, PDF), key)
 
 	def test_a_reused_import_opens_only_the_file_its_editor_saved_from_that_copy(self):
-		import sys
-
 		original = SimpleNamespace(name="copy-1", file_name="Budget.xls", folder="msg")
-		craft = SimpleNamespace(saved_from=lambda name: ["saved-2", "saved-1"] if name == "copy-1" else [])
 		with (
 			patch.object(files, "openable", return_value=OPENS),
-			patch.dict(sys.modules, {"suite.drive.wopi.craft": craft}),
+			patch(
+				"frappe_webmail.drive.saved_from",
+				side_effect=lambda name: ["saved-2", "saved-1"] if name == "copy-1" else [],
+			),
 			patch.object(
 				files,
 				"_usable",
@@ -813,10 +767,10 @@ class TestOpenInEditor(TestWebmailAPIBase):
 			self.assertIsNone(
 				files._saved_beside(SimpleNamespace(name="copy-1", file_name="Budget.xlsx", folder="msg"))
 			)
-		# A suite that does not record it: the copy itself
+		# A copy the editor never saved from: the copy itself
 		with (
 			patch.object(files, "openable", return_value=OPENS),
-			patch.dict(sys.modules, {"suite.drive.wopi.craft": SimpleNamespace()}),
+			patch("frappe_webmail.drive.saved_from", return_value=[]),
 		):
 			self.assertIsNone(files._saved_beside(original))
 
@@ -875,28 +829,15 @@ class TestOpenInEditor(TestWebmailAPIBase):
 					files.open_in_editor(self.test_account_email, EMAIL_ID, {**INVOICE, "index": 1})
 		self.assertEqual(put, [])
 
-	def test_a_copy_under_a_folder_in_the_bin_is_no_copy(self):
-		import sys
-
-		rows = {
-			"copy-1": frappe._dict(
-				name="copy-1", file_name="a.xlsx", folder="msg", is_folder=0, status="Active"
-			),
-			"msg": frappe._dict(status="Active", folder="attachments"),
-			"attachments": frappe._dict(status="Trashed", folder="home"),
-			"home": frappe._dict(status="Active", folder=None),
-		}
-		permissions = SimpleNamespace(user_has_permission=lambda doc, ptype: True)
-		with (
-			patch.dict(sys.modules, {"suite.drive.api.permissions": permissions}),
-			patch.object(
-				frappe.db, "get_value", side_effect=lambda dt, name, fields, as_dict=False: rows.get(name)
-			),
-			patch.object(frappe, "get_doc", return_value=None),
-		):
+	def test_a_copy_is_usable_as_the_drive_says(self):
+		"""The rule (a file in the bin, or under a folder in it, or one the person may not write, is no copy) is the
+		Drive's, tested on the Drive itself (test_drive); here the copy is asked of the door, nothing else."""
+		mine = SimpleNamespace(name="copy-1", file_name="a.xlsx", folder="msg")
+		with patch("frappe_webmail.drive.usable_file", return_value=mine) as asked:
+			self.assertIs(files._usable("copy-1"), mine)
+		asked.assert_called_once_with("copy-1")
+		with patch("frappe_webmail.drive.usable_file", return_value=None):
 			self.assertIsNone(files._usable("copy-1"))
-			rows["attachments"].status = "Active"
-			self.assertEqual(files._usable("copy-1").name, "copy-1")
 
 	def test_a_subject_s_slashes_stay_in_its_folder_s_name_and_the_day_is_the_person_s(self):
 		for subject, title in (
@@ -941,26 +882,20 @@ class TestOpenInEditor(TestWebmailAPIBase):
 		self.assertEqual(folders[1][1], f"{frappe.utils.getdate().isoformat()} (no subject)")
 
 	def test_what_opens_is_what_this_site_s_drive_opens(self):
-		import sys
-
 		with patch("frappe_webmail.drive.available", return_value=True):
-			craft = SimpleNamespace(
-				opened_extensions=lambda: {
-					"xlsx": "sheet",
-					"CSV": "sheet",
-					"odt": "word",
-					"x/y": "word",
-					"zip": "nobody",
-				}
-			)
-			with patch.dict(sys.modules, {"suite.drive.wopi.craft": craft}):
+			said = {"xlsx": "sheet", "CSV": "sheet", "odt": "word", "x/y": "word", "zip": "nobody"}
+			with patch("frappe_webmail.drive.opened_extensions", return_value=said):
 				self.assertEqual(files.openable(), {"xlsx": "sheet", "csv": "sheet", "odt": "word"})
-			# A suite that does not say: the formats its editors write back
-			with patch.dict(sys.modules, {"suite.drive.wopi.craft": SimpleNamespace()}):
-				with patch.object(files, "installed_editors", return_value={"docx", "pdf"}):
-					self.assertEqual(files.openable(), {"docx": "word", "pdf": "pdf"})
+			# The editors this site has a build of decide which of the four types open
+			with patch(
+				"frappe_webmail.drive.editors", return_value={"word": "1.2", "pdf": "0.9", "other": "1"}
+			):
+				self.assertEqual(files.installed_editors(), {"docx", "pdf"})
+			with patch("frappe_webmail.drive.editors", return_value={}):
+				self.assertEqual(files.installed_editors(), set())
 		with patch("frappe_webmail.drive.available", return_value=False):
 			self.assertEqual(files.openable(), {})
+			self.assertEqual(files.installed_editors(), set())
 
 
 class TestWhoAndWhat(TestWebmailAPIBase):

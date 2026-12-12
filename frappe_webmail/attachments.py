@@ -23,6 +23,7 @@ from urllib.parse import quote
 
 import frappe
 from frappe import _
+from frappe.core.doctype.file.file import File as FrappeFile
 
 from frappe_webmail import drive, scans
 from frappe_webmail.webmail_api import (
@@ -270,8 +271,9 @@ def attach_to_document(account_name, folder, uid, attachment_id, doctype, docnam
 			"content": payload,
 		}
 	).insert()
-	if drive.available():
-		# suite's File.after_insert does not call Frappe's, which writes « attached » on the document's timeline
+	if type(file).after_insert is not FrappeFile.after_insert:
+		# A File class whose after_insert does not call Frappe's (an older suite's) leaves « attached » off the document's
+		# timeline: written here. Frappe's own writes it once, and a second call would show it twice.
 		file.create_attachment_record()
 	return {
 		"file": file.name,

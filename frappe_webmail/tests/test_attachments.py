@@ -23,10 +23,9 @@ from email.mime.message import MIMEMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from io import BytesIO
-from pathlib import Path
 from types import SimpleNamespace
-from typing import ClassVar
 from unittest.mock import MagicMock, patch
+from uuid import uuid4
 
 import frappe
 from pypdf import PdfWriter
@@ -34,12 +33,17 @@ from pypdf import PdfWriter
 from frappe_webmail.attachments import LAST_DRIVE_FOLDER
 from frappe_webmail.mime_parts import iter_attachments
 from frappe_webmail.tests.test_api import TestWebmailAPIBase
+from frappe_webmail.tests.test_drive import DoorCase, trash
 
 
 def blank_pdf():
-	"""A real PDF: frappe reads every PDF it stores (pdf_contains_js), and refuses bytes that only look like one."""
+	"""A real PDF: frappe reads every PDF it stores (pdf_contains_js), and refuses bytes that only look like one.
+
+	Its bytes are new at each run: the Drive keeps bytes once, whoever sends them, and bytes a site already holds are
+	read from where that site holds them (a clone of a site's database, without its files, holds none)."""
 	writer = PdfWriter()
 	writer.add_blank_page(width=200, height=200)
+	writer.add_metadata({"/Subject": f"webmail test {uuid4().hex}"})
 	buffer = BytesIO()
 	writer.write(buffer)
 	return buffer.getvalue()
@@ -318,6 +322,18 @@ class TestAttachToDocument(TestWebmailAPIBase):
 		self.assertEqual(file.file_name, "Relevé 2026-118.pdf")
 		self.assertEqual(file.get_content(), PDF)
 
+	def test_the_documents_timeline_says_attached_once(self):
+		from frappe_webmail.attachments import attach_to_document
+
+		with mocked_imap(imap_client()):
+			attach_to_document(self.test_account_email, "INBOX", UID, "0", "ToDo", self.todo.name)
+		said = frappe.get_all(
+			"Comment",
+			{"reference_doctype": "ToDo", "reference_name": self.todo.name, "comment_type": "Attachment"},
+			pluck="name",
+		)
+		self.assertEqual(len(said), 1)
+
 	def test_a_document_the_person_cannot_write_is_refused(self):
 		from frappe_webmail.attachments import attach_to_document
 
@@ -330,52 +346,13 @@ class TestAttachToDocument(TestWebmailAPIBase):
 		self.assertFalse(frappe.db.exists("File", {"attached_to_name": self.todo.name}))
 
 
-def _remove_from_drive(name):
-	"""A Drive entry, the deepest first: a folder goes once it is empty."""
-	for child in frappe.get_all("File", {"folder": name}, pluck="name"):
-		_remove_from_drive(child)
-	if frappe.db.exists("File", name):
-		frappe.delete_doc("File", name, force=True, ignore_permissions=True)
+class DriveCase(DoorCase):
+	"""A folder of the test user's own Drive (`DoorCase`), where the attachment of the test message is filed.
 
-
-class DriveCase(TestWebmailAPIBase):
-	"""A folder of the test user's own Drive, removed afterwards, with everything put in it.
-
-	A deposit commits once it holds the folder's names (drive.deposit, suite's hold_folder_names): what the tests made
-	is no longer taken back by the class's rollback. Every folder made is kept in the class's list and removed for good
-	at its end, with a commit."""
-
-	# Every folder a test of the class made
-	made: ClassVar[list] = []
-
-	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
-		if "suite" not in frappe.get_installed_apps():
-			raise unittest.SkipTest("the Drive (suite) is not installed on this site")
-		cls.made = []
-
-	@classmethod
-	def tearDownClass(cls):
-		frappe.set_user("Administrator")
-		for name in reversed(cls.made):
-			_remove_from_drive(name)
-		frappe.db.commit()
-		super().tearDownClass()
-
-	def setUp(self):
-		super().setUp()
-		from suite.drive.api.files import create_folder
-
-		self.created = []
-		self.folder = create_folder(f"Webmail test {frappe.generate_hash(length=6)}").name
-		self.created.append(self.folder)
-		type(self).made.append(self.folder)
+	The door commits nothing (drive.deposit, suite's store_file): what a test made is taken back by the rollback of its
+	tearDown, with the person's default folder."""
 
 	def tearDown(self):
-		frappe.set_user("Administrator")
-		for name in reversed(self.created):
-			_remove_from_drive(name)
 		frappe.defaults.clear_user_default(LAST_DRIVE_FOLDER, self.test_user)
 		super().tearDown()
 
@@ -392,85 +369,78 @@ class TestSaveToDrive(DriveCase):
 	"""« Save to the Drive… »: the folder the person chose, the Drive's rules, the bytes where the Drive keeps them."""
 
 	def test_the_attachment_lands_in_the_chosen_folder(self):
-		from suite.drive.utils.files import FileManager, storage_key
+		from frappe_webmail import drive
 
-		size_before = frappe.db.get_value("File", self.folder, "file_size") or 0
 		result = self.save()
-		saved = frappe.get_doc("File", result["name"])
+		node = drive.describe(result["name"])
 		self.assertEqual(
-			(saved.folder, saved.owner, saved.file_name), (self.folder, self.test_user, "Relevé 2026-118.pdf")
+			(node.parent_node, node.owner, node.title, node.kind),
+			(self.folder, self.test_user, "Relevé 2026-118.pdf", "file"),
 		)
-		self.assertEqual(saved.mime_type, "application/pdf")
-		self.assertEqual(Path(FileManager().site_folder / storage_key(saved.file_url)).read_bytes(), PDF)
-		self.assertEqual(frappe.db.get_value("File", self.folder, "file_size"), size_before + len(PDF))
-		self.assertEqual(result["url"], f"/drive/f/{saved.name}")
+		self.assertEqual((node.mime, node.size), ("application/pdf", len(PDF)))
+		self.assertEqual(result["file_name"], "Relevé 2026-118.pdf")
+		self.assertEqual(drive.read(result["name"]), ("Relevé 2026-118.pdf", "application/pdf", PDF))
+		# The address the page opens (the Drive's own: a file in its page, a folder in its list)
+		self.assertEqual(result["url"], drive.file_url(result["name"]))
+		self.assertRegex(result["url"], r"^/(?:drive/[fd]|d)/[A-Za-z0-9_-]+$")
+		self.assertRegex(result["folder_url"], r"^/(?:drive/[fd]|d)/[A-Za-z0-9_-]+$")
 		# The next time, the picker proposes this folder first
 		from frappe_webmail.attachments import get_drive_folders
 
 		self.assertEqual(get_drive_folders()["last"]["name"], self.folder)
 
 	def test_a_second_copy_gets_a_free_name(self):
-		self.save()
-		second = frappe.get_doc("File", self.save()["name"])
-		self.assertEqual(second.file_name, "Relevé 2026-118 (1).pdf")
-
-	def test_an_older_suite_names_deposits_as_before(self):
 		from frappe_webmail import drive
 
-		# A suite without hold_folder_names: the names as before, the deposit made all the same
-		with patch.object(drive, "_name_lock", return_value=None):
-			self.save()
-			second = frappe.get_doc("File", self.save()["name"])
-		self.assertEqual(second.file_name, "Relevé 2026-118 (1).pdf")
+		first = self.save()["name"]
+		second = self.save()["name"]
+		self.assertNotEqual(first, second)
+		self.assertEqual(drive.describe(second).title, "Relevé 2026-118 (2).pdf")
 
 	def test_a_folder_the_person_may_not_fill_is_refused_before_reading_the_mail(self):
-		from suite.drive.utils import get_user_folder
-
 		from frappe_webmail.attachments import save_attachment_to_drive
 
-		frappe.set_user("Administrator")
-		private = frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": f"Private {frappe.generate_hash(length=6)}",
-				"is_folder": 1,
-				"folder": get_user_folder("Administrator").name,
-			}
-		).insert(ignore_permissions=True)
-		self.created.append(private.name)
-		type(self).made.append(private.name)
-		frappe.set_user(self.test_user)
-
+		private = self.another_person_s_folder()
 		client = imap_client()
 		with mocked_imap(client), self.assertRaises(frappe.PermissionError):
-			save_attachment_to_drive(self.test_account_email, "INBOX", UID, "0", private.name)
+			save_attachment_to_drive(self.test_account_email, "INBOX", UID, "0", private)
+		client.fetch.assert_not_called()
+
+	def test_a_folder_in_the_bin_is_refused_too(self):
+		from frappe_webmail.attachments import save_attachment_to_drive
+
+		trash(self.folder)
+		client = imap_client()
+		with mocked_imap(client), self.assertRaises(frappe.PermissionError):
+			save_attachment_to_drive(self.test_account_email, "INBOX", UID, "0", self.folder)
 		client.fetch.assert_not_called()
 
 	def test_a_new_folder_is_made_by_the_drive_s_rules_and_can_be_filled(self):
+		from frappe_webmail import drive
 		from frappe_webmail.attachments import create_drive_folder
 
 		made = create_drive_folder(self.folder, "Factures / 2026")
-		row = frappe.db.get_value("File", made["name"], ["is_folder", "folder", "file_name"], as_dict=True)
-		self.assertEqual((row.is_folder, row.folder), (1, self.folder))
+		node = drive.describe(made["name"])
+		self.assertEqual((node.kind, node.parent_node), ("folder", self.folder))
 		# What would cut a path is left out of the name
-		self.assertEqual(row.file_name, "Factures - 2026")
+		self.assertEqual(node.title, "Factures - 2026")
 		self.assertTrue(made["can_write"])
-		self.assertEqual(frappe.get_doc("File", self.save(folder=made["name"])["name"]).folder, made["name"])
-		with self.assertRaises(frappe.ValidationError):
-			create_drive_folder(self.folder, "Factures / 2026")
+		self.assertEqual(drive.describe(self.save(folder=made["name"])["name"]).parent_node, made["name"])
+		# Asked again, it is the same folder: two people of a hurry make one
+		self.assertEqual(create_drive_folder(self.folder, "Factures / 2026")["name"], made["name"])
 
 	def test_the_picker_starts_at_my_drive_and_finds_a_folder_by_name(self):
-		from suite.drive.utils import get_user_folder
-
+		from frappe_webmail import drive
 		from frappe_webmail.attachments import get_drive_folders
 
-		home = get_user_folder().name
 		roots = get_drive_folders()["folders"]
-		self.assertEqual((roots[0]["name"], roots[0]["kind"], roots[0]["title"]), (home, "home", "My Drive"))
-		inside = get_drive_folders(parent=home)["folders"]
+		self.assertEqual(
+			(roots[0]["name"], roots[0]["kind"], roots[0]["title"]), (self.home, "home", "My Drive")
+		)
+		inside = get_drive_folders(parent=self.home)["folders"]
 		mine = next(f for f in inside if f["name"] == self.folder)
 		self.assertTrue(mine["can_write"])
-		title = frappe.db.get_value("File", self.folder, "file_name")
+		title = drive.describe(self.folder).title
 		found = get_drive_folders(search=title)["folders"]
 		self.assertEqual([(f["name"], f["path"]) for f in found], [(self.folder, f"My Drive / {title}")])
 
@@ -576,8 +546,18 @@ class TestComposerDrive(DriveCase):
 		self.assertTrue(listed["installed"])
 		self.assertEqual([f["name"] for f in listed["files"]], [saved])
 		self.assertEqual(listed["files"][0]["title"], "Relevé 2026-118.pdf")
+		self.assertEqual(listed["files"][0]["file_size"], len(PDF))
 		content = get_drive_file_content(saved)
 		self.assertEqual((content["filename"], content["size"]), ("Relevé 2026-118.pdf", len(PDF)))
+
+	def test_the_tab_starts_in_my_drive_and_searches_across_it(self):
+		from frappe_webmail.webmail_api import get_drive_files
+
+		saved = self.save()["name"]
+		start = get_drive_files()
+		self.assertIn(self.folder, [f["name"] for f in start["folders"]])
+		found = get_drive_files(search="Relevé 2026-118")
+		self.assertIn(saved, [f["name"] for f in found["files"]])
 
 	def test_a_file_the_person_may_not_read_is_refused(self):
 		from frappe_webmail.webmail_api import get_drive_file_content
@@ -588,3 +568,22 @@ class TestComposerDrive(DriveCase):
 			self.assertRaises(frappe.PermissionError),
 		):
 			get_drive_file_content(saved)
+
+	def test_a_file_of_someone_else_is_refused_by_the_drive_itself(self):
+		from frappe_webmail import drive
+		from frappe_webmail.webmail_api import get_drive_file_content
+
+		private = self.another_person_s_folder()
+		other = drive.describe(private).owner
+		frappe.set_user(other)
+		secret = drive.deposit(PDF, "secret.pdf", private).name
+		frappe.set_user(self.test_user)
+		with self.assertRaises(frappe.PermissionError):
+			get_drive_file_content(secret)
+
+	def test_what_is_not_a_name_is_no_file(self):
+		from frappe_webmail.webmail_api import get_drive_file_content
+
+		for wrong in ({"name": "x"}, ["x"], "a" * 500, "no-such-node"):
+			with self.assertRaises(frappe.DoesNotExistError):
+				get_drive_file_content(wrong)

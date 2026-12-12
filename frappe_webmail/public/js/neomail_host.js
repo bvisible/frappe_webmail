@@ -681,11 +681,13 @@ window.neomailHost = (function () {
 	}
 
 	/*
-	 * A file or a folder of the Drive as the server answers one (`/drive/f/<name>`, `/drive/d/<name>`): that path and
-	 * nothing else, which the page may open; null otherwise.
+	 * A file or a folder of the Drive as the server answers one (a folder `/drive/f/<name>`, a file `/d/<name>`; the
+	 * older `/drive/d/<name>` too): that path and nothing else, which the page may open; null otherwise.
 	 */
 	function driveUrl(url) {
-		return typeof url === "string" && /^\/drive\/[fd]\/[A-Za-z0-9_-]+$/.test(url) ? url : null;
+		return typeof url === "string" && /^\/(?:drive\/[fd]|d)\/[A-Za-z0-9_-]+$/.test(url)
+			? url
+			: null;
 	}
 
 	/* A scanned document's page in the desk, from its name as the server answers it; null without one. */
