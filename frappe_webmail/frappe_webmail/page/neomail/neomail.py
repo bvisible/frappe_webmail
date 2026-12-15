@@ -7,9 +7,9 @@ build /neomail frames, with the same handover (www/neomail.py, `handover`) and t
 (public/js/neomail_host.js), plus `chrome: "menu"`: NeoMail leaves its navigation to the desk's menu, which the page
 lends it (neomail.js). The contract it follows: neoffice-apps, docs/neomail-desk-menu-contract.md.
 
-Off unless the site's configuration says `neomail_in_desk: 1`, and only where /neomail can be opened (NeoMail on, its
-build installed); /neomail and /app/webmail stay as they are. The desk's people only, as /neomail: the page's role is
-Desk User, and its handover refuses a portal account and a visitor.
+Offered wherever /neomail can be opened (NeoMail on, its build installed): no key of the site's configuration
+since 15.12.2026, one code path at every site; /neomail and /app/webmail stay as they are. The desk's people only, as
+/neomail: the page's role is Desk User, and its handover refuses a portal account and a visitor.
 
 The handover holds tokens: the page asks for it each time it opens (`hand_over`, never in the page's script, which the
 desk keeps in the browser's storage, nor in the boot), and no cache keeps the answer (mailcraft_jmap.no_store).
@@ -28,18 +28,16 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint
 
-# The site's configuration key that puts NeoMail in the desk.
-FLAG = "neomail_in_desk"
 PAGE = "neomail"
 # What the handover tells NeoMail: the desk's menu draws its navigation.
 CHROME = "menu"
 
 
 def in_desk():
-	"""Whether the desk's page /app/neomail is offered here: the site says so, and /neomail can be opened."""
+	"""Whether the desk's page /app/neomail is offered here: wherever /neomail can be opened."""
 	from frappe_webmail.www import neomail
 
-	return bool(cint(frappe.conf.get(FLAG))) and neomail.available()
+	return neomail.available()
 
 
 def in_desk_for(user=None):
@@ -94,8 +92,8 @@ def lead_to_neomail(context):
 	"""update_website_context: a load of the webmail's desk page (/app/webmail, or below it) goes to /app/neomail
 	where the page is offered to the person, with what the address asked (neomail_address); a 302, so that no browser
 	keeps it. The desk's own address is rendered as a website page (www/app.py), and a redirect raised while it is
-	rendered is answered as one (frappe.website.serve). Any other page, and the rest of the fleet, are left alone: the
-	path is checked first, which costs nothing."""
+	rendered is answered as one (frappe.website.serve). Any other page, and a site where the page is not offered, are
+	left alone: the path is checked first, which costs nothing."""
 	request = getattr(frappe.local, "request", None)
 	if request is None or not _webmail_path(getattr(request, "path", "")):
 		return None

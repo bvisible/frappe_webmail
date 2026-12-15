@@ -1,8 +1,8 @@
 # Copyright (c) 2026, Neoservice and contributors
 # For license information, please see license.txt
 
-"""The desk's page /app/neomail (page/neomail): off unless the site's configuration says `neomail_in_desk`, and only
-where /neomail can be opened; its handover is /neomail's, for the desk's people only, and the two pages give the build
+"""The desk's page /app/neomail (page/neomail): offered wherever /neomail can be opened, with no key of the site's
+configuration (15.12.2026); its handover is /neomail's, for the desk's people only, and the two pages give the build
 the same functions (public/js/neomail_host.js).
 
 Run with:
@@ -17,6 +17,9 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+
+# Where the page is not offered: NeoMail switched off on the site (its stop switch)
+NOT_OFFERED = {"neomail_disabled": 1}
 
 from frappe_webmail import mailcraft_jmap as jmap
 from frappe_webmail.frappe_webmail.page.neomail import neomail as desk
@@ -81,11 +84,11 @@ class TestNeoMailDeskPage(FrappeTestCase):
 			import_file_by_path(os.path.join(_page_folder(), "neomail.json"), force=True)
 
 	def setUp(self):
-		# NeoMail on, its build installed, the page offered, and the page's own request: the session's CSRF token in
-		# its header and no Authorization (a test changes what `self.sent` names).
+		# NeoMail on and its build installed (so the page is offered, no other key), and the page's own request: the
+		# session's CSRF token in its header and no Authorization (a test changes what `self.sent` names).
 		self.sent = {}
 		for started in (
-			patch.dict(frappe.local.conf, {"neomail_disabled": 0, desk.FLAG: 1}),
+			patch.dict(frappe.local.conf, {"neomail_disabled": 0}),
 			patch.object(neomail, "build_installed", return_value=True),
 			patch("frappe.get_request_header", side_effect=self._header),
 		):
@@ -110,15 +113,13 @@ class TestNeoMailDeskPage(FrappeTestCase):
 
 	# Where the page is offered ------------------------------------------------------------------------------------
 
-	def test_the_page_is_off_unless_the_site_says_so(self):
+	def test_the_page_is_offered_wherever_neomail_can_be_opened(self):
 		frappe.set_user(STAFF)
 		with patch.dict(frappe.local.conf):
-			frappe.local.conf.pop(desk.FLAG, None)
-			self.assertFalse(desk.in_desk(), "off by default")
-			with self.assertRaises(frappe.PageDoesNotExistError):
-				desk.hand_over()
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}), self.assertRaises(frappe.PageDoesNotExistError):
-			desk.hand_over()
+			frappe.local.conf.pop("neomail_in_desk", None)
+			self.assertTrue(desk.in_desk(), "no site key")
+		with patch.dict(frappe.local.conf, {"neomail_in_desk": 0}):
+			self.assertTrue(desk.in_desk(), "the former key, left at 0 on a site, is read by nothing")
 		self.assertTrue(desk.in_desk())
 		with patch.dict(frappe.local.conf, {"neomail_disabled": 1}):
 			self.assertFalse(desk.in_desk(), "NeoMail switched off")
@@ -134,7 +135,7 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		listed = boot()
 		desk.extend_bootinfo(listed)
 		self.assertIn(desk.PAGE, listed.page_info)
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}):
+		with patch.dict(frappe.local.conf, NOT_OFFERED):
 			hidden = boot()
 			desk.extend_bootinfo(hidden)
 			# A boot without pages (a visitor's) is left as it is
@@ -142,12 +143,11 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		self.assertNotIn(desk.PAGE, hidden.page_info)
 		self.assertIn("webmail", hidden.page_info)
 
-	def test_the_flag_is_named_in_the_hooks(self):
+	def test_the_boot_s_hook_is_named_in_the_hooks(self):
 		self.assertIn(
 			"frappe_webmail.frappe_webmail.page.neomail.neomail.extend_bootinfo",
 			frappe.get_hooks("extend_bootinfo", app_name="frappe_webmail"),
 		)
-		self.assertEqual(desk.FLAG, "neomail_in_desk")
 
 	# Who reaches it -----------------------------------------------------------------------------------------------
 
@@ -359,8 +359,8 @@ class TestNeoMailDeskPage(FrappeTestCase):
 			("/app/home", {}),
 		):
 			self.assertIsNone(self._loaded(path, **args), path)
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}):
-			self.assertIsNone(self._loaded("/app/webmail"), "the rest of the fleet: nothing changes")
+		with patch.dict(frappe.local.conf, NOT_OFFERED):
+			self.assertIsNone(self._loaded("/app/webmail"), "where the page is not offered: nothing changes")
 		for user in (PORTAL, "Guest"):
 			frappe.set_user(user)
 			self.assertIsNone(self._loaded("/app/webmail"), user)
@@ -400,7 +400,7 @@ class TestNeoMailDeskPage(FrappeTestCase):
 			loaded(uid="5", account=MAILBOX), "/app/neomail?" + urlencode({"account": MAILBOX, "uid": "5"})
 		)
 		self.assertEqual(loaded(signatures="1"), "/app/webmail?signatures=1")
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}):
+		with patch.dict(frappe.local.conf, NOT_OFFERED):
 			self.assertEqual(loaded(uid="5"), "/app/webmail?uid=5")
 		frappe.set_user(PORTAL)
 		with (
@@ -421,7 +421,7 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		boot = frappe._dict(page_info={desk.PAGE: {}})
 		desk.extend_bootinfo(boot)
 		self.assertEqual(boot.neomail_in_desk, 1)
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}):
+		with patch.dict(frappe.local.conf, NOT_OFFERED):
 			boot = frappe._dict(page_info={desk.PAGE: {}})
 			desk.extend_bootinfo(boot)
 		self.assertEqual(boot.neomail_in_desk, 0)
@@ -479,7 +479,7 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		with self.assertRaises(frappe.CSRFTokenError):
 			desk.message_key(account=MAILBOX, folder="INBOX", uid="1")
 		self.sent = {}
-		with patch.dict(frappe.local.conf, {desk.FLAG: 0}), self.assertRaises(frappe.PageDoesNotExistError):
+		with patch.dict(frappe.local.conf, NOT_OFFERED), self.assertRaises(frappe.PageDoesNotExistError):
 			desk.message_key(account=MAILBOX, folder="INBOX", uid="1")
 		frappe.set_user(PORTAL)
 		with self.assertRaises(frappe.PermissionError):

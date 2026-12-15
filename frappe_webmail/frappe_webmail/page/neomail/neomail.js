@@ -3,8 +3,8 @@
 
 /*
  * The desk's page /app/neomail (neomail.py): NeoMail's browser build in one frame, given what /neomail gives it, and
- * the desk's menu lent to NeoMail's navigation. Offered only where the site says so (`neomail_in_desk`); elsewhere the
- * page says NeoMail is not offered here. The contract: neoffice-apps, docs/neomail-desk-menu-contract.md.
+ * the desk's menu lent to NeoMail's navigation. Offered wherever /neomail can be opened (neomail.in_desk); elsewhere
+ * the page says NeoMail is not offered here. The contract: neoffice-apps, docs/neomail-desk-menu-contract.md.
  *
  * - The handover holds tokens: it is asked for each time the page opens (neomail.hand_over), never written into this
  *   script, which the desk keeps in the browser's storage. NeoMail starts only once the page is in front, and its
