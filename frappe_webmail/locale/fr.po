@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-09 03:25+0000\n"
+"POT-Creation-Date: 2026-12-16 03:19+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -28,7 +28,7 @@ msgstr ""
 msgid "(No subject)"
 msgstr "(Sans objet)"
 
-#: frappe_webmail/neomail_attachments.py:778
+#: frappe_webmail/neomail_attachments.py:753
 #: frappe_webmail/neomail_share.py:375 frappe_webmail/neomail_share.py:422
 #: frappe_webmail/neomail_share.py:542
 msgid "(no subject)"
@@ -281,7 +281,7 @@ msgstr "Active sur cette boîte"
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1196
 #: frappe_webmail/public/js/mail_team.js:120
 #: frappe_webmail/public/js/mail_team.js:477
-#: frappe_webmail/www/neomail.html:887
+#: frappe_webmail/www/neomail.html:889
 msgid "Add a mailbox"
 msgstr "Ajouter une boîte"
 
@@ -366,7 +366,7 @@ msgstr "Toutes les boîtes"
 msgid "All the settings: logo, font, small print, banner"
 msgstr "Tous les réglages : logo, police, mention de confidentialité, bandeau"
 
-#: frappe_webmail/attachments.py:160 frappe_webmail/neomail_attachments.py:870
+#: frappe_webmail/attachments.py:161 frappe_webmail/neomail_attachments.py:827
 msgid "Already among the scanned documents"
 msgstr "Déjà parmi les scans de documents"
 
@@ -584,11 +584,11 @@ msgstr "Joindre depuis…"
 msgid "Attach to a Neoffice document"
 msgstr "Joindre à un document Neoffice"
 
-#: frappe_webmail/attachments.py:82
+#: frappe_webmail/attachments.py:83
 msgid "Attach to a Neoffice document…"
 msgstr "Joindre à un document Neoffice…"
 
-#: frappe_webmail/attachments.py:282
+#: frappe_webmail/attachments.py:284
 #, python-brace-format
 msgid "Attached to {0} {1}"
 msgstr "Joint à {0} {1}"
@@ -601,7 +601,7 @@ msgstr "Ajout en cours…"
 msgid "Attachment not found"
 msgstr "Pièce jointe introuvable"
 
-#: frappe_webmail/neomail_attachments.py:779
+#: frappe_webmail/neomail_attachments.py:754
 #: frontend/src/components/AdvancedSearch.vue:73
 #: frontend/src/components/EmailList.vue:94
 msgid "Attachments"
@@ -1042,7 +1042,7 @@ msgstr "Impossible de mettre à jour l’automatisation"
 msgid "Create"
 msgstr "Créer"
 
-#: frappe_webmail/attachments.py:71
+#: frappe_webmail/attachments.py:72
 msgid "Create a scanned document"
 msgstr "Créer un scan de document"
 
@@ -1915,7 +1915,7 @@ msgstr "Par exemple : Support"
 msgid "Forget my style"
 msgstr "Oublier votre style"
 
-#: frappe_webmail/attachments.py:89
+#: frappe_webmail/attachments.py:90
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/EmailComposer.vue:316
 #: frontend/src/components/EmailList.vue:370
@@ -2104,7 +2104,7 @@ msgstr "Masquer les dossiers"
 msgid "Hide my mobile number"
 msgstr "Masquer mon numéro de mobile"
 
-#: frappe_webmail/www/neomail.html:891
+#: frappe_webmail/www/neomail.html:893
 #: frontend/src/components/AttachmentPicker.vue:87
 msgid "Home"
 msgstr "Accueil"
@@ -2776,11 +2776,12 @@ msgstr "Déplacer vers un dossier"
 msgid "Move to {0}"
 msgstr "Déplacer vers {0}"
 
-#: frappe_webmail/drive.py:90 frappe_webmail/drive.py:106
+#: frappe_webmail/drive.py:191 frappe_webmail/drive.py:216
+#: frappe_webmail/drive.py:266
 msgid "My Drive"
 msgstr "Mon Drive"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:242
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:240
 #: frappe_webmail/public/js/mail_team.js:456
 msgid "My mail"
 msgstr "Mon courrier"
@@ -2972,7 +2973,7 @@ msgstr "Aucun document trouvé"
 msgid "No documents found"
 msgstr "Aucun document trouvé"
 
-#: frappe_webmail/neomail_attachments.py:629
+#: frappe_webmail/neomail_attachments.py:618
 msgid "No editor of the Drive opens this type of file here."
 msgstr "Aucun éditeur du Drive n’ouvre ce type de fichier ici."
 
@@ -3001,10 +3002,6 @@ msgstr "Aucun dossier trouvé"
 #: frontend/src/components/BulkActionBar.vue:53
 msgid "No folders available"
 msgstr "Aucun dossier disponible"
-
-#: frappe_webmail/drive.py:225
-msgid "No free name is left for this file in this folder of the Drive"
-msgstr "Aucun nom libre ne reste pour ce fichier dans ce dossier du Drive"
 
 #: frontend/src/components/EmailViewer.vue:545
 msgid "No invoice this year"
@@ -3321,12 +3318,12 @@ msgstr "Seuls les dossiers Éléments supprimés et Courrier indésirable peuven
 msgid "Only Trash and Spam folders can be emptied"
 msgstr "Seuls les dossiers Corbeille et Indésirables peuvent être vidés"
 
-#: frappe_webmail/neomail_attachments.py:589
+#: frappe_webmail/neomail_attachments.py:578
 msgid "Only a .docx, .xlsx, .pptx or .pdf file opens in an editor of the Drive."
 msgstr "Seuls les fichiers .docx, .xlsx, .pptx ou .pdf s’ouvrent dans un éditeur du Drive."
 
-#: frappe_webmail/neomail_attachments.py:864
-#: frappe_webmail/neomail_attachments.py:867
+#: frappe_webmail/neomail_attachments.py:821
+#: frappe_webmail/neomail_attachments.py:824
 msgid "Only a PDF or a picture can be sent to the scanned documents."
 msgstr "Seul un PDF ou une image peut être envoyé aux scans de documents."
 
@@ -3425,11 +3422,11 @@ msgstr "Ouvrir le constructeur de signatures"
 msgid "Open the webmail"
 msgstr "Ouvrir le webmail"
 
-#: frappe_webmail/www/neomail.html:889
+#: frappe_webmail/www/neomail.html:891
 msgid "Open the webmail to add one"
 msgstr "Ouvrir le webmail pour en ajouter une"
 
-#: frappe_webmail/neomail_attachments.py:647
+#: frappe_webmail/neomail_attachments.py:636
 #, python-brace-format
 msgid "Opened in {0}: {1}"
 msgstr "Ouvert dans {0} : {1}"
@@ -3618,7 +3615,7 @@ msgstr "Appuyez sur {0} pour la recherche avancée."
 
 #. Label of a Section Break field in DocType 'Email Signature Template'
 #. Label of a HTML field in DocType 'Email Signature Template'
-#: frappe_webmail/attachments.py:53
+#: frappe_webmail/attachments.py:54
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:393
 #: frappe_webmail/public/js/signature_builder.js:528
 #: frappe_webmail/public/js/signature_builder.js:750
@@ -3968,7 +3965,7 @@ msgstr "Enregistrer et ouvrir"
 msgid "Save and retry"
 msgstr "Enregistrer et réessayer"
 
-#: frappe_webmail/attachments.py:54
+#: frappe_webmail/attachments.py:55
 msgid "Save as…"
 msgstr "Enregistrer sous…"
 
@@ -3991,7 +3988,7 @@ msgstr "Enregistrer ici"
 msgid "Save to the Drive"
 msgstr "Enregistrer dans le Drive"
 
-#: frappe_webmail/attachments.py:60
+#: frappe_webmail/attachments.py:61
 msgid "Save to the Drive…"
 msgstr "Enregistrer dans le Drive…"
 
@@ -4000,7 +3997,7 @@ msgstr "Enregistrer dans le Drive…"
 msgid "Saved at {0}"
 msgstr "Sauvegardé à {0}"
 
-#: frappe_webmail/attachments.py:146 frappe_webmail/neomail_attachments.py:580
+#: frappe_webmail/attachments.py:147 frappe_webmail/neomail_attachments.py:569
 #, python-brace-format
 msgid "Saved in the Drive: {0}"
 msgstr "Enregistré dans le Drive : {0}"
@@ -4162,7 +4159,7 @@ msgstr "Dossier Envoyés"
 msgid "Sent by Nora"
 msgstr "Envoyé par Nora"
 
-#: frappe_webmail/attachments.py:162 frappe_webmail/neomail_attachments.py:872
+#: frappe_webmail/attachments.py:163 frappe_webmail/neomail_attachments.py:829
 msgid "Sent to the scanned documents: the reading takes about a minute"
 msgstr "Envoyé aux scans de documents : la lecture prend environ une minute"
 
@@ -4175,7 +4172,7 @@ msgstr "Définie tant que le message attend : un seul enregistrement en attente
 msgid "Settings"
 msgstr "Paramètres"
 
-#: frappe_webmail/neomail_attachments.py:470
+#: frappe_webmail/neomail_attachments.py:459
 msgid "Several attachments of this message look alike, and it cannot be told which one you chose: save it with Save As instead."
 msgstr "Plusieurs pièces jointes de ce message se ressemblent, et il est impossible de savoir laquelle vous avez choisie : enregistrez-la plutôt avec « Enregistrer sous »."
 
@@ -4200,7 +4197,8 @@ msgstr ""
 msgid "Shared Access"
 msgstr "Accès partagé"
 
-#: frappe_webmail/drive.py:109
+#: frappe_webmail/drive.py:193 frappe_webmail/drive.py:220
+#: frappe_webmail/drive.py:269
 msgid "Shared Drive"
 msgstr "Drive partagé"
 
@@ -4222,7 +4220,7 @@ msgstr "Partagé dans Synk"
 msgid "Shared mailboxes"
 msgstr "Boîtes mail partagées"
 
-#: frappe_webmail/drive.py:115
+#: frappe_webmail/drive.py:220 frappe_webmail/drive.py:274
 msgid "Shared with me"
 msgstr "Partagés avec moi"
 
@@ -4293,7 +4291,7 @@ msgid "Sidebar Width"
 msgstr "Largeur de la barre latérale"
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1218
-#: frappe_webmail/www/neomail.html:897
+#: frappe_webmail/www/neomail.html:899
 msgid "Sign in again"
 msgstr "Se reconnecter"
 
@@ -4573,10 +4571,10 @@ msgstr "Cette boîte n’est pas l’une des vôtres."
 msgid "The Drive could not be reached. Try again in a moment."
 msgstr "Le Drive est injoignable. Réessayez dans un instant."
 
-#: frappe_webmail/attachments.py:101 frappe_webmail/attachments.py:120
-#: frappe_webmail/attachments.py:131 frappe_webmail/drive.py:39
-#: frappe_webmail/neomail_attachments.py:558
-#: frappe_webmail/neomail_attachments.py:608 frappe_webmail/webmail_api.py:4021
+#: frappe_webmail/attachments.py:102 frappe_webmail/attachments.py:121
+#: frappe_webmail/attachments.py:132 frappe_webmail/drive.py:87
+#: frappe_webmail/neomail_attachments.py:547
+#: frappe_webmail/neomail_attachments.py:597 frappe_webmail/webmail_api.py:4021
 #: frappe_webmail/webmail_api.py:4032
 msgid "The Drive is not installed on this instance"
 msgstr "Le Drive n'est pas installé sur cette instance"
@@ -4942,20 +4940,24 @@ msgstr "L’heure de retour du message n’est pas une heure valide."
 msgid "They answer for it: it opens in their NeoMail."
 msgstr "Elle en répond : la boîte s'ouvre dans son NeoMail."
 
+#: frappe_webmail/drive.py:324
+msgid "This account has no Drive of its own"
+msgstr "Ce compte ne possède pas de Drive propre"
+
 #: frappe_webmail/webmail_api.py:751
 msgid "This account uses OAuth2. Please reconnect it instead of setting a password."
 msgstr "Ce compte utilise OAuth2. Veuillez le reconnecter au lieu de définir un mot de passe."
 
-#: frappe_webmail/neomail_attachments.py:280
-#: frappe_webmail/neomail_attachments.py:474
+#: frappe_webmail/neomail_attachments.py:269
+#: frappe_webmail/neomail_attachments.py:463
 msgid "This attachment cannot be found: open the message again and try again."
 msgstr "Cette pièce jointe est introuvable : rouvrez le message et réessayez."
 
-#: frappe_webmail/neomail_attachments.py:541
+#: frappe_webmail/neomail_attachments.py:530
 msgid "This attachment cannot be read from its message here: save it with Save As instead."
 msgstr "Cette pièce jointe ne peut pas être lue depuis son message ici : enregistrez-la plutôt avec « Enregistrer sous »."
 
-#: frappe_webmail/neomail_attachments.py:685
+#: frappe_webmail/neomail_attachments.py:674
 msgid "This attachment is being opened already: try again in a moment."
 msgstr "Cette pièce jointe est déjà en train de s’ouvrir : réessayez dans un instant."
 
@@ -4967,12 +4969,12 @@ msgstr "Ce calendrier est partagé avec vous en lecture seule : ses événement
 msgid "This document is already among the scanned documents"
 msgstr "Ce document figure déjà parmi les scans de documents"
 
-#: frappe_webmail/drive.py:388 frappe_webmail/drive.py:395
+#: frappe_webmail/drive.py:445
 msgid "This file no longer exists in the Drive"
 msgstr "Ce fichier n'existe plus dans le Drive"
 
-#: frappe_webmail/drive.py:145 frappe_webmail/drive.py:276
-#: frappe_webmail/drive.py:343
+#: frappe_webmail/drive.py:291 frappe_webmail/drive.py:347
+#: frappe_webmail/drive.py:379 frappe_webmail/drive.py:424
 msgid "This folder no longer exists in the Drive"
 msgstr "Ce dossier n'existe plus dans le Drive"
 
@@ -4988,8 +4990,8 @@ msgstr "Cette boîte ne peut envoyer qu'avec sa propre adresse."
 msgid "This message"
 msgstr "Ce message"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:188
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:191
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:186
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:189
 #: frappe_webmail/mailcraft_jmap.py:1408 frappe_webmail/neomail_share.py:191
 msgid "This message cannot be found."
 msgstr "Ce message est introuvable."
@@ -5002,7 +5004,7 @@ msgstr "Ce message n’a pas de Message-ID : il ne peut pas être retrouvé une
 msgid "This message has no sender."
 msgstr "Ce message n’a pas d’expéditeur."
 
-#: frappe_webmail/neomail_attachments.py:495
+#: frappe_webmail/neomail_attachments.py:484
 #, python-brace-format
 msgid "This message is larger than {0} MB: save the attachment with Save As instead."
 msgstr "Ce message dépasse {0} Mo : enregistrez plutôt la pièce jointe avec « Enregistrer sous »."
@@ -5012,7 +5014,7 @@ msgid "This message is no longer in its folder."
 msgstr "Ce message ne se trouve plus dans son dossier."
 
 #: frappe_webmail/mailcraft_jmap.py:1412
-#: frappe_webmail/neomail_attachments.py:494
+#: frappe_webmail/neomail_attachments.py:483
 #: frappe_webmail/neomail_share.py:194
 msgid "This message is no longer in its folder: refresh the list and try again."
 msgstr "Ce message ne se trouve plus dans son dossier : actualisez la liste et réessayez."
@@ -5555,12 +5557,12 @@ msgstr "Écrivez votre message..."
 msgid "X"
 msgstr "X"
 
-#: frappe_webmail/attachments.py:258
+#: frappe_webmail/attachments.py:259
 #, python-brace-format
 msgid "You are not allowed to attach a file to {0} {1}"
 msgstr "Vous n'êtes pas autorisé à joindre un fichier à {0} {1}"
 
-#: frappe_webmail/attachments.py:155 frappe_webmail/neomail_attachments.py:861
+#: frappe_webmail/attachments.py:156 frappe_webmail/neomail_attachments.py:818
 #: frappe_webmail/scans.py:60
 msgid "You are not allowed to create a scanned document"
 msgstr "Vous n'êtes pas autorisé à créer un scan de document"
@@ -5569,8 +5571,8 @@ msgstr "Vous n'êtes pas autorisé à créer un scan de document"
 msgid "You can only share a message in a channel you are a member of."
 msgstr "Vous ne pouvez partager un message que dans un canal dont vous êtes membre."
 
-#: frappe_webmail/attachments.py:134 frappe_webmail/drive.py:278
-#: frappe_webmail/drive.py:345 frappe_webmail/neomail_attachments.py:563
+#: frappe_webmail/attachments.py:135 frappe_webmail/drive.py:349
+#: frappe_webmail/drive.py:426 frappe_webmail/neomail_attachments.py:552
 msgid "You cannot add files to this folder of the Drive"
 msgstr "Vous ne pouvez pas ajouter de fichiers à ce dossier du Drive"
 
@@ -5578,7 +5580,7 @@ msgstr "Vous ne pouvez pas ajouter de fichiers à ce dossier du Drive"
 msgid "You cannot make a channel in Synk: ask an admin of your workspace."
 msgstr "Vous ne pouvez pas créer de canal dans Synk : demandez à un administrateur de votre espace de travail."
 
-#: frappe_webmail/drive.py:397
+#: frappe_webmail/drive.py:447
 msgid "You cannot read this file of the Drive"
 msgstr "Vous ne pouvez pas lire ce fichier du Drive"
 
@@ -5587,7 +5589,7 @@ msgid "You have no channel in Synk and nobody to write to yet."
 msgstr "Vous n’avez encore aucun canal dans Synk ni personne à qui écrire."
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1192
-#: frappe_webmail/www/neomail.html:884
+#: frappe_webmail/www/neomail.html:886
 msgid "You have no mailbox in Neoffice yet."
 msgstr "Vous n’avez pas encore de boîte aux lettres dans Neoffice."
 
@@ -5625,7 +5627,7 @@ msgstr ""
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1216
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1396
-#: frappe_webmail/www/neomail.html:873 frappe_webmail/www/neomail.html:896
+#: frappe_webmail/www/neomail.html:875 frappe_webmail/www/neomail.html:898
 msgid "Your Neoffice session has ended."
 msgstr "Votre session Neoffice est terminée."
 
@@ -5958,7 +5960,7 @@ msgstr "{0} comporte plus de {1} caractères."
 
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:649
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.js:660
-#: frappe_webmail/neomail_attachments.py:591
+#: frappe_webmail/neomail_attachments.py:580
 #, python-brace-format
 msgid "{0} is not installed on this site."
 msgstr "{0} n’est pas installé sur ce site."
@@ -6019,7 +6021,7 @@ msgstr "{0} se connecte une fois chez {1}, depuis « Mon courrier » : Neoffi
 msgid "{0} unread"
 msgstr "{0} non lus"
 
-#: frappe_webmail/attachments.py:255 frappe_webmail/webmail_api.py:3005
+#: frappe_webmail/attachments.py:256 frappe_webmail/webmail_api.py:3005
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr ""
