@@ -153,11 +153,18 @@ has_permission = {
 # NeoMail kept is unknown and every mailbox is read again whole; `bench clear-cache` runs after each translation, deploy
 # and migrate (15.11: one at 00:50 UTC on osiris made two of three mailboxes read again 50 s after they were read). Every
 # key carries a TTL (30 days, a lock 120 s): kept, they cannot grow the cache.
+# And the facade's tokens with their activity (mailcraft_jmap) and the tabs' answers (mailcraft_stream), 12 hours and 30
+# days: erased, every open window was refused in the middle of its run (osiris, 16.12: up to 25 clear-cache an hour), so
+# a whole run was rarely had and moved messages stayed listed (maintenance#4120). A token is still judged against its
+# desk session or bearer token on every request: signing out ends it as before.
 persistent_cache_keys = [
 	"mailcraft_event_uid:*",
 	"mailcraft_card_uid:*",
 	"mailcraft_note_uid:*",
 	"mailcraft_jmap_changes*",
+	"mailcraft_jmap_token:*",
+	"mailcraft_jmap_active:*",
+	"neomail_stream:*",
 ]
 
 doc_events = {

@@ -491,6 +491,29 @@ class TestMailCraftJmap(FrappeTestCase):
 		self.assertIsNone(frappe.cache().get_value(token))
 		self.assertEqual(frappe.cache().get_value(jmap._token_key(token))["user"], SHARED)
 
+	def test_a_token_outlives_bench_clear_cache(self):
+		"""`bench clear-cache` runs after every translation, deploy and migrate: erasing the tokens refused every open
+		window in the middle of its run. A token is still judged against its session on every request."""
+		token = jmap.give_token(SHARED)
+		frappe.clear_cache()
+		self.assertEqual(self._authenticated(API, token)[0], SHARED)
+		self.assertEqual(
+			self._authenticated(API, token, alive=False)[0], "Guest", "the desk session that asked ended"
+		)
+
+	def test_the_tokens_and_the_tabs_are_named_among_the_persistent_keys(self):
+		from fnmatch import fnmatchcase
+
+		from frappe_webmail import mailcraft_stream
+
+		kept = frappe.get_hooks("persistent_cache_keys")
+		for key in (
+			jmap._token_key("a"),
+			jmap._active_key("a"),
+			mailcraft_stream._key(MAILBOX, "INBOX", 1, 2),
+		):
+			self.assertTrue(any(fnmatchcase(key, pattern + "*") for pattern in kept), key)
+
 	def test_a_portal_account_is_refused_even_with_a_token(self):
 		token = jmap.give_token(PORTAL)
 		self.assertEqual(self._authenticated(API, token)[0], "Guest")
@@ -554,7 +577,15 @@ class TestMailCraftJmap(FrappeTestCase):
 	def test_the_mail_server_is_a_host_name_or_nothing(self):
 		self.assertEqual(jmap.incoming_host(" IMAP.Test.Local. "), "imap.test.local")
 		self.assertEqual(jmap.incoming_host("192.0.2.10"), "192.0.2.10")
-		odd = ("", None, "localhost", "imap.test.local:993", "imap test.local", "imap..test.local", "imap://test.local")
+		odd = (
+			"",
+			None,
+			"localhost",
+			"imap.test.local:993",
+			"imap test.local",
+			"imap..test.local",
+			"imap://test.local",
+		)
 		for host in odd:
 			self.assertIsNone(jmap.incoming_host(host), host)
 		# A mailbox whose host is none: the session names no mail server, and NeoMail believes no results.
@@ -571,7 +602,9 @@ class TestMailCraftJmap(FrappeTestCase):
 		uid = server.put("INBOX", raw, set())
 		with served(server):
 			properties = ["id", "blobId", "headers"]
-			_n, got, _c = self._call("Email/get", {"accountId": self.aid, "ids": [eid("INBOX", uid)], "properties": properties})
+			_n, got, _c = self._call(
+				"Email/get", {"accountId": self.aid, "ids": [eid("INBOX", uid)], "properties": properties}
+			)
 			row = got["list"][0]
 			downloaded = self._download(row["blobId"])
 		given = [h["value"] for h in row["headers"] if h["name"].lower() == "authentication-results"]
