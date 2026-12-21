@@ -242,9 +242,16 @@ def _session_alive(sid, active=None):
 	only (maintenance#2296)."""
 	if not sid:
 		return False
+	from frappe import sessions
+
+	# Frappe 16 stores a session under the hash of its id, caches its data alone and writes it as JSON. Read the Frappe 15 way,
+	# no session was ever found, and every NeoMail token was refused.
+	on_16 = hasattr(sessions, "hash_sid")
+	if on_16:
+		sid = sessions.hash_sid(sid)
 	cached = frappe.cache().hget("session", sid)
 	if cached:
-		data = frappe._dict(frappe._dict(cached).get("data") or {})
+		data = frappe._dict(cached if on_16 else frappe._dict(cached).get("data") or {})
 		return _session_current(
 			data.get("last_updated"), data.get("session_expiry"), data.get("session_end"), active
 		)
@@ -252,7 +259,7 @@ def _session_alive(sid, active=None):
 	if not row:
 		return False
 	try:
-		data = frappe._dict(frappe.safe_eval(row[0][1] or "{}") or {})
+		data = frappe._dict((frappe.parse_json if on_16 else frappe.safe_eval)(row[0][1] or "{}") or {})
 	except Exception:
 		data = frappe._dict()
 	return _session_current(row[0][0], data.get("session_expiry"), data.get("session_end"), active)

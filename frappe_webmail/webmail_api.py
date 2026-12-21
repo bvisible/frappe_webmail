@@ -3890,7 +3890,7 @@ def has_attachments(bodystructure):
 
 
 @frappe.whitelist()
-def get_file_manager_files(folder="Home", start=0, page_length=20, search=None):
+def get_file_manager_files(folder: str = "Home", start=0, page_length=20, search: str | None = None):
 	"""
 	Get files from Frappe File Manager.
 
@@ -3943,10 +3943,11 @@ def get_file_manager_files(folder="Home", start=0, page_length=20, search=None):
 		limit_page_length=page_length,
 	)
 
-	# Count total files for pagination, under the same rights
-	counted = frappe.get_list(
-		"File", filters={**filters, "is_folder": 0}, fields=["count(`tabFile`.name) as total"]
-	)
+	# Count total files for pagination, under the same rights. Frappe 16 takes a count as a dict and refuses it as text;
+	# Frappe 15 is the other way round.
+	on_16 = cint(frappe.__version__.split(".")[0]) >= 16
+	total = {"COUNT": "name", "as": "total"} if on_16 else "count(`tabFile`.name) as total"
+	counted = frappe.get_list("File", filters={**filters, "is_folder": 0}, fields=[total])
 	total_files = cint(counted[0].get("total")) if counted else 0
 
 	return {

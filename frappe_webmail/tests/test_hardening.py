@@ -26,6 +26,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import frappe
+from frappe import sessions
 from frappe.exceptions import FrappeTypeError
 from frappe.tests.roles import as_role, without_right
 from frappe.tests.utils import FrappeTestCase
@@ -124,6 +125,17 @@ def _imap_greeting(imap_class, error):
 	imap_class.return_value.__enter__ = MagicMock(return_value=client)
 	imap_class.return_value.__exit__ = MagicMock(return_value=False)
 	return client
+
+
+def _kept_under(sid):
+	"""The id a session is stored under: its own on Frappe 15, its hash on Frappe 16."""
+	return sessions.hash_sid(sid) if hasattr(sessions, "hash_sid") else sid
+
+
+def _cache_session(sid, data):
+	"""A session's cache entry as the engine writes it: Frappe 16 keeps the data alone."""
+	entry = {"user": OWNER, "sid": sid, "data": data}
+	frappe.cache().hset("session", _kept_under(sid), dict(data, user=OWNER) if hasattr(sessions, "hash_sid") else entry)
 
 
 class TestMailboxHardening(FrappeTestCase):
@@ -556,7 +568,7 @@ class TestMailboxHardening(FrappeTestCase):
 			data = {"last_updated": str(last_updated), "session_expiry": "06:00:00"}
 			if end:
 				data["session_end"] = end
-			frappe.cache().hset("session", sid, {"user": OWNER, "sid": sid, "data": data})
+			_cache_session(sid, data)
 
 		try:
 			session(add_to_date(now, hours=-7))
@@ -569,24 +581,16 @@ class TestMailboxHardening(FrappeTestCase):
 			session(add_to_date(now, minutes=-1), end=ended)
 			self.assertFalse(jmap._session_alive(sid, str(now)), "past its end")
 		finally:
-			frappe.cache().hdel("session", sid)
+			frappe.cache().hdel("session", _kept_under(sid))
 
 	def test_a_token_in_use_keeps_its_person_in(self):
 		sid = "webmail-hardening-" + frappe.generate_hash(length=10)
 		token = "webmail-hardening-" + frappe.generate_hash(length=20)
-		frappe.cache().hset(
-			"session",
-			sid,
-			{
-				"user": OWNER,
-				"sid": sid,
-				"data": {"last_updated": str(now_datetime()), "session_expiry": "06:00:00"},
-			},
-		)
+		_cache_session(sid, {"last_updated": str(now_datetime()), "session_expiry": "06:00:00"})
 		frappe.cache().set_value(jmap._token_key(token), {"user": OWNER, "sid": sid}, expires_in_sec=60)
 		try:
 			self.assertEqual(jmap._person_of_token(token), OWNER)
 			self.assertTrue(frappe.cache().get_value(jmap._active_key(token)))
 		finally:
-			frappe.cache().hdel("session", sid)
+			frappe.cache().hdel("session", _kept_under(sid))
 			frappe.cache().delete_value([jmap._token_key(token), jmap._active_key(token)])

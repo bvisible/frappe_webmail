@@ -135,18 +135,21 @@ def address_book_get(args):
 	}
 
 
-def _aggregate(expression):
+def _aggregate(function, field):
 	"""One aggregate of the contacts the person may read (frappe.get_list's rights): `count(name)`, `max(modified)`. A
-	column named with its table inside the function (`max(`tabContact`.modified)`) is read by get_list as a DocType."""
+	column named with its table inside the function (`max(`tabContact`.modified)`) is read by get_list as a DocType.
+	Frappe 16 takes the function as a dict and refuses it as text; Frappe 15 is the other way round."""
 	if not _readable():
 		return None
-	rows = frappe.get_list("Contact", fields=[f"{expression} as aggregate"])
+	on_16 = cint(frappe.__version__.split(".")[0]) >= 16
+	asked = {function: field, "as": "aggregate"} if on_16 else f"{function.lower()}({field}) as aggregate"
+	rows = frappe.get_list("Contact", fields=[asked])
 	return rows[0].get("aggregate") if rows else None
 
 
 def _state():
 	"""The cards' state: it changes when a contact the person may read is added, changed or removed."""
-	count, newest = _aggregate("count(name)"), _aggregate("max(modified)")
+	count, newest = _aggregate("COUNT", "name"), _aggregate("MAX", "modified")
 	return hashlib.sha256(f"{count}|{newest}".encode()).hexdigest()[:16]
 
 
@@ -185,7 +188,7 @@ def card_query(args):
 		if args.get("calculateTotal"):
 			answer["total"] = len(found)
 		return answer
-	total = cint(_aggregate("count(name)")) if args.get("calculateTotal") or position < 0 else None
+	total = cint(_aggregate("COUNT", "name")) if args.get("calculateTotal") or position < 0 else None
 	if position < 0:
 		position = max(0, total + position)
 	used = MAX_CARDS if limit is None else min(limit, MAX_CARDS)
