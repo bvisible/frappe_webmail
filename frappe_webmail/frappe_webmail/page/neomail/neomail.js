@@ -36,6 +36,10 @@
  *   button names a message by its mailbox and its id (`mailcraft:share`); the page asks where (a channel of the
  *   person's or a person, a word of their own, the attachments or not), the server posts it as the person
  *   (neomail_share.py), and the Synk view shows the post.
+ * - Give a message as a task: where the handover says `tasks: true` (neomail.py) and the desk has its drawer of the tasks
+ *   between colleagues (neoffice_theme, `window.neoTasks`), NeoMail's button names a message by its mailbox and its id
+ *   (`mailcraft:task`); the server says which record its mailbox is, its subject and its sender (neomail_tasks.about),
+ *   and the drawer opens beside the message, where the person gives it to a colleague, to Nora or to themself.
  * - An attachment, as the old webmail's menu has it: where the handover's `attachments` offers them (neomail.py, from
  *   what the person may do here), NeoMail's menu of an attachment names it to the page (`mailcraft:attachment`, its
  *   message and what NeoMail knows of the file). « Save to Drive… » asks for a folder of the Drive (its roots, a
@@ -64,6 +68,8 @@
 	const DESTINATIONS = "/api/method/frappe_webmail.neomail_share.destinations";
 	const SHARE = "/api/method/frappe_webmail.neomail_share.share";
 	const CHAT = "/api/method/frappe_webmail.neomail_share.chat";
+	// A message given as a task (neomail_tasks.py): what the desk's drawer of the tasks is told of it.
+	const TASK = "/api/method/frappe_webmail.neomail_tasks.about";
 	// An attachment (neomail_attachments.py), and the Drive's folders as the old webmail's picker reads them
 	// (attachments.py).
 	const TO_DRIVE = "/api/method/frappe_webmail.neomail_attachments.save_to_drive";
@@ -103,6 +109,8 @@
 		// the scanned documents (one call each, however many clicks)
 		editors: [],
 		filing: new Set(),
+		// The message being given as a task, while the server says what it is: {account, email}
+		giving: null,
 		// The Drive's folder picker while it is open
 		picking: null,
 		// Synk's icon (Synk on the web is Raven's own app, opened in a tab of its own): whether Raven answered the person
@@ -596,6 +604,35 @@
 		} catch (e) {
 			return null;
 		}
+	}
+
+	// The desk's drawer of the tasks between colleagues (neoffice_theme, public/js/tasks/door.js), where they are open to
+	// the person: the boot says so, and the door is on the page.
+	const tasks_drawer = () =>
+		frappe.boot &&
+		frappe.boot.neo_tasks &&
+		window.neoTasks &&
+		typeof window.neoTasks.mail === "function"
+			? window.neoTasks
+			: null;
+
+	// Give a message as a task (`mailcraft:task`): the drawer opens beside it. NeoMail named the message by its mailbox
+	// and its id alone: the server says the rest, while the drawer's files come. The last message clicked is the one it
+	// opens on, and a second click on it while the server answers asks nothing more.
+	async function give_as_task(data) {
+		const asked = window.neomailHost.shareOf(data);
+		const drawer = tasks_drawer();
+		// Only what the handover offered: a NeoMail asking for more is not heard
+		if (!asked || !drawer || !state.host || state.host.tasks !== true) return;
+		const waiting = state.giving;
+		if (waiting && waiting.account === asked.account && waiting.email === asked.email) return;
+		state.giving = asked;
+		drawer.load().catch(() => {});
+		const answer = await to_server(TASK + "?" + new URLSearchParams(asked).toString());
+		if (state.giving !== asked) return;
+		state.giving = null;
+		const mail = await taken(answer, __("This message could not be given as a task."));
+		if (mail) drawer.mail(mail);
 	}
 
 	// What the server answered (its `message`), or null once the person was told why not (its refusal, else
@@ -1386,6 +1423,8 @@
 		state.pending = null;
 		// A desk whose menu cannot draw NeoMail's navigation (NeoCockpit off or missing): NeoMail keeps its own.
 		if (!cockpit()) delete given.host.chrome;
+		// A desk without the drawer of the tasks: NeoMail offers no button that would open nothing.
+		if (!tasks_drawer()) delete given.host.tasks;
 		// What the build reads from the page that frames it, there before the frame starts.
 		state.host = given.host;
 		// The extensions the Drive's editors open here, for the page itself (NeoMail is not told)
@@ -1410,6 +1449,8 @@
 			// Share in Synk, on the person's click: the dialog that asks where
 			"mailcraft:share": (data) => share_message(data),
 			"mailcraft:chat": (data) => chat_in_synk(data),
+			// Give the message as a task, on the person's click: the desk's drawer of the tasks, beside it
+			"mailcraft:task": (data) => give_as_task(data),
 			// An attachment to file, on the person's click: the Drive, the scanned documents, an editor
 			"mailcraft:attachment": (data) => attachment_action(data),
 			// Where it is, once it started and at each change: the desk's menu follows

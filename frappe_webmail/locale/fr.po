@@ -4932,6 +4932,10 @@ msgstr "La mention"
 msgid "The team's signatures"
 msgstr "Les signatures de l'équipe"
 
+#: frappe_webmail/neomail_tasks.py:61
+msgid "The tasks are not open for you."
+msgstr "Les tâches ne sont pas accessibles pour vous."
+
 #: frappe_webmail/neomail_snooze.py:151
 msgid "The time to bring the message back is not a time."
 msgstr "L’heure de retour du message n’est pas une heure valide."
@@ -4995,6 +4999,10 @@ msgstr "Ce message"
 #: frappe_webmail/mailcraft_jmap.py:1408 frappe_webmail/neomail_share.py:191
 msgid "This message cannot be found."
 msgstr "Ce message est introuvable."
+
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:634
+msgid "This message could not be given as a task."
+msgstr "Ce message n’a pas pu être confié comme tâche."
 
 #: frappe_webmail/neomail_snooze.py:632
 msgid "This message has no Message-ID: it could not be found again once put away."

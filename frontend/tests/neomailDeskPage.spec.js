@@ -78,7 +78,9 @@ function translator(messages) {
 // `synk`: Raven installed for a person who holds its role (unless `role: false`): what Raven answers for the unread
 // messages (`unread`: the rows, or a refusal's status) and the person's channels (`channels`), and the desk's socket
 // (`realtime`).
-async function open({ cockpit = true, features = null, boot = {}, messages = {}, answer = null, key, synk = null } = {}) {
+// `given`: what the handover says besides (`tasks: true`); `about`: what the server says of a message given as a task, or
+// a refusal's status.
+async function open({ cockpit = true, features = null, boot = {}, messages = {}, answer = null, key, synk = null, given = {}, about } = {}) {
 	const heard = [];
 	const listen = window.addEventListener.bind(window);
 	vi.spyOn(window, "addEventListener").mockImplementation((type, fn, options) => {
@@ -182,10 +184,19 @@ async function open({ cockpit = true, features = null, boot = {}, messages = {},
 				  })
 				: new Response(JSON.stringify({ message: said || {} }));
 		}
+		if (String(url).includes("neomail_tasks.about")) {
+			return typeof about === "number"
+				? new Response(JSON.stringify({ _server_messages: JSON.stringify([JSON.stringify({ message: "Refused <b>here</b>" })]) }), {
+						status: about,
+				  })
+				: new Response(JSON.stringify({ message: about || {} }));
+		}
 		if (String(url).includes("message_key")) {
 			return key ? new Response(JSON.stringify({ message: key })) : new Response("{}", { status: 417 });
 		}
-		return answer || new Response(JSON.stringify({ message: structuredClone(HANDOVER) }));
+		const handed = structuredClone(HANDOVER);
+		Object.assign(handed.host, given);
+		return answer || new Response(JSON.stringify({ message: handed }));
 	});
 	new Function("window", HOST)(window);
 	new Function("frappe", "$", "__", "fetch", PAGE)(frappe, $, translator(messages), fetch);
@@ -224,6 +235,7 @@ afterEach(() => {
 	desk = null;
 	delete window.NeoCockpit;
 	delete window.mailcraftJmap;
+	delete window.neoTasks;
 });
 
 describe("the desk's page", () => {
@@ -900,5 +912,120 @@ describe("Chat in Synk, from NeoMail's button", () => {
 		await new Promise((resolve) => setTimeout(resolve, 20));
 		expect(synk.tabs).toEqual([]);
 		expect(wrapper.querySelectorAll("iframe").length).toBe(1);
+	});
+});
+
+describe("Give a message as a task, from NeoMail's button", () => {
+	const MESSAGE = { account: "ada@example.org", email: "E7V31ZSU5CT1g" };
+	const ASKED = { type: "mailcraft:task", ...MESSAGE };
+	// What the server says of it (neomail_tasks.about): the mailbox's record, its address, the subject, who wrote it
+	const ABOUT = {
+		account: "Ada's mail",
+		email: MESSAGE.email,
+		box: "ada@example.org",
+		subject: "Leak under the sink",
+		from: "Grace Hopper",
+	};
+	const BOOT = { neo_tasks: "/assets/neoffice_theme/js/tasks/door.js?v=1" };
+
+	// The desk's drawer of the tasks (neoffice_theme, js/tasks/door.js): what it was opened on.
+	const drawer = () => {
+		const mail = vi.fn();
+		window.neoTasks = { mail, load: vi.fn(async () => ({})) };
+		return mail;
+	};
+	const asked = (fetch) =>
+		fetch.mock.calls
+			.filter(([url]) => String(url).includes("neomail_tasks"))
+			.map(([url, init]) => [String(url), init.method]);
+
+	it("tells NeoMail to offer it only where the desk has its drawer of the tasks", async () => {
+		drawer();
+		await open({ boot: BOOT, given: { tasks: true } });
+		expect(window.mailcraftJmap.tasks).toBe(true);
+	});
+
+	it("offers nothing in a desk without the drawer, or for a person whose boot has no tasks", async () => {
+		await open({ boot: BOOT, given: { tasks: true } });
+		expect("tasks" in window.mailcraftJmap).toBe(false);
+		desk.wrapper.remove();
+		drawer();
+		await open({ given: { tasks: true } });
+		expect("tasks" in window.mailcraftJmap).toBe(false);
+	});
+
+	it("opens the drawer on the message: the mailbox's record, its id, and what the server says of it", async () => {
+		const mail = drawer();
+		const { tell, fetch } = await open({ boot: BOOT, given: { tasks: true }, about: ABOUT });
+		tell(STATE);
+		tell(ASKED);
+		await vi.waitFor(() => expect(mail).toHaveBeenCalledTimes(1));
+		expect(mail).toHaveBeenCalledWith(ABOUT);
+		expect(asked(fetch)).toEqual([
+			[
+				"/api/method/frappe_webmail.neomail_tasks.about?account=ada%40example.org&email=E7V31ZSU5CT1g",
+				"GET",
+			],
+		]);
+		// The drawer's files are fetched while the server reads the message: one wait, not two
+		expect(window.neoTasks.load).toHaveBeenCalledTimes(1);
+	});
+
+	it("asks once for a double click, and again for the next one", async () => {
+		const mail = drawer();
+		const { tell, fetch } = await open({ boot: BOOT, given: { tasks: true }, about: ABOUT });
+		tell(ASKED);
+		tell(ASKED);
+		await vi.waitFor(() => expect(mail).toHaveBeenCalledTimes(1));
+		expect(asked(fetch).length).toBe(1);
+		tell(ASKED);
+		await vi.waitFor(() => expect(mail).toHaveBeenCalledTimes(2));
+	});
+
+	it("opens the drawer on the last message clicked, whatever the order of the answers", async () => {
+		const mail = drawer();
+		const { tell, fetch } = await open({ boot: BOOT, given: { tasks: true } });
+		const answers = {};
+		const before = fetch.getMockImplementation();
+		fetch.mockImplementation((url, init) => {
+			if (!String(url).includes("neomail_tasks")) return before(url, init);
+			const email = new URL(String(url), "http://localhost").searchParams.get("email");
+			return new Promise((resolve) => {
+				answers[email] = () =>
+					resolve(new Response(JSON.stringify({ message: { ...ABOUT, email } })));
+			});
+		});
+		tell({ ...ASKED, email: "E7V31ZSU5CT1g" });
+		tell({ ...ASKED, email: "E7V32ZSU5CT1g" });
+		await vi.waitFor(() => expect(Object.keys(answers).length).toBe(2));
+		answers.E7V32ZSU5CT1g();
+		await vi.waitFor(() => expect(mail).toHaveBeenCalledTimes(1));
+		answers.E7V31ZSU5CT1g();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(mail.mock.calls.map(([given]) => given.email)).toEqual(["E7V32ZSU5CT1g"]);
+	});
+
+	it("says what the server refused, and opens nothing", async () => {
+		const mail = drawer();
+		const synk = { unread: [] };
+		const { tell } = await open({ boot: BOOT, given: { tasks: true }, about: 417, synk });
+		tell(ASKED);
+		await vi.waitFor(() => expect(synk.said.length).toBe(1));
+		expect(synk.said[0]).toEqual(["msgprint", "Refused &lt;b&gt;here&lt;/b&gt;"]);
+		expect(mail).not.toHaveBeenCalled();
+	});
+
+	it("takes nothing but a message from NeoMail, and nothing at all where it was not offered", async () => {
+		const mail = drawer();
+		const { tell, fetch } = await open({ boot: BOOT, given: { tasks: true }, about: ABOUT });
+		tell({ ...ASKED, email: "../../etc" });
+		tell({ ...ASKED, account: "nobody" });
+		desk.wrapper.remove();
+		const other = await open({ boot: BOOT, about: ABOUT });
+		other.tell(ASKED);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(asked(fetch)).toEqual([]);
+		expect(asked(other.fetch)).toEqual([]);
+		expect(mail).not.toHaveBeenCalled();
 	});
 });

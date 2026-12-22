@@ -4645,6 +4645,10 @@ msgstr ""
 msgid "The team's signatures"
 msgstr ""
 
+#: frappe_webmail/neomail_tasks.py:61
+msgid "The tasks are not open for you."
+msgstr ""
+
 #: frappe_webmail/public/js/mail_team.js:139
 msgid "They answer for it: it opens in their NeoMail."
 msgstr ""
@@ -4695,6 +4699,10 @@ msgstr ""
 #: frappe_webmail/frappe_webmail/page/neomail/neomail.py:189
 #: frappe_webmail/mailcraft_jmap.py:1366 frappe_webmail/neomail_share.py:191
 msgid "This message cannot be found."
+msgstr ""
+
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:634
+msgid "This message could not be given as a task."
 msgstr ""
 
 #: frappe_webmail/neomail_share.py:225

@@ -159,7 +159,7 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		self.assertEqual(given["build_url"], context.build_url, "the build /neomail frames")
 		www = json.loads(context.host_json)
 		self.assertEqual(
-			set(given["host"]) - {"share", "attachments", "editors"},
+			set(given["host"]) - {"share", "tasks", "attachments", "editors"},
 			{*www, "chrome"},
 			"the fields /neomail hands over, and one more",
 		)
@@ -178,6 +178,11 @@ class TestNeoMailDeskPage(FrappeTestCase):
 
 		self.assertEqual(given["host"].get("share") is True, neomail_share.offered(STAFF))
 		self.assertNotIn("share", www, "/neomail has no Synk view")
+		# Give a message as a task, where the desk's tasks are open to the person, and only on this page (neomail_tasks.py)
+		from frappe_webmail import neomail_tasks
+
+		self.assertEqual(given["host"].get("tasks") is True, neomail_tasks.offered(STAFF))
+		self.assertNotIn("tasks", www, "/neomail has no drawer of the tasks")
 		with patch.dict(frappe.local.conf, {"neoffice_cockpit_disable": 1}):
 			self.assertNotIn(
 				"chrome", desk.hand_over()["host"], "a site without the desk's menu: NeoMail keeps its own"

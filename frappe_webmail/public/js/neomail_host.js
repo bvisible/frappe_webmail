@@ -11,8 +11,8 @@
  * And what the page and the build tell each other by `postMessage` on their common origin: the build says whether it
  * holds unsent work (`mailcraft:dirty`) and, with `chrome: "menu"`, where it is (`mailcraft:state`), which the desk's
  * page turns into the desk's menu (`navSections`); the page asks it to do things (`mailcraft:command`, `commander`).
- * Where the desk's page offers them, the build hands it a message to share (`shareOf`, `chatOf`) or an attachment to
- * file in the Drive, in the scanned documents or in an editor (`attachmentOf`).
+ * Where the desk's page offers them, the build hands it a message to share (`shareOf`, `chatOf`) or to give as a task
+ * (`shareOf`), or an attachment to file in the Drive, in the scanned documents or in an editor (`attachmentOf`).
  * The contract: neoffice-apps, docs/neomail-desk-menu-contract.md.
  *
  * /neomail (www/neomail.html) and the desk's page /app/neomail (page/neomail/neomail.js) both include this file where
@@ -551,9 +551,10 @@ window.neomailHost = (function () {
 	}
 
 	/*
-	 * What NeoMail's Share in Synk asks the page to share (`mailcraft:share`, where the handover says `share: true`):
+	 * The message NeoMail's Share in Synk hands the page (`mailcraft:share`, where the handover says `share: true`), or
+	 * the one it hands as a task (`mailcraft:task`, where it says `tasks: true`):
 	 * {account, email}, a mailbox's address and an email id of the facade (`E<validity>V<uid>Z<folder>`); null for
-	 * anything else. The server still says whether the mailbox is the person's (neomail_share.py).
+	 * anything else. The server still says whether the mailbox is the person's (neomail_share.py, neomail_tasks.py).
 	 */
 	function shareOf(data) {
 		const given = data || {};
