@@ -8,6 +8,7 @@ Provides a high-level interface for IMAP operations with connection pooling
 and error handling.
 """
 
+import re
 import socket
 import time
 from html import escape as escape_html
@@ -21,9 +22,12 @@ try:
 	from imapclient import IMAPClient as _IMAPClient
 	from imapclient import SocketTimeout
 	from imapclient.imap4 import IMAP4WithTimeout
+	from imapclient.imapclient import seq_to_parenstr_upper
+	from imapclient.response_parser import parse_fetch_response
 	from imapclient.tls import IMAP4_TLS, wrap_socket
 except ImportError:
 	_IMAPClient = SocketTimeout = IMAP4WithTimeout = IMAP4_TLS = wrap_socket = None
+	seq_to_parenstr_upper = parse_fetch_response = None
 
 # How long a mail server may take, for every IMAP connection the app opens (imap_timeout). Without a limit, a server
 # whose name gives IPv6 addresses, on a host with no working IPv6 route, held the connection for about two minutes
@@ -40,6 +44,8 @@ IMAP_PROBE_TIMEOUT = 10
 # once, each with its own). Past it, every IMAP operation of the request fails at once, as a connection that failed.
 # A background job has no such budget: the limits of each operation only.
 IMAP_REQUEST_BUDGET = 90
+# A set of messages written as IMAP writes one (`1:*`, `12:40,57`), not a list of UIDs.
+MESSAGE_SET = re.compile(r"[0-9*]+(?:[:,][0-9*]+)+")
 # The IMAP commands that change something on the server (UID ones included): one sent on a connection that then fails
 # may have been done (WebmailConnectionLost in webmail_api).
 WRITES = frozenset(
@@ -243,6 +249,24 @@ if _IMAPClient is not None:
 			"""Each read from now on waits at most `seconds` (and never past the web request's budget)."""
 			self._imap.limit = seconds
 			self.socket().settimeout(seconds)
+
+		def fetch(self, messages, data, modifiers=None):
+			"""As imapclient's, and a set written as IMAP writes one (`1:*`) is read too: every message the server answers for.
+			imapclient 4 (the only one that runs on Python 3.14, so every instance on Frappe 16) keeps the answers of the
+			messages asked for, and reads what was asked as numbers: a set raised ValueError once the server had answered.
+			No folder's changes were seen, and a message moved or put to sleep was not found where it went (23.12.2026).
+			To remove when imapclient reads a set again."""
+			asked = messages.decode() if isinstance(messages, bytes) else messages
+			if not (isinstance(asked, str) and MESSAGE_SET.fullmatch(asked)):
+				return super().fetch(messages, data, modifiers)
+			args = ["UID", "FETCH"] if self.use_uid else ["FETCH"]
+			args += [asked, seq_to_parenstr_upper(data)]
+			if modifiers:
+				args.append(seq_to_parenstr_upper(modifiers))
+			typ, answer = self._imap._command_complete("FETCH", self._imap._command(*args))
+			self._checkok("fetch", typ, answer)
+			typ, answer = self._imap._untagged_response(typ, answer, "FETCH")
+			return parse_fetch_response(answer, self.normalise_times, self.use_uid)
 
 		def begin_session(self):
 			"""A session of the pool begins with this connection: nothing written yet."""
