@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-16 03:19+0000\n"
+"POT-Creation-Date: 2026-12-23 09:53+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -70,15 +70,15 @@ msgstr "Le 1er du mois à {0}"
 msgid "A call to action needs both its label and its address."
 msgstr "Un appel à l'action doit avoir à la fois son libellé et son adresse."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:436
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:444
 msgid "A channel, or a person"
 msgstr "Un canal ou une personne"
 
-#: frappe_webmail/mailcraft_contacts.py:425
+#: frappe_webmail/mailcraft_contacts.py:428
 msgid "A company"
 msgstr "Une entreprise"
 
-#: frappe_webmail/mailcraft_contacts.py:506
+#: frappe_webmail/mailcraft_contacts.py:509
 msgid "A contact needs a name, a company or an address."
 msgstr "Un contact doit avoir un nom, une entreprise ou une adresse."
 
@@ -90,7 +90,7 @@ msgstr "Une copie de ce message a déjà été archivée."
 msgid "A folder with this name already exists"
 msgstr "Un dossier portant ce nom existe déjà"
 
-#: frappe_webmail/mailcraft_contacts.py:428
+#: frappe_webmail/mailcraft_contacts.py:431
 msgid "A job title"
 msgstr "Une fonction"
 
@@ -125,21 +125,21 @@ msgstr "Une boîte partagée avec vous par son propriétaire signe par défaut a
 msgid "A message a person put away in NeoMail until a chosen time (« Plus tard »): it waits in its mailbox's Snoozed folder and comes back to the folder it came from, unread, at that time."
 msgstr "Un message qu’une personne a mis de côté dans NeoMail jusqu’à une heure choisie (« Plus tard ») : il attend dans le dossier Plus tard de sa boîte et revient, non lu, dans le dossier d’où il venait, à cette heure-là."
 
-#: frappe_webmail/mailcraft_jmap.py:1696
+#: frappe_webmail/mailcraft_jmap.py:1703
 msgid "A message goes into one folder."
 msgstr "Un message va dans un seul dossier."
 
-#: frappe_webmail/mailcraft_jmap.py:1571
+#: frappe_webmail/mailcraft_jmap.py:1578
 msgid "A message stays in one folder."
 msgstr "Un message reste dans un seul dossier."
 
-#: frappe_webmail/mailcraft_contacts.py:394
-#: frappe_webmail/mailcraft_contacts.py:399
+#: frappe_webmail/mailcraft_contacts.py:397
+#: frappe_webmail/mailcraft_contacts.py:402
 msgid "A name"
 msgstr "Un nom"
 
-#: frappe_webmail/mailcraft_contacts.py:418
-#: frappe_webmail/mailcraft_contacts.py:422
+#: frappe_webmail/mailcraft_contacts.py:421
+#: frappe_webmail/mailcraft_contacts.py:425
 msgid "A number"
 msgstr "Un numéro"
 
@@ -278,14 +278,14 @@ msgstr "Clé active"
 msgid "Active on this mailbox"
 msgstr "Active sur cette boîte"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1196
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1233
 #: frappe_webmail/public/js/mail_team.js:120
 #: frappe_webmail/public/js/mail_team.js:477
-#: frappe_webmail/www/neomail.html:889
+#: frappe_webmail/www/neomail.html:890
 msgid "Add a mailbox"
 msgstr "Ajouter une boîte"
 
-#: frappe_webmail/mailcraft_jmap.py:1830
+#: frappe_webmail/mailcraft_jmap.py:1837
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
@@ -307,7 +307,7 @@ msgstr "Ajouter la boîte"
 msgid "Add to contacts"
 msgstr "Ajouter aux contacts"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:543
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:551
 #, python-brace-format
 msgid "Add {0} to this message's channel in Synk?"
 msgstr "Ajouter {0} au canal de ce message dans Synk ?"
@@ -401,7 +401,7 @@ msgstr "Toujours pour cet expéditeur"
 msgid "Always for {0}"
 msgstr "Toujours pour {0}"
 
-#: frappe_webmail/mailcraft_contacts.py:405
+#: frappe_webmail/mailcraft_contacts.py:408
 msgid "An address"
 msgstr "Une adresse"
 
@@ -699,7 +699,7 @@ msgstr "Liste à puces"
 msgid "Cadence"
 msgstr "Fréquence"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:145
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:153
 msgctxt "NeoMail view"
 msgid "Calendar"
 msgstr "Calendrier"
@@ -1009,7 +1009,7 @@ msgstr "Impossible de supprimer l’automatisation"
 msgid "Could not load the automations"
 msgstr "Impossible de charger les automatisations"
 
-#: frappe_webmail/webmail_api.py:3994
+#: frappe_webmail/webmail_api.py:3995
 msgid "Could not read file content"
 msgstr "Impossible de lire le contenu du fichier"
 
@@ -1033,8 +1033,8 @@ msgstr "Impossible de démarrer l’analyse"
 msgid "Could not update the automation"
 msgstr "Impossible de mettre à jour l’automatisation"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:248
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:778
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:256
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:815
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/AgentPanel.vue:130
 #: frontend/src/components/DriveFolderPicker.vue:129
@@ -1110,11 +1110,11 @@ msgstr "Signature par défaut"
 msgid "Delete"
 msgstr "Supprimer"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:156
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:164
 msgid "Delete Folder"
 msgstr "Supprimer le dossier"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:254
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:262
 #, python-brace-format
 msgid "Delete all the mail in {0} for good?"
 msgstr "Supprimer définitivement tout le courrier de {0} ?"
@@ -1151,7 +1151,7 @@ msgstr "Supprimer définitivement"
 msgid "Delete the automation « {0} »?"
 msgstr "Supprimer l’automatisation « {0} » ?"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:252
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:260
 #, python-brace-format
 msgid "Delete the folder {0}?"
 msgstr "Supprimer le dossier {0} ?"
@@ -1212,11 +1212,11 @@ msgstr "Mention légale"
 msgid "Disconnect OAuth"
 msgstr "Déconnecter OAuth"
 
-#: frappe_webmail/webmail_api.py:4209
+#: frappe_webmail/webmail_api.py:4210
 msgid "DocType and document name are required"
 msgstr "Le DocType et le nom du document sont requis"
 
-#: frappe_webmail/webmail_api.py:4100 frappe_webmail/webmail_api.py:4129
+#: frappe_webmail/webmail_api.py:4101 frappe_webmail/webmail_api.py:4130
 msgid "DocType is required"
 msgstr "Le DocType est requis"
 
@@ -1228,7 +1228,7 @@ msgstr "Le DocType est requis"
 msgid "Document"
 msgstr "Document"
 
-#: frappe_webmail/webmail_api.py:4214
+#: frappe_webmail/webmail_api.py:4215
 msgid "Document not found"
 msgstr "Document introuvable"
 
@@ -1259,11 +1259,11 @@ msgstr "Terminé — {0}"
 msgid "Done — {0}, {1}. You will find it under Automations, where you can pause or delete it."
 msgstr "Terminé — {0}, {1}. Vous la trouverez sous Automatisations, où vous pourrez la mettre en pause ou la supprimer."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:270
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:278
 msgid "Done."
 msgstr "Terminé."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:265
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:273
 msgid "Done: NeoMail shows it at its next Send/Receive."
 msgstr "Terminé : NeoMail l’affichera à son prochain Envoyer/Recevoir."
 
@@ -1317,7 +1317,7 @@ msgstr "Drive"
 msgid "Drop files here or click to browse"
 msgstr "Déposez des fichiers ici ou cliquez pour parcourir"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1185
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1222
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -1476,7 +1476,7 @@ msgstr "EmailArray"
 msgid "Emails from trusted senders or domains will automatically display external images"
 msgstr "Les e-mails provenant d'expéditeurs ou de domaines de confiance afficheront automatiquement les images externes"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:158
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:166
 msgid "Empty Folder"
 msgstr "Vider le dossier"
 
@@ -1530,7 +1530,7 @@ msgstr "Saisissez le mot de passe actuel de ce compte pour vous reconnecter."
 msgid "Enter the email address to report to"
 msgstr "Saisissez l’adresse e-mail à laquelle envoyer le rapport"
 
-#: frappe_webmail/webmail_api.py:4034
+#: frappe_webmail/webmail_api.py:4035
 msgid "Entity name is required"
 msgstr "Le nom de l'entité est requis"
 
@@ -1735,7 +1735,7 @@ msgstr "Échec de l'ajout de la pièce jointe : {0}"
 msgid "Failed to connect to IMAP server: {0}"
 msgstr "Échec de connexion au serveur IMAP : {0}"
 
-#: frappe_webmail/webmail_api.py:4247
+#: frappe_webmail/webmail_api.py:4248
 #, python-brace-format
 msgid "Failed to generate PDF: {0}"
 msgstr "Échec de la génération du PDF : {0}"
@@ -1782,16 +1782,16 @@ msgstr "Échec : {0}"
 msgid "Failing"
 msgstr "En échec"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:143
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:151
 msgctxt "NeoMail pane"
 msgid "Favourites"
 msgstr "Favoris"
 
-#: frappe_webmail/webmail_api.py:3972
+#: frappe_webmail/webmail_api.py:3973
 msgid "File URL is required"
 msgstr "L'URL du fichier est requise"
 
-#: frappe_webmail/webmail_api.py:3985
+#: frappe_webmail/webmail_api.py:3986
 msgid "File not found"
 msgstr "Fichier introuvable"
 
@@ -1878,7 +1878,7 @@ msgstr "Dossier créé"
 msgid "Folder deleted"
 msgstr "Dossier supprimé"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:239
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:247
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/FolderTree.vue:145
 msgid "Folder name"
@@ -2104,7 +2104,7 @@ msgstr "Masquer les dossiers"
 msgid "Hide my mobile number"
 msgstr "Masquer mon numéro de mobile"
 
-#: frappe_webmail/www/neomail.html:893
+#: frappe_webmail/www/neomail.html:894
 #: frontend/src/components/AttachmentPicker.vue:87
 msgid "Home"
 msgstr "Accueil"
@@ -2323,7 +2323,7 @@ msgstr "Numéro de port IMAP invalide"
 msgid "Invalid OAuth callback"
 msgstr "Callback OAuth invalide"
 
-#: frappe_webmail/mailcraft_jmap.py:520
+#: frappe_webmail/mailcraft_jmap.py:527
 msgid "Invalid Request"
 msgstr ""
 
@@ -2427,7 +2427,7 @@ msgstr "Dernière exécution {0}"
 msgid "Last run {0} — {1} failure(s)"
 msgstr "Dernière exécution {0} — {1} échec(s)"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:865
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:902
 #: frontend/src/components/DriveFolderPicker.vue:38
 msgid "Last used"
 msgstr "Dernière utilisation"
@@ -2525,7 +2525,7 @@ msgstr "Chargement du webmail…"
 msgid "Loading..."
 msgstr "Chargement..."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:845
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:882
 #: frappe_webmail/public/js/mail_team.js:466
 #: frappe_webmail/public/js/signature_builder.js:216
 #: frontend/src/components/DocumentPicker.vue:53
@@ -2599,7 +2599,7 @@ msgstr "Recherche chez qui {0} reçoit son courrier…"
 msgid "Mail"
 msgstr "Courriel"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:144
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:152
 msgctxt "NeoMail view"
 msgid "Mail"
 msgstr "Courrier"
@@ -2631,7 +2631,7 @@ msgstr "Stockage de la boîte mail"
 msgid "Main action"
 msgstr "Action principale"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:544
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:552
 #, python-brace-format
 msgid "Make a private channel in Synk with {0} about this message?"
 msgstr "Créer un canal privé dans Synk avec {0} à propos de ce message ?"
@@ -2640,7 +2640,7 @@ msgstr "Créer un canal privé dans Synk avec {0} à propos de ce message ?"
 msgid "Manage signatures"
 msgstr "Gérer les signatures"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:157
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:165
 msgid "Mark All as Read"
 msgstr "Tout marquer comme lu"
 
@@ -2720,7 +2720,7 @@ msgstr "Objet du message"
 msgid "Message-ID"
 msgstr "Message-ID"
 
-#: frappe_webmail/mailcraft_jmap.py:1424
+#: frappe_webmail/mailcraft_jmap.py:1431
 msgid "Messages are imported, not created."
 msgstr "Les messages sont importés, et non créés."
 
@@ -2781,7 +2781,7 @@ msgstr "Déplacer vers {0}"
 msgid "My Drive"
 msgstr "Mon Drive"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:240
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:249
 #: frappe_webmail/public/js/mail_team.js:456
 msgid "My mail"
 msgstr "Mon courrier"
@@ -2807,7 +2807,7 @@ msgstr "Mes signatures"
 msgid "My style"
 msgstr "Mon style"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:776
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:813
 #: frontend/src/components/DriveFolderPicker.vue:121
 msgid "Name of the folder"
 msgstr "Nom du dossier"
@@ -2816,13 +2816,13 @@ msgstr "Nom du dossier"
 msgid "Name of the model"
 msgstr "Nom du modèle"
 
-#: frappe_webmail/mailcraft_jmap.py:1286
+#: frappe_webmail/mailcraft_jmap.py:1293
 msgid "Name the messages to read."
 msgstr "Indiquez les messages à lire."
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1467
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1508
 #, fuzzy
 msgid "NeoMail"
 msgstr "NeoMail"
@@ -2837,11 +2837,11 @@ msgstr ""
 msgid "NeoMail Snooze"
 msgstr "Plus tard NeoMail"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1370
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1407
 msgid "NeoMail could not be opened. Reload the page to try again."
 msgstr "NeoMail n’a pas pu s’ouvrir. Rechargez la page pour réessayer."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1347
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1384
 msgid "NeoMail is not offered on this site."
 msgstr "NeoMail n’est pas proposé sur ce site."
 
@@ -2868,7 +2868,7 @@ msgstr "Jamais exécutée"
 msgid "New"
 msgstr "Nouvelle"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:154
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:162
 msgid "New Folder…"
 msgstr "Nouveau dossier…"
 
@@ -2890,12 +2890,12 @@ msgstr "Nouvelle conversation"
 msgid "New filter"
 msgstr "Nouveau filtre"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:773
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:810
 #: frontend/src/components/DriveFolderPicker.vue:114
 msgid "New folder"
 msgstr "Nouveau dossier"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:248
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:256
 #, python-brace-format
 msgid "New folder in {0}"
 msgstr "Nouveau dossier dans {0}"
@@ -2994,7 +2994,7 @@ msgstr "Aucun fichier trouvé"
 msgid "No filters configured."
 msgstr "Aucun filtre configuré."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:849
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:886
 #: frontend/src/components/DriveFolderPicker.vue:47
 msgid "No folder found"
 msgstr "Aucun dossier trouvé"
@@ -3036,7 +3036,7 @@ msgstr "Aucune autre personne de ce message ne fait partie de votre espace de tr
 msgid "No one else on this message uses Synk."
 msgstr "Aucune autre personne de ce message n’utilise Synk."
 
-#: frappe_webmail/webmail_api.py:4103 frappe_webmail/webmail_api.py:4133
+#: frappe_webmail/webmail_api.py:4104 frappe_webmail/webmail_api.py:4134
 #, python-brace-format
 msgid "No permission to read {0}"
 msgstr "Aucune autorisation pour lire {0}"
@@ -3185,8 +3185,8 @@ msgstr "Non affiché dans la mise en page Compact."
 msgid "Not in use"
 msgstr "Non utilisé"
 
-#: frappe_webmail/mail_team.py:70 frappe_webmail/mailcraft_jmap.py:644
-#: frappe_webmail/mailcraft_jmap.py:965 frappe_webmail/mailcraft_notes.py:427
+#: frappe_webmail/mail_team.py:70 frappe_webmail/mailcraft_jmap.py:651
+#: frappe_webmail/mailcraft_jmap.py:972 frappe_webmail/mailcraft_notes.py:427
 #: frappe_webmail/signature_builder.py:37 frappe_webmail/signatures.py:1033
 #: frappe_webmail/webmail_api.py:2614 frappe_webmail/webmail_api.py:2682
 msgid "Not permitted"
@@ -3202,7 +3202,7 @@ msgstr "Pas de nouvelle tentative avant cette heure, en UTC."
 # (neomail.js then shows the word as
 # it is, never another app's) and the night's robot, which fills empty msgstr
 # only, leaves it.
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:147
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:155
 #, fuzzy
 msgctxt "NeoMail view"
 msgid "Notes"
@@ -3327,11 +3327,11 @@ msgstr "Seuls les fichiers .docx, .xlsx, .pptx ou .pdf s’ouvrent dans un édit
 msgid "Only a PDF or a picture can be sent to the scanned documents."
 msgstr "Seul un PDF ou une image peut être envoyé aux scans de documents."
 
-#: frappe_webmail/mailcraft_jmap.py:1224
+#: frappe_webmail/mailcraft_jmap.py:1231
 msgid "Only a folder can be listed."
 msgstr "Seul un dossier peut être listé."
 
-#: frappe_webmail/mailcraft_jmap.py:1835
+#: frappe_webmail/mailcraft_jmap.py:1842
 msgid "Only a message just written here can be sent."
 msgstr "Seul un message qui vient d'être rédigé ici peut être envoyé."
 
@@ -3382,8 +3382,8 @@ msgstr "Ouvrir l'éditeur complet (mise en forme, pièces jointes…)"
 msgid "Open in NeoMail"
 msgstr "Ouvrir dans NeoMail"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:364
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:484
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:372
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:492
 msgid "Open in Synk"
 msgstr "Ouvrir dans Synk"
 
@@ -3391,12 +3391,12 @@ msgstr "Ouvrir dans Synk"
 msgid "Open in the signature builder"
 msgstr "Ouvrir dans le constructeur de signatures"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:751
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:788
 #, python-brace-format
 msgid "Open in {0}"
 msgstr "Ouvrir dans {0}"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:623
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:660
 msgid "Open it"
 msgstr "Ouvrir"
 
@@ -3418,11 +3418,11 @@ msgstr "Ouvrir l'enregistrement"
 msgid "Open the signature builder"
 msgstr "Ouvrir le constructeur de signatures"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1349
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1386
 msgid "Open the webmail"
 msgstr "Ouvrir le webmail"
 
-#: frappe_webmail/www/neomail.html:891
+#: frappe_webmail/www/neomail.html:892
 msgid "Open the webmail to add one"
 msgstr "Ouvrir le webmail pour en ajouter une"
 
@@ -3499,7 +3499,7 @@ msgstr "Suspendre"
 msgid "Paused"
 msgstr "En pause"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:146
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:154
 msgctxt "NeoMail view"
 msgid "People"
 msgstr "Contacts"
@@ -3670,7 +3670,7 @@ msgstr "Lue aussi par"
 msgid "Read also by {0}"
 msgstr "Lue aussi par {0}"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1187
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1224
 msgid "Read and write your e-mail here, next to your clients and their documents."
 msgstr "Lisez et écrivez vos e-mails ici, à côté de vos clients et de leurs documents."
 
@@ -3753,14 +3753,14 @@ msgstr "Retirer l'étoile"
 msgid "Remove {0}"
 msgstr "Supprimer {0}"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:250
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:258
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:491
 #: frontend/src/components/FolderTree.vue:115
 #: frontend/src/components/FolderTree.vue:313
 msgid "Rename"
 msgstr "Renommer"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:155
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:163
 msgid "Rename Folder…"
 msgstr "Renommer le dossier…"
 
@@ -3769,7 +3769,7 @@ msgstr "Renommer le dossier…"
 msgid "Rename folder"
 msgstr "Renommer le dossier"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:250
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:258
 #, python-brace-format
 msgid "Rename the folder {0}"
 msgstr "Renommer le dossier {0}"
@@ -3956,7 +3956,7 @@ msgstr "Expéditeurs de confiance"
 msgid "Save"
 msgstr "Enregistrer"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:753
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:790
 msgid "Save and open"
 msgstr "Enregistrer et ouvrir"
 
@@ -3977,12 +3977,12 @@ msgstr "Enregistrer les modifications"
 msgid "Save error"
 msgstr "Erreur d'enregistrement"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:753
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:790
 #: frontend/src/components/DriveFolderPicker.vue:134
 msgid "Save here"
 msgstr "Enregistrer ici"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:751
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:788
 #: frontend/src/components/DriveFolderPicker.vue:4
 #: frontend/src/components/DriveFolderPicker.vue:6
 msgid "Save to the Drive"
@@ -4050,8 +4050,8 @@ msgstr "Erreur de recherche"
 msgid "Search files..."
 msgstr "Rechercher des fichiers…"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:766
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:767
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:803
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:804
 #: frontend/src/components/DriveFolderPicker.vue:25
 msgid "Search for a folder"
 msgstr "Rechercher un dossier"
@@ -4064,7 +4064,7 @@ msgstr "Rechercher dans la messagerie…"
 msgid "Search in all fields…"
 msgstr "Rechercher dans tous les champs…"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:314
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:322
 msgid "Search mail"
 msgstr "Rechercher dans le courrier"
 
@@ -4176,19 +4176,19 @@ msgstr "Paramètres"
 msgid "Several attachments of this message look alike, and it cannot be told which one you chose: save it with Save As instead."
 msgstr "Plusieurs pièces jointes de ce message se ressemblent, et il est impossible de savoir laquelle vous avez choisie : enregistrez-la plutôt avec « Enregistrer sous »."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:447
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:455
 msgid "Share"
 msgstr ""
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:430
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:438
 msgid "Share in Synk"
 msgstr "Partager dans Synk"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:444
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:452
 msgid "Share the attachments too"
 msgstr "Partager aussi les pièces jointes"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:435
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:443
 msgid "Share with"
 msgstr ""
 
@@ -4212,7 +4212,7 @@ msgstr "Partagé avec"
 msgid "Shared by {0}"
 msgstr "Partagé par {0}"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:486
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:494
 msgid "Shared in Synk"
 msgstr "Partagé dans Synk"
 
@@ -4290,8 +4290,8 @@ msgstr "Colonne des dossiers repliée"
 msgid "Sidebar Width"
 msgstr "Largeur de la barre latérale"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1218
-#: frappe_webmail/www/neomail.html:899
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1255
+#: frappe_webmail/www/neomail.html:900
 msgid "Sign in again"
 msgstr "Se reconnecter"
 
@@ -4392,7 +4392,7 @@ msgstr "Dossier Indésirables"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#: frappe_webmail/webmail_api.py:4188
+#: frappe_webmail/webmail_api.py:4189
 #, fuzzy
 msgid "Standard"
 msgstr "Standard"
@@ -4474,7 +4474,7 @@ msgstr "Fournisseur"
 msgid "Synk"
 msgstr "Synk"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:420
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:428
 msgid "Synk could not be reached. Try again in a moment."
 msgstr "Synk est injoignable. Réessayez dans un instant."
 
@@ -4567,15 +4567,15 @@ msgstr "Cette boîte ne contient pas ce dossier."
 msgid "That mailbox isn't one of yours."
 msgstr "Cette boîte n’est pas l’une des vôtres."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:847
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:884
 msgid "The Drive could not be reached. Try again in a moment."
 msgstr "Le Drive est injoignable. Réessayez dans un instant."
 
 #: frappe_webmail/attachments.py:102 frappe_webmail/attachments.py:121
 #: frappe_webmail/attachments.py:132 frappe_webmail/drive.py:87
 #: frappe_webmail/neomail_attachments.py:547
-#: frappe_webmail/neomail_attachments.py:597 frappe_webmail/webmail_api.py:4021
-#: frappe_webmail/webmail_api.py:4032
+#: frappe_webmail/neomail_attachments.py:597 frappe_webmail/webmail_api.py:4022
+#: frappe_webmail/webmail_api.py:4033
 msgid "The Drive is not installed on this instance"
 msgstr "Le Drive n'est pas installé sur cette instance"
 
@@ -4638,7 +4638,7 @@ msgstr "L'adresse, son mot de passe, et les serveurs IMAP et SMTP que fournit le
 msgid "The address: {0}. Choose who serves it; Neoffice does the settings."
 msgstr "L'adresse : {0}. Choisissez le fournisseur ; Neoffice s'occupe des réglages."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:683
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:720
 msgid "The attachment could not be sent to the scanned documents."
 msgstr "La pièce jointe n’a pas pu être envoyée aux scans de documents."
 
@@ -4666,11 +4666,11 @@ msgstr "La taille de la police de base doit être comprise entre {0} et {1} pixe
 msgid "The connection starts unencrypted and switches to an encrypted one, usually on port 143: for servers that do not offer SSL on a port of their own. Without SSL or STARTTLS, the password is sent in the clear."
 msgstr "La connexion démarre non chiffrée puis passe à un mode chiffré, généralement sur le port 143 : pour les serveurs qui n'offrent pas SSL sur un port dédié. Sans SSL ni STARTTLS, le mot de passe est envoyé en clair."
 
-#: frappe_webmail/mailcraft_jmap.py:1937
+#: frappe_webmail/mailcraft_jmap.py:1944
 msgid "The connection to the mail server ended before the message was sent."
 msgstr "La connexion au serveur de messagerie s'est interrompue avant l'envoi du message."
 
-#: frappe_webmail/mailcraft_jmap.py:1879
+#: frappe_webmail/mailcraft_jmap.py:1886
 msgid "The connection to the mail server failed while the message was on its way."
 msgstr "La connexion au serveur de messagerie a échoué pendant que le message était en cours d'envoi."
 
@@ -4679,7 +4679,7 @@ msgstr "La connexion au serveur de messagerie a échoué pendant que le message 
 msgid "The contact could not be created"
 msgstr "Le contact n'a pas pu être créé"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:526
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:534
 msgid "The conversation could not be opened in Synk."
 msgstr "La conversation n’a pas pu être ouverte dans Synk."
 
@@ -4716,25 +4716,25 @@ msgstr "L'éditeur ne conserve que le texte, les liens et les images : la mise 
 msgid "The email address or password is incorrect."
 msgstr "L'adresse e-mail ou le mot de passe est incorrect."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:708
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:745
 #, python-brace-format
 msgid "The file could not be opened in {0}."
 msgstr "Le fichier n’a pas pu être ouvert dans {0}."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:973
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1010
 msgid "The file could not be opened."
 msgstr "Le fichier n’a pas pu être ouvert."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:974
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1011
 msgid "The file could not be saved in the Drive."
 msgstr "Le fichier n’a pas pu être enregistré dans le Drive."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:791
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:828
 #: frontend/src/components/DriveFolderPicker.vue:99
 msgid "The file is copied by the server, straight from the e-mail: nothing is downloaded."
 msgstr "Le fichier est copié par le serveur, directement depuis l'e-mail : rien n'est téléchargé."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:936
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:973
 msgid "The folder could not be made."
 msgstr "Le dossier n’a pas pu être créé."
 
@@ -4758,16 +4758,16 @@ msgstr "La liste des expéditeurs est pleine."
 msgid "The logo width must be between {0} and {1} pixels."
 msgstr "La largeur du logo doit être comprise entre {0} et {1} pixels."
 
-#: frappe_webmail/mailcraft_jmap.py:1933
+#: frappe_webmail/mailcraft_jmap.py:1940
 msgid "The mail server can't take the recipients just now."
 msgstr "Le serveur de messagerie ne peut pas accepter les destinataires pour le moment."
 
-#: frappe_webmail/mailcraft_jmap.py:658 frappe_webmail/mailcraft_jmap.py:857
-#: frappe_webmail/mailcraft_jmap.py:969 frappe_webmail/neomail_snooze.py:546
+#: frappe_webmail/mailcraft_jmap.py:665 frappe_webmail/mailcraft_jmap.py:864
+#: frappe_webmail/mailcraft_jmap.py:976 frappe_webmail/neomail_snooze.py:546
 msgid "The mail server could not answer."
 msgstr "Le serveur de messagerie n'a pas pu répondre."
 
-#: frappe_webmail/mailcraft_jmap.py:1908
+#: frappe_webmail/mailcraft_jmap.py:1915
 msgid "The mail server could not be reached or signed in to."
 msgstr "Le serveur de messagerie est injoignable ou l'authentification a échoué."
 
@@ -4784,7 +4784,7 @@ msgstr "Le serveur de messagerie ne répond pas assez vite."
 msgid "The mail server refused the mailbox's password."
 msgstr "Le serveur de messagerie a refusé le mot de passe de la boîte."
 
-#: frappe_webmail/mailcraft_jmap.py:1930
+#: frappe_webmail/mailcraft_jmap.py:1937
 msgid "The mail server takes none of the recipients."
 msgstr "Le serveur de messagerie n'accepte aucun des destinataires."
 
@@ -4832,7 +4832,7 @@ msgstr "Le mot de passe de la boîte"
 msgid "The mailbox's password, as {0} gave it. Neoffice tries it before adding the mailbox."
 msgstr "Le mot de passe de la boîte, tel que {0} l'a donné. Neoffice le teste avant d'ajouter la boîte."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:471
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:479
 msgid "The message could not be shared."
 msgstr "Le message n’a pas pu être partagé."
 
@@ -4840,19 +4840,19 @@ msgstr "Le message n’a pas pu être partagé."
 msgid "The message is required"
 msgstr "Le message est requis."
 
-#: frappe_webmail/mailcraft_jmap.py:1843
+#: frappe_webmail/mailcraft_jmap.py:1850
 msgid "The message must be from this mailbox."
 msgstr "Le message doit provenir de cette boîte."
 
-#: frappe_webmail/mailcraft_jmap.py:1690
+#: frappe_webmail/mailcraft_jmap.py:1697
 msgid "The message to file was not found."
 msgstr "Le message à classer est introuvable."
 
-#: frappe_webmail/mailcraft_jmap.py:1841
+#: frappe_webmail/mailcraft_jmap.py:1848
 msgid "The message to send was not found."
 msgstr "Le message à envoyer est introuvable."
 
-#: frappe_webmail/mailcraft_jmap.py:1714
+#: frappe_webmail/mailcraft_jmap.py:1721
 msgid "The message was filed but cannot be found."
 msgstr "Le message a été classé, mais il est introuvable."
 
@@ -4927,14 +4927,14 @@ msgstr "La signature que portent vos messages, depuis NeoMail, le webmail comme 
 msgid "The small print"
 msgstr "La mention"
 
+#: frappe_webmail/neomail_tasks.py:61
+msgid "The tasks are not open for you."
+msgstr "Les tâches ne sont pas accessibles pour vous."
+
 #: frappe_webmail/public/js/signature_builder.js:241
 #: frappe_webmail/public/js/signature_builder.js:255
 msgid "The team's signatures"
 msgstr "Les signatures de l'équipe"
-
-#: frappe_webmail/neomail_tasks.py:61
-msgid "The tasks are not open for you."
-msgstr "Les tâches ne sont pas accessibles pour vous."
 
 #: frappe_webmail/neomail_snooze.py:151
 msgid "The time to bring the message back is not a time."
@@ -4986,7 +4986,7 @@ msgstr "Ce dossier n'existe plus dans le Drive"
 msgid "This is not an email address."
 msgstr "Ceci n'est pas une adresse e-mail."
 
-#: frappe_webmail/mailcraft_jmap.py:1818 frappe_webmail/mailcraft_jmap.py:1822
+#: frappe_webmail/mailcraft_jmap.py:1825 frappe_webmail/mailcraft_jmap.py:1829
 msgid "This mailbox can only send as itself."
 msgstr "Cette boîte ne peut envoyer qu'avec sa propre adresse."
 
@@ -4994,9 +4994,9 @@ msgstr "Cette boîte ne peut envoyer qu'avec sa propre adresse."
 msgid "This message"
 msgstr "Ce message"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:186
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:189
-#: frappe_webmail/mailcraft_jmap.py:1408 frappe_webmail/neomail_share.py:191
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:195
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:198
+#: frappe_webmail/mailcraft_jmap.py:1415 frappe_webmail/neomail_share.py:191
 msgid "This message cannot be found."
 msgstr "Ce message est introuvable."
 
@@ -5021,7 +5021,7 @@ msgstr "Ce message dépasse {0} Mo : enregistrez plutôt la pièce jointe avec 
 msgid "This message is no longer in its folder."
 msgstr "Ce message ne se trouve plus dans son dossier."
 
-#: frappe_webmail/mailcraft_jmap.py:1412
+#: frappe_webmail/mailcraft_jmap.py:1419
 #: frappe_webmail/neomail_attachments.py:483
 #: frappe_webmail/neomail_share.py:194
 msgid "This message is no longer in its folder: refresh the list and try again."
@@ -5160,11 +5160,11 @@ msgstr "Étoile (activer/désactiver)"
 msgid "Token Expiry"
 msgstr "Expiration du jeton"
 
-#: frappe_webmail/mailcraft_jmap.py:1838
+#: frappe_webmail/mailcraft_jmap.py:1845
 msgid "Too many messages sent in a short time; try again in a few minutes."
 msgstr "Trop de messages envoyés en peu de temps. Réessayez dans quelques minutes."
 
-#: frappe_webmail/mailcraft_jmap.py:931
+#: frappe_webmail/mailcraft_jmap.py:938
 msgid "Too many messages waiting to be filed."
 msgstr "Trop de messages en attente de classement."
 
@@ -5592,12 +5592,12 @@ msgstr "Vous ne pouvez pas créer de canal dans Synk : demandez à un administr
 msgid "You cannot read this file of the Drive"
 msgstr "Vous ne pouvez pas lire ce fichier du Drive"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:424
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:432
 msgid "You have no channel in Synk and nobody to write to yet."
 msgstr "Vous n’avez encore aucun canal dans Synk ni personne à qui écrire."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1192
-#: frappe_webmail/www/neomail.html:886
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1229
+#: frappe_webmail/www/neomail.html:887
 msgid "You have no mailbox in Neoffice yet."
 msgstr "Vous n’avez pas encore de boîte aux lettres dans Neoffice."
 
@@ -5633,9 +5633,9 @@ msgstr "Vous avez écrit ce message : discutez plutôt avec tout le monde qui y
 msgid "YouTube"
 msgstr ""
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1216
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1396
-#: frappe_webmail/www/neomail.html:875 frappe_webmail/www/neomail.html:898
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1253
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:1435
+#: frappe_webmail/www/neomail.html:876 frappe_webmail/www/neomail.html:899
 msgid "Your Neoffice session has ended."
 msgstr "Votre session Neoffice est terminée."
 
@@ -5657,7 +5657,7 @@ msgstr "Votre brouillon"
 msgid "Your mailbox {0} waits for you"
 msgstr "Votre boîte {0} vous attend"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:440
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:448
 msgid "Your message"
 msgstr "Votre message"
 
@@ -5681,7 +5681,7 @@ msgstr "Votre photo n'a pas pu être utilisée : utilisez une image au format P
 msgid "Your photo, reduced, goes in the company signature when its layout has a place for it. Untick it to take it out: its copy is deleted."
 msgstr "Votre photo, réduite, figure dans la signature de la société lorsque sa mise en page prévoit une place pour elle. Décochez cette case pour la retirer : sa copie est alors supprimée."
 
-#: frappe_webmail/mailcraft_contacts.py:345
+#: frappe_webmail/mailcraft_contacts.py:348
 msgid "Your rights do not allow it."
 msgstr "Vos droits ne le permettent pas."
 
@@ -5896,7 +5896,7 @@ msgstr "vous@entreprise.ch"
 msgid "your email account"
 msgstr "votre compte e-mail"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:489
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:497
 #, python-brace-format
 msgid "{0} attachment(s) could not be shared."
 msgstr "{0} pièce(s) jointe(s) n’ont pas pu être partagée(s)."
@@ -5961,13 +5961,13 @@ msgstr "{0} filtre(s)"
 msgid "{0} invoices this year"
 msgstr "{0} factures cette année"
 
-#: frappe_webmail/mailcraft_contacts.py:374
+#: frappe_webmail/mailcraft_contacts.py:377
 #, python-brace-format
 msgid "{0} is longer than {1} characters."
 msgstr "{0} comporte plus de {1} caractères."
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:649
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:660
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:686
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:697
 #: frappe_webmail/neomail_attachments.py:580
 #, python-brace-format
 msgid "{0} is not installed on this site."
@@ -6009,7 +6009,7 @@ msgstr "{0} autres messages dans cette conversation"
 msgid "{0} people"
 msgstr "{0} personnes"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:565
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.js:573
 #, python-brace-format
 msgid "{0} person(s) on this message could not join: they are not in your Synk workspace."
 msgstr "{0} personne(s) de ce message n’ont pas pu être ajoutées : elles ne font pas partie de votre espace de travail Synk."
