@@ -293,11 +293,10 @@
 		return id;
 	}
 
-	// The address the navigation belongs to: the menu draws it only there (its pageNav.ts compares whole paths).
-	const page_route = () =>
-		frappe.router && typeof frappe.router.make_url === "function"
-			? frappe.router.make_url([PAGE])
-			: "/app/" + PAGE;
+	// The address the navigation belongs to: the menu draws it only there. In the /app spelling on every Frappe: the menu
+	// reads the address on screen that way (pageNav.ts, deskPath). Frappe 16's own, /desk/neomail, matched no page, and
+	// NeoMail's folders were nowhere.
+	const PAGE_ROUTE = "/app/" + PAGE;
 
 	// The menu lent NeoMail's navigation, as NeoMail last said it is, while the page is in front.
 	function lend() {
@@ -308,7 +307,7 @@
 		const page = page_views(words);
 		const lent = {
 			app: { name: "mail", title: words.mail },
-			route: page_route(),
+			route: PAGE_ROUTE,
 			nav: window.neomailHost.navSections(state.where, ask, words, {
 				dock,
 				chosen: state.chosen,

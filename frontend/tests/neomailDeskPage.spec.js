@@ -80,7 +80,8 @@ function translator(messages) {
 // (`realtime`).
 // `given`: what the handover says besides (`tasks: true`); `about`: what the server says of a message given as a task, or
 // a refusal's status.
-async function open({ cockpit = true, features = null, boot = {}, messages = {}, answer = null, key, synk = null, given = {}, about } = {}) {
+// `base`: where Frappe's router puts the desk (/desk on Frappe 16).
+async function open({ cockpit = true, features = null, boot = {}, messages = {}, answer = null, key, synk = null, given = {}, about, base = "/app" } = {}) {
 	const heard = [];
 	const listen = window.addEventListener.bind(window);
 	vi.spyOn(window, "addEventListener").mockImplementation((type, fn, options) => {
@@ -99,7 +100,7 @@ async function open({ cockpit = true, features = null, boot = {}, messages = {},
 		boot,
 		_messages: messages,
 		pages: { neomail: wrapper },
-		router: { make_url: (parts) => "/app/" + parts.join("/") },
+		router: { make_url: (parts) => base + "/" + parts.join("/") },
 		ui: { make_app_page },
 		utils: { debounce: (fn) => fn },
 	};
@@ -279,6 +280,14 @@ describe("the desk's page", () => {
 		frappe.pages.neomail.on_page_show(wrapper);
 		expect(wrapper.querySelector("iframe")).toBeTruthy();
 		expect(window.mailcraftJmap.accounts[0].secret).toBe("token-1");
+	});
+
+	it("names its page to the menu in the /app spelling on Frappe 16 too, the one the menu compares", async () => {
+		// The cockpit (pageNav.ts, deskPath) reads the address on screen, /desk/<shell>/neomail there, as /app/neomail.
+		// A page named /desk/neomail was never the one on screen: the folders were nowhere, NeoMail having left them to the menu.
+		const { tell, setPageNav } = await open({ base: "/desk" });
+		tell(STATE);
+		expect(setPageNav.mock.calls[0][0].route).toBe("/app/neomail");
 	});
 
 	it("lends the menu NeoMail's navigation as NeoMail says it is, and a click there asks NeoMail", async () => {
