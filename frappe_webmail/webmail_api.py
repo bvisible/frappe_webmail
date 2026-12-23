@@ -4192,6 +4192,24 @@ def get_print_formats(doctype):
 	return result
 
 
+def _printed_document(doctype, docname, print_format, language):
+	"""The PDF of a document, by the engine of its print format, as the desk's « Print » shows it. Its HTML used to go to
+	wkhtmltopdf whatever the format: one made for Chrome was attached without its margins, its logo cut, and sent so
+	(seen on 23.12.2026)."""
+	if "neoffice_theme" in frappe.get_installed_apps():
+		from neoffice_theme.oslo_qr_pdf import PdfUnavailable, document_pdf, why_unavailable
+
+		try:
+			return document_pdf(frappe.get_doc(doctype, docname), print_format, language=language)
+		except PdfUnavailable as why:
+			raise frappe.ValidationError(why_unavailable(why.state)) from why
+
+	from frappe.translate import print_language
+
+	with print_language(language):
+		return frappe.get_print(doctype, docname, print_format=print_format, as_pdf=True)
+
+
 @frappe.whitelist()
 def generate_document_pdf(doctype, docname, print_format=None, language=None):
 	"""
@@ -4215,21 +4233,7 @@ def generate_document_pdf(doctype, docname, print_format=None, language=None):
 		frappe.throw(_("Document not found"), frappe.DoesNotExistError)
 
 	try:
-		# Generate PDF using Frappe's built-in method
-		from frappe.translate import print_language
-		from frappe.utils.pdf import get_pdf
-
-		# Get HTML content, in the language asked for
-		with print_language(language or None):
-			html = frappe.get_print(
-				doctype,
-				docname,
-				print_format=print_format or "Standard",
-				as_pdf=False,
-			)
-
-		# Convert to PDF
-		pdf_content = get_pdf(html)
+		pdf_content = _printed_document(doctype, docname, print_format or "Standard", language or None)
 
 		# The file is named after the document, as the person knows it (« FA-2026-0121.pdf »)
 		filename = "".join(c if c.isalnum() or c in "-_." else "-" for c in str(docname)) + ".pdf"

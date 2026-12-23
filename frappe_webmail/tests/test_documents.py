@@ -8,6 +8,7 @@ Run on a copy of a real site (its invoices, its contacts):
     bench --site prodclone.local run-tests --app frappe_webmail --module frappe_webmail.tests.test_documents
 """
 
+import base64
 from unittest.mock import patch
 
 import frappe
@@ -134,14 +135,38 @@ class TestDocumentPdf(FrappeTestCase):
 		seen = {}
 
 		def fake_print(*args, **kwargs):
-			seen["lang"] = frappe.local.lang
-			return "<p>facture</p>"
+			seen.update(kwargs, lang=frappe.local.lang)
+			return b"%PDF-1.4 test"
 
-		with (
-			patch("frappe.get_print", side_effect=fake_print),
-			patch("frappe.utils.pdf.get_pdf", return_value=b"%PDF-1.4 test"),
-		):
+		with patch("frappe.get_print", side_effect=fake_print):
 			pdf = generate_document_pdf("Sales Invoice", invoice.name, language="de")
 		self.assertEqual(seen["lang"], "de")
+		self.assertTrue(seen["as_pdf"])
+		self.assertEqual(base64.b64decode(pdf["content"]), b"%PDF-1.4 test")
 		self.assertEqual(pdf["filename"], f"{invoice.name}.pdf".replace("/", "-"))
 		self.assertEqual((pdf["doctype"], pdf["docname"]), ("Sales Invoice", invoice.name))
+
+	def test_a_format_made_for_chrome_is_never_given_to_another_engine(self):
+		"""The PDF that leaves with a message is the one of the print page, or none (23.12.2026)."""
+		if "neoffice_theme" not in frappe.get_installed_apps():
+			self.skipTest("the print formats made for Chrome come with neoffice_theme")
+		invoice = an_invoice()
+		if not invoice:
+			self.skipTest("no invoice on this site")
+		from neoffice_theme import oslo_qr_pdf
+
+		with (
+			patch.object(oslo_qr_pdf, "_effective_generator", return_value="chrome"),
+			patch.object(oslo_qr_pdf, "_should_flush", return_value=True),
+			patch.object(oslo_qr_pdf, "_oslo_pdf_cached", return_value=b"%PDF-1.7 chrome") as made,
+			patch("frappe.utils.pdf.get_pdf", side_effect=AssertionError("another engine")),
+		):
+			pdf = generate_document_pdf("Sales Invoice", invoice.name, "Made for Chrome")
+			self.assertEqual(base64.b64decode(pdf["content"]), b"%PDF-1.7 chrome")
+			made.side_effect = RuntimeError("wedged")
+			with (
+				patch.object(oslo_qr_pdf, "_draw"),
+				patch("frappe.log_error"),
+				self.assertRaises(frappe.ValidationError),
+			):
+				generate_document_pdf("Sales Invoice", invoice.name, "Made for Chrome")
