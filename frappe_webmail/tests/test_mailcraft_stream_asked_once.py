@@ -90,6 +90,20 @@ def test_an_answer_that_comes_after_the_reply_is_kept(full, monkeypatch):
 	assert [e["source"] for e in answer["list"]] == ["model"] and len(full.asked) == 1
 
 
+def test_a_job_that_waits_for_its_turn_holds_nothing(full, monkeypatch):
+	"""The worker is busy elsewhere: the page goes on asking, a few messages at each ask, instead of waiting for the job."""
+	full.delay = 0.03
+	monkeypatch.setattr(ms, "BUDGET_S", 0.07)
+	ids = _ids(*range(10, 40))
+	known = []
+	for _ in range(3):
+		known.append(len(_ask(ids)["list"]))
+		full.cache.local.clear()
+	assert full.enqueued and known[0] < known[1] < known[2]
+	_until(lambda: len(full.cache.store) == len(full.asked))
+	assert set(_asked_of(full).values()) == {1}
+
+
 def test_two_jobs_on_the_same_messages_ask_once(full):
 	full.delay = 0.02
 	jobs = [
@@ -194,17 +208,24 @@ def test_what_no_job_could_take_is_asked_by_the_next_ask(full, monkeypatch):
 
 
 def test_what_a_dead_process_was_asking_is_asked_again_later(full, monkeypatch):
-	full.delay = 0.03
-	monkeypatch.setattr(ms, "BUDGET_S", 0.04)
-	_ask(_ids(*range(10, 40)))
-	full.enqueued.clear()  # the worker died with the job
-	time.sleep(0.2)
-	monkeypatch.setattr(ms, "BUDGET_S", 0.3)
-	left = _ask(_ids(*range(10, 40)))["pending"]
-	assert left, "still the job's, as far as anyone knows"
+	uids = list(range(10, 40))
+	assert ms.Claims(ACCOUNT.name, "INBOX", 7, uids).take(uids) == uids  # a worker takes them, then dies
+	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
+	assert (
+		_ask(_ids(*uids))["pending"] == _ids(*uids) and full.asked == []
+	), "still its own, as far as anyone knows"
 	full.cache.forward(ms.CLAIM_S + 1)
 	monkeypatch.setattr(ms, "BUDGET_S", 4.0)
-	assert _ask(_ids(*range(10, 40)))["pending"] == []
+	assert _ask(_ids(*uids))["pending"] == []
+
+
+def test_who_comes_back_too_late_does_not_free_the_claim_of_the_next_one(full):
+	late, next_one = (ms.Claims(ACCOUNT.name, "INBOX", 7, [10]) for _ in range(2))
+	late.take([10])
+	full.cache.forward(ms.CLAIM_S + 1)
+	assert next_one.take([10]) == [10]
+	late.release(10)
+	assert late.taken([10]) == {10}
 
 
 def test_the_threads_that_ask_have_no_site(full, monkeypatch):

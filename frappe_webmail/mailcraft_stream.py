@@ -20,7 +20,8 @@ This module is the part that reads the mailbox and keeps the answer:
   in `pending`, and is finished by a background job, so that the next ask (a few seconds later) finds it in the cache.
 - **A message is asked of the model once** (24.12.2026, neoffice-maintenance#4261: about two asks a message were sent). Who asks
   claims it first (`Claims`): the page that asks again, the phone and a second job leave it to them and wait for their answer, which
-  is kept even when it comes after the reply.
+  is kept even when it comes after the reply. A job claims when it starts, not when it is queued: while it waits for a worker, the
+  page goes on by itself.
 - **A model that gives no answer (busy, too slow, out of reach) is not a model that is not sure.** Without an answer the message
   stays `pending`, nothing is kept of it, and nobody asks the model for a while: three seconds, twice as long at each silence in
   a row, five minutes at most. Read and not sure, it is a person's, kept as long as any other answer.
@@ -62,9 +63,7 @@ CACHE_S = (
 	30 * 24 * 3600
 )  # settled by the headers, or read by the model (sure or not): a message does not change
 DEFAULT_CACHE_S = 3600  # no model on this site, or a text it does not take: another look later
-CLAIM_S = (
-	150  # a message being asked, or given to a job: more than a job may wait and run (its timeout is 120)
-)
+CLAIM_S = 150  # a message someone is asking about: more than a job may run (its timeout is 120)
 NOTE_S = 24 * 3600  # that a message waits for the model, with its sender's hash: not read again meanwhile
 POLL_S = 0.2  # between two looks at what someone else is asking
 REST_S = 3  # how long nobody asks a model that gave no answer; twice as long at each silence in a row
@@ -192,14 +191,14 @@ def _count(outcome, amount=1):
 class Claims:
 	"""Who asks the model about which message of a folder, and what it answered: one for each request or job.
 
-	A claim is a key that only its holder's token frees, or its lifetime when the holder died. The answer is written before the
+	A claim is a key that only its holder frees, or its lifetime when the holder died. The answer is written before the
 	claim is given up, so that a message is never without both. `keep`, `release`, `resting`, `silent` and `answered` also run in
 	the threads that ask: plain Redis under names made beforehand, because those threads have no frappe on purpose (with a site,
 	nora's door of the paid calls would count each message against the person's monthly allowance)."""
 
-	def __init__(self, account_name, folder, validity, uids, token=None):
+	def __init__(self, account_name, folder, validity, uids):
 		self.cache = cache = _cache()
-		self.token = str(token or secrets.token_hex(8))
+		self.token = secrets.token_hex(8)
 		self.keys = {uid: _key(account_name, folder, validity, uid) for uid in uids}
 		self.entries = {uid: cache.make_key(key) for uid, key in self.keys.items()}
 		self.claims = {uid: cache.make_key(key + ":asking") for uid, key in self.keys.items()}
@@ -217,18 +216,11 @@ class Claims:
 		self.cache.set(self.entries[uid], pickle.dumps(entry), ex=seconds)
 
 	def take(self, uids):
-		"""Those of `uids` this holder may ask about: the free ones, and the ones it holds already (a job, by its token)."""
-		return [uid for uid in uids if self._claim(uid) or self._holds(uid)]
-
-	def _claim(self, uid):
-		return self.cache.set(self.claims[uid], self.token, nx=True, ex=CLAIM_S)
-
-	def _holds(self, uid):
-		mine = self.cache.get(self.claims[uid]) == self.token.encode()
-		return mine and self.cache.expire(self.claims[uid], CLAIM_S)
+		"""Those of `uids` nobody was asking about: this holder's from now on."""
+		return [uid for uid in uids if self.cache.set(self.claims[uid], self.token, nx=True, ex=CLAIM_S)]
 
 	def taken(self, uids):
-		"""Those someone is asking about now, or has given to a job."""
+		"""Those someone is asking about now."""
 		held = self.cache.mget([self.claims[uid] for uid in uids]) if uids else []
 		return {uid for uid, holder in zip(uids, held, strict=True) if holder is not None}
 
@@ -330,9 +322,9 @@ def classify(messages, previews_of, ask, deadline, claims, stay=False):
 	the rest within `deadline` (time.monotonic()), each answer kept in the cache. `previews_of(uids)` gives the first words of the
 	ones that need the model; `ask(text)` is the box's answer or None (no model: those messages are a person's by default).
 
-	A message someone else claimed is left to them, and none is asked while the model rests. `not begun` are the messages still
-	claimed here that the model was not asked about: for a job to take over, or to release. What it is reading at the deadline
-	is in neither: its thread keeps the answer when it comes; `stay` waits for it (a job, whose process ends with it)."""
+	A message someone else claimed is left to them, and none is asked while the model rests. `not begun` are the messages the
+	model was not asked about in time, free again. What it is reading at the deadline is not among them: its thread keeps the
+	answer when it comes; `stay` waits for it (a job, whose process ends with it)."""
 	results, unsettled = {}, []
 	for uid, message in messages.items():
 		sender = sender_hash(message.get("address"))
@@ -379,6 +371,7 @@ def classify(messages, previews_of, ask, deadline, claims, stay=False):
 			silences += silent
 			if entry:
 				results[uid] = entry
+	claims.release(*not_begun)
 	if silences:
 		_count("unavailable", silences)
 	return results, not_begun
@@ -464,10 +457,8 @@ def stream_get(args):
 			results, not_begun = classify(
 				messages, partial(_previews, account, folder, validity), ask, deadline, claims
 			)
-			if not_begun and (
-				claims.resting() or not _finish_later(account.name, folder, validity, not_begun, claims.token)
-			):
-				claims.release(*not_begun)
+			if not_begun and not claims.resting():
+				_finish_later(account.name, folder, validity, not_begun)
 			results.update(
 				claims.wait([uid for uid in senders if uid not in chosen and uid not in results], deadline)
 			)
@@ -496,10 +487,10 @@ def _said(entry):
 	return {"stream": entry["stream"], "source": entry["source"]}
 
 
-def _finish_later(account_name, folder, validity, uids, token):
-	"""The messages the model was not asked about in time, given with their claims (`token`) to a background job that puts the
-	answers in the cache: in one of the person's JOBS_PER_MAILBOX places for this mailbox, the first one free. False when all
-	are taken: the ids stay pending, and the next ask tries again."""
+def _finish_later(account_name, folder, validity, uids):
+	"""The messages the model was not asked about in time, for a background job that puts the answers in the cache: in one of the
+	person's JOBS_PER_MAILBOX places for this mailbox, the first one free. When all are taken, the ids stay pending, and the
+	next ask tries again."""
 	try:
 		place = hashlib.sha256(f"{_who()}\x00{account_name}".encode()).hexdigest()[:24]
 		for slot in range(JOBS_PER_MAILBOX):
@@ -516,12 +507,10 @@ def _finish_later(account_name, folder, validity, uids, token):
 				folder=folder,
 				validity=validity,
 				uids=list(uids),
-				token=token,
 			)
-			return True
+			return
 	except Exception:
 		frappe.log_error("NeoMail stream: the job could not be queued", frappe.get_traceback())
-	return False
 
 
 def _who():
@@ -536,19 +525,16 @@ def _job_busy(job_id):
 	return is_job_enqueued(job_id)
 
 
-def finish(account_name, folder, validity, uids, token=None):
-	"""The background job: the same two stages with a longer budget, the answers put in the cache. `token` are the claims of the
-	ask that queued it; what was settled, or is asked by someone else, since then is left alone."""
+def finish(account_name, folder, validity, uids):
+	"""The background job: the same two stages with a longer budget, the answers put in the cache. What was settled since it was
+	queued, or is asked by someone else now, is left alone."""
 	account = jmap.webmail.get_account(account_name)
-	claims = Claims(account.name, folder, validity, uids, token)
-	try:
-		open_uids = [uid for uid in uids if not claims.answer(uid)]
-		messages, gone = _read(account, folder, validity, open_uids) if open_uids else ({}, True)
-		if not gone:
-			previews_of = partial(_previews, account, folder, validity)
-			classify(messages, previews_of, _model(), time.monotonic() + JOB_BUDGET_S, claims, stay=True)
-	finally:
-		claims.release(*uids)
+	claims = Claims(account.name, folder, validity, uids)
+	open_uids = [uid for uid in uids if not claims.answer(uid)]
+	messages, gone = _read(account, folder, validity, open_uids) if open_uids else ({}, True)
+	if not gone:
+		previews_of = partial(_previews, account, folder, validity)
+		classify(messages, previews_of, _model(), time.monotonic() + JOB_BUDGET_S, claims, stay=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
