@@ -165,6 +165,7 @@ def box(monkeypatch):
 		counts=[],
 		model={"label": "person", "probability": 0.99, "abstain": False, "source": "student:laya-fr"},
 		delay=0.0,
+		busy=set(),
 		at_once=0,
 		most_at_once=0,
 	)
@@ -178,7 +179,7 @@ def box(monkeypatch):
 		state.previews.append(list(uids))
 		return {u: "Ok pour mardi." for u in uids}
 
-	def model():
+	def model(_seconds):
 		def ask(text):
 			with counting:
 				state.at_once += 1
@@ -202,6 +203,7 @@ def box(monkeypatch):
 	monkeypatch.setattr(ms, "_who", lambda: "marc@garage.example")
 	monkeypatch.setattr(ms, "_as_owner", lambda account_name: ACCOUNT, raising=False)
 	monkeypatch.setattr(ms, "_pause", state.cache.forward, raising=False)  # a rest passes at once
+	monkeypatch.setattr(ms, "_job_busy", lambda job_id: job_id in state.busy, raising=False)
 	return state
 
 
@@ -268,7 +270,7 @@ def test_the_cache_keeps_a_kind_and_a_source_and_never_a_word_of_a_message(box):
 
 
 def test_without_a_model_a_message_nothing_settles_is_a_person_for_a_short_while(box, monkeypatch):
-	monkeypatch.setattr(ms, "_model", lambda: None)
+	monkeypatch.setattr(ms, "_model", lambda seconds: None)
 	answer = _ask(_ids(3))
 	assert (
 		answer["list"][0]["stream"] == "person"

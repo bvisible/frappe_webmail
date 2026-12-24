@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from itertools import pairwise
 from types import SimpleNamespace
 
 import frappe
@@ -104,6 +105,46 @@ def test_a_mailbox_is_finished_after_the_page_is_closed(full, monkeypatch, answe
 	assert len(full.asked) <= 30 * answers_one_in, "one ask for each message, and one for each silence"
 
 
+def test_a_job_whose_time_is_up_queues_the_next_one_behind_the_others(full, monkeypatch):
+	"""A short turn, then the queue's other jobs, then the next turn: the mailbox does not keep the worker, and does not wait for
+	the minute hand, which is late where the default queue is long."""
+	full.delay = 0.02
+	monkeypatch.setattr(ms, "JOB_BUDGET_S", 0.05)
+	_owe(*range(10, 40))
+	turns = []
+	ms.finish(ACCOUNT.name)
+	while full.enqueued:
+		((_args, job),) = full.enqueued  # one at a time
+		turns.append(job["job_id"])
+		_play_jobs(full)
+	assert len(full.cache.store) == 30 and set(_asked_of(full).values()) == {1}
+	assert (
+		len(turns) >= 2 and len(set(turns)) == 2
+	), "two names in turn: a job still runs when it queues the next"
+	assert all(one != other for one, other in pairwise(turns))
+
+
+@pytest.mark.parametrize("waits_or_runs", [0, 1])
+def test_a_page_queues_nothing_beside_a_job_of_the_mailbox(full, monkeypatch, waits_or_runs):
+	monkeypatch.setattr(ms, "BUDGET_S", 0.0)
+	full.busy.add(f"{ms.Line(ACCOUNT.name).job_id}:{waits_or_runs}")
+	assert _ask(_ids(*range(10, 40)))["pending"]
+	assert full.enqueued == []
+	full.busy.clear()
+	assert _ask(_ids(*range(10, 40)))["pending"]
+	assert len(full.enqueued) == 1
+
+
+def test_a_box_silent_for_long_is_left_to_the_minute_hand_and_gives_the_worker_back(full, monkeypatch):
+	slept = []
+	monkeypatch.setattr(ms, "_pause", lambda seconds: (slept.append(seconds), full.cache.forward(seconds)))
+	full.model = SILENT
+	_owe(*range(10, 40))
+	ms.finish(ACCOUNT.name)
+	assert full.enqueued == [] and ms.Line(ACCOUNT.name).resting() > ms.LONG_REST_S
+	assert slept and max(slept) <= ms.LONG_REST_S
+
+
 def test_nobody_is_queued_when_nothing_is_owed(full):
 	_ask(_ids(10, 11))
 	full.enqueued.clear()
@@ -122,9 +163,14 @@ def test_the_minute_queues_one_job_for_a_mailbox(full):
 	ms.tick()
 	((_args, job),) = full.enqueued
 	assert job["account_name"] == ACCOUNT.name and job["deduplicate"] is True and job["queue"] == "short"
-	assert not [
-		key for key in job if key not in ("account_name", "queue", "timeout", "job_id", "deduplicate")
-	]
+	assert set(job) == {
+		"account_name",
+		"turn",
+		"queue",
+		"timeout",
+		"job_id",
+		"deduplicate",
+	}, "never a message"
 
 
 def test_the_minute_does_nothing_where_the_tabs_are_off(full, monkeypatch):
@@ -152,6 +198,19 @@ def test_the_apps_minute_hand_looks_after_the_tabs_whatever_happens_to_them(monk
 	monkeypatch.setattr(frappe, "log_error", lambda *a, **k: seen.append("logged"))
 	neomail_snooze.tick()
 	assert seen[-2:] == ["logged", "snooze"], "a message put away comes back all the same"
+
+
+def test_the_first_answer_ends_the_rest(full):
+	line = ms.Line(ACCOUNT.name)
+	for _ in range(5):
+		line.silent()
+		full.cache.forward(line.resting())
+	line.silent()
+	assert line.resting() > ms.LONG_REST_S
+	line.answered()  # an ask that was on its way: the box serves again
+	assert line.resting() == 0
+	line.silent()
+	assert line.resting() <= ms.REST_S
 
 
 def test_a_job_waits_a_short_silence_out_and_leaves_a_long_one_to_the_minute(full, monkeypatch):
@@ -531,7 +590,13 @@ def test_what_is_kept_of_a_message_that_waits_is_never_a_word_of_it(full):
 def nora(monkeypatch):
 	"""nora's client of the box, replaced: the app's own CI does not install nora."""
 	client = SimpleNamespace(reply={}, _endpoint=lambda: ("https://box.example/decide", "key"))
-	client._post = lambda url, key, task, text, timeout: client.reply
+	client.waited = []
+
+	def post(url, key, task, text, timeout):
+		client.waited.append(timeout)
+		return client.reply
+
+	client._post = post
 	monkeypatch.setitem(sys.modules, "nora", SimpleNamespace(api=SimpleNamespace(decide=client)))
 	monkeypatch.setitem(sys.modules, "nora.api", SimpleNamespace(decide=client))
 	monkeypatch.setitem(sys.modules, "nora.api.decide", client)
@@ -541,7 +606,23 @@ def nora(monkeypatch):
 @pytest.mark.parametrize("error", [503, 502, 504, 500, 429, 401, "unreachable"])
 def test_a_box_that_is_busy_or_away_gave_no_answer(nora, error):
 	nora.reply = {"_error": error}
-	assert READER()("From: x") is None
+	assert READER(1.0)("From: x") is None
+
+
+def test_an_ask_of_a_job_listens_longer_than_an_ask_of_the_page(nora, full, monkeypatch):
+	"""The box works on a mail for as long as it takes, whether somebody still listens or not: a job, which nobody waits for, hears
+	the answers that come after the four seconds of a page."""
+	nora.reply = SURE
+	monkeypatch.setattr(ms, "_model", READER)
+	_ask(_ids(10))
+	assert nora.waited == [ms.BUDGET_S]
+	_owe(11)
+	ms.finish(ACCOUNT.name)
+	assert nora.waited == [ms.BUDGET_S, ms.ASK_S] and ms.ASK_S > ms.BUDGET_S
+	longest_job = (
+		2 * ms.BUDGET_S + ms.JOB_BUDGET_S + ms.ASK_S
+	)  # waits for the line, asks, hears the last answers
+	assert longest_job < ms.JOB_TIMEOUT_S < ms.LINE_S
 
 
 @pytest.mark.parametrize("error", [400, 413, 422, "label"])
@@ -550,7 +631,7 @@ def test_a_text_the_box_refuses_is_a_persons_for_a_short_while_and_stops_nobody(
 ):
 	"""Asked again and again, a text the box never takes would keep the whole mailbox waiting behind it."""
 	nora.reply = {"_error": error}
-	refused = READER()("From: x")
+	refused = READER(1.0)("From: x")
 	assert refused is not None
 	full.model = refused
 	answer = _ask(_ids(10, 11))

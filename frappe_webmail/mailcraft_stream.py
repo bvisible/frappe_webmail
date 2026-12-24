@@ -17,12 +17,14 @@ This module is the part that reads the mailbox and keeps the answer:
 - **The cache holds the kind and how it was settled, never a word of a message**, under a hash of the mailbox, the folder, its
   UIDVALIDITY and the uid: a message does not change, and a folder that was recreated has another validity.
 - **A reply is never kept waiting.** The model has FOUR SECONDS for a window of messages; what it has not answered by then comes back
-  in `pending`, and the next ask (a few seconds later) finds it in the cache.
+  in `pending`, and the next ask (a few seconds later) finds it in the cache. Only a background job, which nobody waits for,
+  listens longer (`ASK_S`).
 - **A message is asked of the model once, and a mailbox has one line to it** (24.12.2026, neoffice-maintenance#4261: about two asks a
   message were sent). Three asks at a time (`Line`), which is what the box takes for this whole class: the page that asks again, the
   phone and the job never ask beside each other; who does not hold the line waits for the answers of who does.
 - **A mailbox is finished without anybody looking.** What the model has not answered is owed (`Line.leave`) until it is: a job asks
-  for thirty seconds, then the app's minute hand (`tick`) queues the next one, with the page open or closed.
+  for a minute, then queues the next one behind the other jobs, with the page open or closed. While the model rests nobody is
+  queued: the app's minute hand (`tick`) takes the mailbox up again.
 - **A model that gives no answer (busy, too slow, out of reach) is not a model that is not sure.** The box serves the people who talk
   to Nora first, so at a busy hour most asks come back without an answer. Nothing is kept of the message, which stays `pending`
   and owed, and nobody asks for a while: three seconds, twice as long at each silence in a row, five minutes at most; the first
@@ -58,15 +60,17 @@ from frappe_webmail import stream
 
 STREAM = "https://neoffice.me/jmap/neomail-stream"
 MAX_IDS = 200  # a window of the list (the client asks for 200 emails at once)
-BUDGET_S = 4.0  # what the model has, for one ask
-JOB_BUDGET_S = 30  # and what a job has, each minute, for the mailbox it finishes
+BUDGET_S = 4.0  # what a person waits for, at most, and how long an ask of their page listens
+ASK_S = 15.0  # how long an ask of a job listens: the box goes on with a mail when nobody does, and its answer is worth keeping
+JOB_BUDGET_S = 60  # the turn of a job; what is left then is for the next one, behind the queue's other jobs
+JOB_TIMEOUT_S = 120
 WORKERS = 3  # the asks a mailbox has at once: what the box takes for this class (a fourth waits in line, then is refused)
 BATCH = 100  # the messages whose words are read at once before they are asked about
 CACHE_S = (
 	30 * 24 * 3600
 )  # settled by the headers, or read by the model (sure or not): a message does not change
 DEFAULT_CACHE_S = 3600  # no model on this site, or a text it does not take: another look later
-LINE_S = 150  # the line of a mailbox, when its holder died: more than a job may run (its timeout is 120)
+LINE_S = 150  # the line of a mailbox, when its holder died: more than a job may run
 NOTE_S = 24 * 3600  # that a message waits for the model, with its sender's hash: not read again meanwhile
 OWED_S = 24 * 3600  # what a mailbox is owed, since the last time somebody looked at it
 MAX_OWED = 2_000  # and how many messages of it, the newest
@@ -74,6 +78,7 @@ MAX_MAILBOXES = 50  # the mailboxes the minute hand queues a job for
 POLL_S = 0.2  # between two looks at the answers that come
 REST_S = 3  # how long nobody asks a model that gave no answer; twice as long at each silence in a row
 REST_MAX_S = 300
+LONG_REST_S = 15  # a job waits a shorter rest out, and gives its worker back for a longer one
 REFUSED = (400, 413, 422, "label")  # the box answered, and does not take this text: no silence
 SOURCES = ("headers", "model", "default", "person")
 STREAMS = ("person", "notification", "newsletter")
@@ -159,9 +164,10 @@ def _key(account_name, folder, validity, uid):
 	return "neomail_stream:" + hashlib.sha256(text.encode()).hexdigest()[:40]
 
 
-def _model():
-	"""`ask(text)` of the box's decisions, or None where nora is not installed or has no way to reach the box. Called in the
-	request's own thread (it reads the site's configuration); the function it gives is pure and runs in worker threads."""
+def _model(seconds):
+	"""`ask(text)` of the box's decisions, which listens `seconds`, or None where nora is not installed or has no way to reach the
+	box. Called in the request's own thread (it reads the site's configuration); the function it gives is pure and runs in worker
+	threads."""
 	try:
 		from nora.api import decide
 	except Exception:
@@ -171,7 +177,7 @@ def _model():
 		return None
 
 	def ask(text):
-		answer = decide._post(url, key, "mail_stream", text, BUDGET_S)
+		answer = decide._post(url, key, "mail_stream", text, seconds)
 		error = answer.get("_error")
 		if error in REFUSED:
 			return {"refused": error}
@@ -310,7 +316,8 @@ class Line:
 		self.cache.expire(self.rest, min(REST_MAX_S, REST_S * 2 ** min(times - 1, 10)))
 
 	def answered(self):
-		self.cache.delete(self.silences)
+		"""The box serves again, whatever an ask beside this one was told."""
+		self.cache.delete(self.silences, self.rest)
 
 
 def _read(account, folder, validity, uids):
@@ -385,7 +392,7 @@ def _ask_all(account, folder, validity, uids, messages, ask, shelf, line, deadli
 		try:
 			while (left := deadline - time.monotonic()) > 0:
 				if rest := line.resting():
-					if not stay or rest >= left:
+					if not stay or rest >= min(left, LONG_REST_S):
 						return
 					_pause(rest)
 					continue
@@ -452,7 +459,7 @@ def stream_get(args):
 	folders, not_found = jmap._by_folder(ids)
 	listed, pending = [], []
 	deadline = time.monotonic() + BUDGET_S
-	ask = _model()
+	ask = _model(BUDGET_S)
 	prefs = _prefs(_who(), account.name)
 	for folder, wanted in folders.items():
 		by_validity = {}
@@ -537,16 +544,31 @@ def _window(account, folder, validity, uids, ask, prefs, deadline):
 	return {**results, **answers}, still
 
 
-def _finish_later(line):
-	"""What the mailbox is owed, for a background job: one for a mailbox, whoever asks and however often."""
+def _job_busy(job_id):
+	"""Whether this job waits for a worker or runs (replaced in the tests)."""
+	from frappe.utils.background_jobs import is_job_enqueued
+
+	return is_job_enqueued(job_id)
+
+
+def _finish_later(line, turn=None):
+	"""What the mailbox is owed, for a background job: one for a mailbox, whoever asks and however often.
+
+	Two names in turn, since a job that is still running queues the next one: `turn` is the name it gives."""
+	names = [f"{line.job_id}:{number}" for number in (0, 1)]
 	try:
+		if turn is None:
+			if any(_job_busy(name) for name in names):
+				return
+			turn = 0
 		frappe.enqueue(
 			"frappe_webmail.mailcraft_stream.finish",
 			queue="short",
-			timeout=120,
-			job_id=line.job_id,
+			timeout=JOB_TIMEOUT_S,
+			job_id=names[turn],
 			deduplicate=True,
 			account_name=line.account_name,
+			turn=turn,
 		)
 	except Exception:
 		frappe.log_error("NeoMail stream: the job could not be queued", frappe.get_traceback())
@@ -570,10 +592,10 @@ def _as_owner(account_name):
 		return None
 
 
-def finish(account_name):
-	"""The background job: what the mailbox is owed, the newest first, for JOB_BUDGET_S at most. What is left when the time is up,
-	or when the model gives no answer for longer than that, is for the job of the next minute."""
-	line, account, ask = Line(account_name), _as_owner(account_name), _model()
+def finish(account_name, turn=0):
+	"""The background job: what the mailbox is owed, the newest first, for JOB_BUDGET_S at most. What is left when the time is up is
+	for the next turn, queued behind the others; when the model gives no answer for long, for the minute hand, after the rest."""
+	line, account, ask = Line(account_name), _as_owner(account_name), _model(ASK_S)
 	if not account or not ask:
 		line.forget()
 		return
@@ -592,7 +614,7 @@ def finish(account_name):
 					_ask_all(account, folder, validity, uids, {}, ask, shelf, line, deadline, stay=True)
 				)
 			if line.resting():
-				break  # a rest longer than the time that was left
+				break  # a long rest, or one longer than the time that was left
 	except Exception:
 		line.forget()  # a mailbox that cannot be read is said once, not every minute: the next ask of a person owes it again
 		raise
@@ -600,6 +622,8 @@ def finish(account_name):
 		line.release()
 		if silences:
 			_count("unavailable", silences)
+	if line.owed(1) and line.resting() <= LONG_REST_S:
+		_finish_later(line, 1 - turn)
 
 
 def tick():
