@@ -15,7 +15,9 @@ copy. Two stages, the cheap one first:
 2. the MODEL: the box's `nora-decide` task `mail_stream`, from the sender's name and address, the subject and the first 256 characters
    of the body (what a list shows), exactly as its student was trained on them.
 
-A message that neither stage settles is a PERSON's: the Principal tab never hides mail that nobody was sure about.
+A message that neither stage settles is a PERSON's: the Principal tab never hides mail that nobody was sure about. One the model
+was asked about and gave no answer for (busy, too slow, out of reach) is settled by nobody yet: it waits, and is asked again later
+(neoffice-maintenance#4261).
 
 Pure functions, no frappe, no network: the model is a callable the caller hands in.
 """
@@ -129,40 +131,34 @@ def model_text(name, address, subject, preview):
 
 
 def decide(message, ask_model=None):
-	"""{stream, source, why, probability}: the stream of one message.
+	"""{stream, source, why, probability, again}: the stream of one message.
 
 	`message`: name, address, subject, preview, headers (any form `header_map` takes, or None when they were not read).
-	`ask_model(text)`: the answer of nora-decide as a dict (label, probability, abstain, source), or None; not called when the headers settle it.
-	`source` is `headers`, `model`, or `default` (nothing settled it: a person's)."""
+	`ask_model(text)`: the answer of nora-decide as a dict (label, probability, abstain, source; `refused` for a text it does not
+	take), or None when it gave none; not called when the headers settle it.
+	`source` is `headers`, `model`, or `default` (nothing settled it: a person's). `again` says that another ask, later, may bring
+	better than this default. `stream` and `source` are None when the model gave no answer: nothing is settled, the message waits."""
 	first = of_headers(message.get("headers") or {}, message.get("address", ""))
 	if first["stream"]:
-		return {"stream": first["stream"], "source": "headers", "why": first["why"], "probability": None}
-	answer = (
-		ask_model(
-			model_text(
-				message.get("name"), message.get("address"), message.get("subject"), message.get("preview")
-			)
+		return _settled(first["stream"], "headers", first["why"])
+	if ask_model is None:
+		return _settled("person", "default", first["why"] or "the model was not asked", again=True)
+	answer = ask_model(
+		model_text(
+			message.get("name"), message.get("address"), message.get("subject"), message.get("preview")
 		)
-		if ask_model
-		else None
 	)
-	if (
-		answer
-		and not answer.get("abstain")
-		and answer.get("label") in ("person", "notification", "newsletter")
-	):
-		return {
-			"stream": answer["label"],
-			"source": "model",
-			"why": answer.get("source"),
-			"probability": answer.get("probability"),
-		}
-	return {
-		"stream": "person",
-		"source": "default",
-		"why": first["why"] or ("the model was not sure" if answer else "the model was not asked"),
-		"probability": answer.get("probability") if answer else None,
-	}
+	if answer is None:
+		return _settled(None, None, "the model gave no answer", again=True)
+	if answer.get("refused"):
+		return _settled("person", "default", "the model does not take this text", again=True)
+	if not answer.get("abstain") and answer.get("label") in ("person", "notification", "newsletter"):
+		return _settled(answer["label"], "model", answer.get("source"), answer.get("probability"))
+	return _settled("person", "default", first["why"] or "the model was not sure", answer.get("probability"))
+
+
+def _settled(stream, source, why, probability=None, again=False):
+	return {"stream": stream, "source": source, "why": why, "probability": probability, "again": again}
 
 
 def fetch_headers(client, uids):

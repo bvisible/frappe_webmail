@@ -6,6 +6,9 @@ site asks; asks nothing of a message that is in the cache; the headers settle wh
 rest, which comes back as pending and is finished by a job; what the cache keeps is a kind and a source, never a word of a message;
 nothing is written to a mailbox. The mailbox, the cache and the model are replaced by recorders: no network, no database."""
 
+import pickle
+import re
+import threading
 import time
 from types import SimpleNamespace
 
@@ -19,15 +22,85 @@ ACCOUNT = SimpleNamespace(name="marc@garage.example")
 
 
 class FakeCache:
-	def __init__(self):
-		self.store, self.ttl = {}, {}
+	"""A small Redis as frappe wraps it: pickled values under `make_key`, a lifetime on each (`forward` lets time pass), the
+	plain commands a worker thread may use, and the copy a MISS leaves in the request, which the next `get_value` serves
+	again unless it is told that the key expires. `store` and `ttl` show the answers kept, by their key."""
 
-	def get_value(self, key):
-		return self.store.get(key)
+	ANSWER = re.compile(r"^neomail_stream:[0-9a-f]{40}$")
+
+	def __init__(self):
+		self.raw, self.until, self.given, self.local, self.now = {}, {}, {}, {}, 0.0
+		self.lock = threading.RLock()
+
+	def forward(self, seconds):
+		self.now += seconds
+
+	def make_key(self, key):
+		return f"site|{key}".encode()
+
+	def get(self, name):
+		with self.lock:
+			if self.until.get(name) is not None and self.until[name] <= self.now:
+				self.delete(name)
+			return self.raw.get(name)
+
+	def mget(self, names):
+		return [self.get(name) for name in names]
+
+	def set(self, name, value, ex=None, nx=False):
+		with self.lock:
+			if nx and self.get(name) is not None:
+				return None
+			self.raw[name] = value if isinstance(value, bytes) else str(value).encode()
+			self.given[name], self.until[name] = ex, None if ex is None else self.now + ex
+			return True
+
+	def expire(self, name, seconds):
+		with self.lock:
+			if self.get(name) is None:
+				return False
+			self.given[name], self.until[name] = seconds, self.now + seconds
+			return True
+
+	def incr(self, name):
+		with self.lock:
+			value = int(self.get(name) or 0) + 1
+			self.raw[name] = str(value).encode()
+			self.until.setdefault(name, None)
+			return value
+
+	def delete(self, *names):
+		with self.lock:
+			for name in names:
+				for kept in (self.raw, self.until, self.given):
+					kept.pop(name, None)
+
+	def get_value(self, key, expires=False):
+		name = self.make_key(key)
+		if name in self.local:
+			return self.local[name]
+		raw = self.get(name)
+		value = None if raw is None else pickle.loads(raw)
+		if not expires:
+			self.local[name] = value
+		return value
 
 	def set_value(self, key, value, expires_in_sec=None):
-		self.store[key] = value
-		self.ttl[key] = expires_in_sec
+		self.local.pop(self.make_key(key), None)
+		self.set(self.make_key(key), pickle.dumps(value), ex=expires_in_sec)
+
+	def _answers(self):
+		with self.lock:
+			names = {name: name.decode().split("|", 1)[1] for name in list(self.raw)}
+			return {key: name for name, key in names.items() if self.ANSWER.match(key) and self.get(name)}
+
+	@property
+	def store(self):
+		return {key: pickle.loads(self.raw[name]) for key, name in self._answers().items()}
+
+	@property
+	def ttl(self):
+		return {key: self.given[name] for key, name in self._answers().items()}
 
 
 def _message(address="marc@garage.example", headers=None, subject="devis", name="Marc"):
@@ -89,6 +162,7 @@ def _ids(*uids, folder="INBOX", validity=7):
 
 
 def _ask(ids):
+	ms._cache().local.clear()  # each ask is a request of its own
 	return ms.stream_get({"accountId": "Aaaa", "ids": ids})
 
 
@@ -161,25 +235,25 @@ def test_a_model_that_is_not_sure_leaves_a_person(box):
 	box.model = {"label": "newsletter", "probability": 0.55, "abstain": True}
 	answer = _ask(_ids(3))
 	assert (answer["list"][0]["stream"], answer["list"][0]["source"]) == ("person", "default")
+	# it read the message and could not tell: asking it again every hour would bring the same answer (maintenance#4261)
+	assert set(box.cache.ttl.values()) == {ms.CACHE_S}
 
 
 def test_a_slow_model_comes_back_as_pending_and_is_finished_by_a_job(box, monkeypatch):
 	box.delay = 0.6
 	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
-	answer = _ask(_ids(1, 3))
-	one, three = _ids(1, 3)
-	assert [e["id"] for e in answer["list"]] == [one] and answer["pending"] == [three]
+	box.messages.update({uid: _message(f"person{uid}@exemple.ch") for uid in range(10, 16)})
+	answer = _ask(_ids(1, *range(10, 16)))
+	assert [e["id"] for e in answer["list"]] == _ids(1)
+	assert sorted(answer["pending"]) == sorted(_ids(*range(10, 16)))
 	assert len(box.enqueued) == 1
 	args, kwargs = box.enqueued[0]
-	assert (
-		args == ("frappe_webmail.mailcraft_stream.finish",)
-		and kwargs["uids"] == [3]
-		and kwargs["queue"] == "short"
-	)
+	# the job takes what the model was not asked yet; what it is reading now is not asked twice (maintenance#4261)
+	assert args == ("frappe_webmail.mailcraft_stream.finish",) and kwargs["queue"] == "short"
+	assert kwargs["uids"] == [14, 15]
 	assert kwargs["deduplicate"] is True and kwargs["account_name"] == ACCOUNT.name
-	assert not any(
-		"model" in str(v) for v in box.cache.store.values()
-	)  # nothing kept for the one that is still pending
+	# nothing kept for the ones that are still pending
+	assert [v["source"] for v in box.cache.store.values()] == ["headers"]
 
 
 def test_one_person_keeps_so_many_jobs_for_a_mailbox_whatever_the_sets_asked(box, monkeypatch):
@@ -188,8 +262,8 @@ def test_one_person_keeps_so_many_jobs_for_a_mailbox_whatever_the_sets_asked(box
 	and the ids stay pending (the next ask tries again)."""
 	box.delay = 0.6
 	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
-	# Messages from people, which the headers do not settle: each set asked leaves them pending
-	box.messages.update({4: _message("anne.rochat@exemple.ch"), 5: _message("luc.monnet@exemple.ch")})
+	# Messages from people, which the headers do not settle: each set holds more than the model can be asked at once
+	box.messages.update({uid: _message(f"person{uid}@exemple.ch") for uid in range(10, 50)})
 
 	def ask_and_hold(uids):
 		before = len(box.enqueued)
@@ -198,13 +272,13 @@ def test_one_person_keeps_so_many_jobs_for_a_mailbox_whatever_the_sets_asked(box
 			box.busy.add(kwargs["job_id"])  # the job queued is now running
 		return answer
 
-	answers = [ask_and_hold(uids) for uids in ((3,), (4,), (5,), (3, 4, 5))]
+	answers = [ask_and_hold(range(start, start + 6)) for start in (10, 20, 30)]
 	assert len(box.enqueued) == ms.JOBS_PER_MAILBOX
 	assert len({kwargs["job_id"] for _a, kwargs in box.enqueued}) == ms.JOBS_PER_MAILBOX
 	assert answers[-1]["pending"], "what could not be queued stays pending, to be asked again"
 	# A place freed, the next ask queues again: the legitimate tab carries on
 	box.busy.clear()
-	ask_and_hold((3, 4, 5))
+	ask_and_hold(range(40, 46))
 	assert len(box.enqueued) == ms.JOBS_PER_MAILBOX + 1
 
 
@@ -231,7 +305,8 @@ def test_a_message_gone_from_the_folder_is_not_found(box):
 
 
 def test_classify_without_any_message_asks_nothing(box):
-	assert ms.classify({}, lambda uids: {}, None, time.monotonic() + 1) == ({}, [])
+	claims = ms.Claims(ACCOUNT.name, "INBOX", 7, [])
+	assert ms.classify({}, lambda uids: {}, None, time.monotonic() + 1, claims) == ({}, [])
 
 
 def test_the_same_message_in_two_folders_is_two_keys():

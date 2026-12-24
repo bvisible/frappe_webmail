@@ -106,12 +106,21 @@ def test_when_the_headers_say_nothing_a_sure_model_decides():
 def test_a_model_that_is_not_sure_or_absent_leaves_a_person():
 	unsure = stream.decide(_message(), Model({"label": "newsletter", "probability": 0.55, "abstain": True}))
 	assert (unsure["stream"], unsure["source"]) == ("person", "default")
-	assert stream.decide(_message(), Model(None))["stream"] == "person"
-	assert stream.decide(_message(), None)["why"] == "the model was not asked"
+	assert unsure["again"] is False, "it read the message: asking again brings the same answer"
+	absent = stream.decide(_message(), None)
+	assert (absent["stream"], absent["why"], absent["again"]) == ("person", "the model was not asked", True)
 	assert (
 		stream.decide(_message(), Model({"label": "other", "probability": 1.0, "abstain": False}))["source"]
 		== "default"
 	)
+
+
+def test_a_model_that_gave_no_answer_settles_nothing():
+	"""Busy, too slow or out of reach is not « not sure » (neoffice-maintenance#4261): the message waits."""
+	silent = stream.decide(_message(), Model(None))
+	assert (silent["stream"], silent["source"]) == (None, None)
+	# what the headers settle is settled all the same
+	assert stream.decide(_message(address="noreply@tool.example"), Model(None))["stream"] == "notification"
 
 
 def test_the_text_the_model_reads_is_the_sender_the_subject_and_the_first_words():
