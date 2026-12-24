@@ -69,6 +69,46 @@ class FakeCache:
 			self.until.setdefault(name, None)
 			return value
 
+	def pttl(self, name):
+		if self.get(name) is None:
+			return -2
+		return -1 if self.until[name] is None else int((self.until[name] - self.now) * 1000)
+
+	def zadd(self, name, members):
+		with self.lock:
+			self.get(name)  # drops it when its lifetime is over
+			self.raw.setdefault(name, {}).update(
+				{str(member).encode(): score for member, score in members.items()}
+			)
+			self.until.setdefault(name, None)
+
+	def _ranked(self, name):
+		"""The members, the lowest score first."""
+		members = self.get(name) or {}
+		return sorted(members, key=lambda member: (members[member], member))
+
+	def zrevrange(self, name, start, stop):
+		with self.lock:
+			return self._ranked(name)[::-1][start : stop + 1]
+
+	def zcard(self, name):
+		return len(self.get(name) or {})
+
+	def zrem(self, name, *members):
+		with self.lock:
+			kept = self.get(name) or {}
+			for member in members:
+				kept.pop(member if isinstance(member, bytes) else str(member).encode(), None)
+			if not kept:
+				self.delete(name)
+
+	def zremrangebyrank(self, name, start, stop):
+		with self.lock:
+			ranked = self._ranked(name)
+			gone = ranked[start : len(ranked) + stop + 1 if stop < 0 else stop + 1]
+			if gone:
+				self.zrem(name, *gone)
+
 	def delete(self, *names):
 		with self.lock:
 			for name in names:
@@ -125,8 +165,10 @@ def box(monkeypatch):
 		counts=[],
 		model={"label": "person", "probability": 0.99, "abstain": False, "source": "student:laya-fr"},
 		delay=0.0,
-		busy=set(),
+		at_once=0,
+		most_at_once=0,
 	)
+	counting = threading.Lock()
 
 	def read(account, folder, validity, uids):
 		state.reads.append((folder, validity, list(uids)))
@@ -138,9 +180,14 @@ def box(monkeypatch):
 
 	def model():
 		def ask(text):
+			with counting:
+				state.at_once += 1
+				state.most_at_once = max(state.most_at_once, state.at_once)
 			time.sleep(state.delay)
-			state.asked.append(text)
-			return state.model
+			with counting:
+				state.at_once -= 1
+				state.asked.append(text)
+			return state.model(text) if callable(state.model) else state.model
 
 		return ask
 
@@ -153,7 +200,8 @@ def box(monkeypatch):
 	monkeypatch.setattr(jmap, "_account", lambda jmap_id: ACCOUNT)
 	monkeypatch.setattr(frappe, "enqueue", lambda *a, **k: state.enqueued.append((a, k)), raising=False)
 	monkeypatch.setattr(ms, "_who", lambda: "marc@garage.example")
-	monkeypatch.setattr(ms, "_job_busy", lambda job_id: job_id in state.busy)
+	monkeypatch.setattr(ms, "_as_owner", lambda account_name: ACCOUNT, raising=False)
+	monkeypatch.setattr(ms, "_pause", state.cache.forward, raising=False)  # a rest passes at once
 	return state
 
 
@@ -246,46 +294,33 @@ def test_a_slow_model_comes_back_as_pending_and_is_finished_by_a_job(box, monkey
 	answer = _ask(_ids(1, *range(10, 16)))
 	assert [e["id"] for e in answer["list"]] == _ids(1)
 	assert sorted(answer["pending"]) == sorted(_ids(*range(10, 16)))
-	assert len(box.enqueued) == 1
-	args, kwargs = box.enqueued[0]
-	# the job takes what the model was not asked yet; what it is reading now is not asked twice (maintenance#4261)
+	((args, kwargs),) = box.enqueued
 	assert args == ("frappe_webmail.mailcraft_stream.finish",) and kwargs["queue"] == "short"
-	assert kwargs["uids"] == [14, 15]
 	assert kwargs["deduplicate"] is True and kwargs["account_name"] == ACCOUNT.name
+	assert {uid for _folder, _validity, uid in ms.Line(ACCOUNT.name).owed(100)} == set(range(10, 16))
 	# nothing kept for the ones that are still pending
 	assert [v["source"] for v in box.cache.store.values()] == ["headers"]
 
 
-def test_one_person_keeps_so_many_jobs_for_a_mailbox_whatever_the_sets_asked(box, monkeypatch):
+def test_a_mailbox_has_one_job_whatever_the_sets_asked(box, monkeypatch):
 	"""Each different set of pending messages made a job of its own: one person asking with other sets kept the short
-	queue busy for everyone. A job takes one of JOBS_PER_MAILBOX places; while they are all taken, nothing more is queued
-	and the ids stay pending (the next ask tries again)."""
+	queue busy for everyone. The name of the job is the mailbox's, and a job queued or running is not queued twice."""
 	box.delay = 0.6
 	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
 	# Messages from people, which the headers do not settle: each set holds more than the model can be asked at once
 	box.messages.update({uid: _message(f"person{uid}@exemple.ch") for uid in range(10, 50)})
-
-	def ask_and_hold(uids):
-		before = len(box.enqueued)
-		answer = _ask(_ids(*uids))
-		for _args, kwargs in box.enqueued[before:]:
-			box.busy.add(kwargs["job_id"])  # the job queued is now running
-		return answer
-
-	answers = [ask_and_hold(range(start, start + 6)) for start in (10, 20, 30)]
-	assert len(box.enqueued) == ms.JOBS_PER_MAILBOX
-	assert len({kwargs["job_id"] for _a, kwargs in box.enqueued}) == ms.JOBS_PER_MAILBOX
-	assert answers[-1]["pending"], "what could not be queued stays pending, to be asked again"
-	# A place freed, the next ask queues again: the legitimate tab carries on
-	box.busy.clear()
-	ask_and_hold(range(40, 46))
-	assert len(box.enqueued) == ms.JOBS_PER_MAILBOX + 1
+	for start in (10, 20, 30):
+		assert _ask(_ids(*range(start, start + 6)))["pending"]
+	assert len({kwargs["job_id"] for _args, kwargs in box.enqueued}) == 1
+	assert all(kwargs["deduplicate"] is True for _args, kwargs in box.enqueued)
+	assert len(ms.Line(ACCOUNT.name).owed(100)) == 18, "and the job finds what each of them left"
 
 
-def test_the_job_puts_the_answers_in_the_cache(box, monkeypatch):
-	monkeypatch.setattr(jmap.webmail, "get_account", lambda name: ACCOUNT, raising=False)
-	ms.finish(ACCOUNT.name, "INBOX", 7, [1, 3])
+def test_the_job_puts_the_answers_in_the_cache(box):
+	ms.Line(ACCOUNT.name).leave("INBOX", 7, [1, 3])
+	ms.finish(ACCOUNT.name)
 	assert {v["stream"] for v in box.cache.store.values()} == {"newsletter", "person"}
+	assert ms.Line(ACCOUNT.name).owed(100) == []
 
 
 def test_ids_of_a_folder_that_was_recreated_are_not_found(box):
@@ -304,9 +339,9 @@ def test_a_message_gone_from_the_folder_is_not_found(box):
 	assert answer["notFound"] == _ids(9) and len(answer["list"]) == 1
 
 
-def test_classify_without_any_message_asks_nothing(box):
-	claims = ms.Claims(ACCOUNT.name, "INBOX", 7, [])
-	assert ms.classify({}, lambda uids: {}, None, time.monotonic() + 1, claims) == ({}, [])
+def test_a_job_with_nothing_owed_asks_nothing(box):
+	ms.finish(ACCOUNT.name)
+	assert box.reads == [] and box.asked == [] and not ms.Line(ACCOUNT.name).busy()
 
 
 def test_the_same_message_in_two_folders_is_two_keys():

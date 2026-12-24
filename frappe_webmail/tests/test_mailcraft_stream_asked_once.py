@@ -39,7 +39,6 @@ def full(request, monkeypatch):
 	"""The mailbox with thirty messages only the model can settle (10 to 39), and its job playable by hand."""
 	base = request.getfixturevalue("box")
 	base.messages.update({uid: _message(f"person{uid}@exemple.ch") for uid in range(10, 40)})
-	monkeypatch.setattr(jmap.webmail, "get_account", lambda name: ACCOUNT)
 	return base
 
 
@@ -49,6 +48,10 @@ def _play_jobs(site):
 	for _args, kwargs in jobs:
 		site.cache.local.clear()
 		ms.finish(**{k: kwargs[k] for k in kwargs if k not in ("queue", "timeout", "job_id", "deduplicate")})
+
+
+def _owe(*uids):
+	ms.Line(ACCOUNT.name).leave("INBOX", 7, uids)
 
 
 def _until(condition, seconds=3.0):
@@ -61,6 +64,196 @@ def _until(condition, seconds=3.0):
 def _asked_of(site):
 	"""{sender: how many times the model was asked about their message}"""
 	return Counter(text.split("<", 1)[1].split(">", 1)[0] for text in site.asked)
+
+
+def _minute(site):
+	"""A minute goes by: the app's minute hand looks, and the worker plays what it queued."""
+	site.cache.forward(60)
+	site.cache.local.clear()
+	ms.tick()
+	_play_jobs(site)
+
+
+SURE = {"label": "person", "probability": 0.99, "abstain": False, "source": "llm"}
+
+
+def _busy_box(answers_one_in):
+	"""A box that serves other people first: it answers one ask in so many, and gives nothing to the others."""
+	turns, lock = [0], threading.Lock()
+
+	def model(_text):
+		with lock:
+			turns[0] += 1
+			return SURE if turns[0] % answers_one_in == 0 else SILENT
+
+	return model
+
+
+# ---- a mailbox is finished without anybody looking ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("answers_one_in", [1, 2, 6])
+def test_a_mailbox_is_finished_after_the_page_is_closed(full, monkeypatch, answers_one_in):
+	full.model = _busy_box(answers_one_in)
+	monkeypatch.setattr(ms, "BUDGET_S", 0.0)
+	assert len(_ask(_ids(*range(10, 40)))["pending"]) == 30  # one ask, then the page is closed
+	_play_jobs(full)
+	for _ in range(60):
+		_minute(full)
+	assert len(full.cache.store) == 30
+	assert len(full.asked) <= 30 * answers_one_in, "one ask for each message, and one for each silence"
+
+
+def test_nobody_is_queued_when_nothing_is_owed(full):
+	_ask(_ids(10, 11))
+	full.enqueued.clear()
+	for _ in range(3):
+		full.cache.forward(60)
+		ms.tick()
+	assert full.enqueued == []
+
+
+def test_the_minute_queues_one_job_for_a_mailbox(full):
+	full.model = SILENT
+	_ask(_ids(*range(10, 40)))
+	ms.tick()
+	assert full.enqueued == [], "not while the box is left alone"
+	full.cache.forward(60)
+	ms.tick()
+	((_args, job),) = full.enqueued
+	assert job["account_name"] == ACCOUNT.name and job["deduplicate"] is True and job["queue"] == "short"
+	assert not [
+		key for key in job if key not in ("account_name", "queue", "timeout", "job_id", "deduplicate")
+	]
+
+
+def test_the_minute_does_nothing_where_the_tabs_are_off(full, monkeypatch):
+	full.model = SILENT
+	_ask(_ids(10))
+	full.cache.forward(60)
+	monkeypatch.setattr(ms, "enabled", lambda: False)
+	ms.tick()
+	assert full.enqueued == []
+
+
+def test_the_apps_minute_hand_looks_after_the_tabs_whatever_happens_to_them(monkeypatch):
+	from frappe_webmail import neomail_snooze
+
+	seen = []
+	monkeypatch.setattr(neomail_snooze, "ready", lambda: seen.append("snooze"))
+	monkeypatch.setattr(ms, "tick", lambda: seen.append("tabs"))
+	neomail_snooze.tick()
+	assert sorted(seen) == ["snooze", "tabs"]
+
+	def broken():
+		raise RuntimeError("no Redis")
+
+	monkeypatch.setattr(ms, "tick", broken)
+	monkeypatch.setattr(frappe, "log_error", lambda *a, **k: seen.append("logged"))
+	neomail_snooze.tick()
+	assert seen[-2:] == ["logged", "snooze"], "a message put away comes back all the same"
+
+
+def test_a_job_waits_a_short_silence_out_and_leaves_a_long_one_to_the_minute(full, monkeypatch):
+	full.model = SILENT
+	_ask(_ids(*range(10, 40)))
+	full.cache.forward(60)
+	full.model = _busy_box(4)
+	full.reads.clear()
+	ms.finish(ACCOUNT.name)
+	assert len(full.cache.store) == 30, "an answer now and then is enough to go on"
+	assert len(full.reads) == 1, "and what got no answer is asked again without reading the mailbox again"
+	full.cache.delete(*list(full.cache.raw))
+	full.asked.clear()
+	full.model = SILENT
+	_ask(_ids(*range(10, 40)))
+	ms.finish(ACCOUNT.name)
+	assert len(full.asked) <= 8 * ms.WORKERS, "a box that never answers ends the job"
+	assert not ms.Line(ACCOUNT.name).busy()
+
+
+def test_a_mailbox_closed_meanwhile_is_forgotten(full, monkeypatch):
+	full.model = SILENT
+	_ask(_ids(10))
+	full.cache.forward(60)
+	monkeypatch.setattr(ms, "_as_owner", lambda account_name: None)
+	ms.tick()
+	_play_jobs(full)
+	ms.tick()
+	assert full.enqueued == []
+
+
+def test_a_mailbox_that_cannot_be_read_is_said_once_and_not_tried_every_minute(full, monkeypatch):
+	full.model = SILENT
+	_ask(_ids(10))
+	full.cache.forward(60)
+
+	def refused(*_args):
+		raise ConnectionError("the password was changed")
+
+	monkeypatch.setattr(ms, "_read", refused)
+	ms.tick()
+	with pytest.raises(ConnectionError):
+		_play_jobs(full)
+	assert not ms.Line(ACCOUNT.name).busy()
+	ms.tick()
+	assert full.enqueued == []
+
+
+@pytest.mark.parametrize("folder_gone", [True, False])
+def test_messages_that_are_gone_are_no_longer_owed(full, folder_gone):
+	full.model = SILENT
+	_ask(_ids(10, 11))
+	full.cache.forward(60)
+	full.model, full.gone = SURE, folder_gone
+	if not folder_gone:
+		full.messages.pop(10)
+	ms.finish(ACCOUNT.name)
+	full.enqueued.clear()
+	ms.tick()
+	assert full.enqueued == [] and len(full.cache.store) == (0 if folder_gone else 1)
+	assert _ask(_ids(10))["notFound"] == _ids(10)
+
+
+def test_what_a_mailbox_is_owed_has_a_limit_and_the_newest_come_first(full, monkeypatch):
+	full.model = SILENT
+	monkeypatch.setattr(ms, "MAX_OWED", 5)
+	_ask(_ids(*range(10, 40)))
+	assert [uid for _folder, _validity, uid in ms.Line(ACCOUNT.name).owed(10)] == [39, 38, 37, 36, 35]
+
+
+# ---- one line for a mailbox -------------------------------------------------------------------------------------------------
+
+
+def test_a_mailbox_never_has_more_than_three_asks_at_once(full, monkeypatch):
+	"""The box takes three at a time for the whole class: a fourth only waits in line, and is refused."""
+	full.delay, said = 0.02, []
+	monkeypatch.setattr(
+		ms, "_prefs", lambda user, account_name: {}
+	)  # these threads are requests without a site
+	_owe(*range(10, 40))
+
+	def page():
+		said.append(len(ms.stream_get({"accountId": "Aaaa", "ids": _ids(*range(10, 40))})["list"]))
+
+	people = [threading.Thread(target=someone) for someone in (page, lambda: ms.finish(ACCOUNT.name), page)]
+	for someone in people:
+		someone.start()
+	for someone in people:
+		someone.join()
+	assert said == [30, 30] and len(full.cache.store) == 30
+	assert full.most_at_once <= 3 == ms.WORKERS
+	assert set(_asked_of(full).values()) == {1}
+
+
+def test_what_ends_after_the_reply_still_holds_the_line(full, monkeypatch):
+	full.delay = 0.2
+	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
+	_ask(_ids(*range(10, 20)))
+	_ask(
+		_ids(*range(20, 30))
+	)  # another window of the same mailbox, while the first three are still being read
+	assert full.most_at_once <= 3
 
 
 # ---- one ask per message --------------------------------------------------------------------------------------------------
@@ -83,9 +276,8 @@ def test_an_answer_that_comes_after_the_reply_is_kept(full, monkeypatch):
 	full.delay = 0.25
 	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
 	assert _ask(_ids(10))["pending"] == _ids(10)
-	assert full.enqueued == [], "the model is reading it: no job asks it again"
-	_until(lambda: full.asked)
 	_until(lambda: full.cache.store)
+	_play_jobs(full)
 	answer = _ask(_ids(10))
 	assert [e["source"] for e in answer["list"]] == ["model"] and len(full.asked) == 1
 
@@ -106,10 +298,8 @@ def test_a_job_that_waits_for_its_turn_holds_nothing(full, monkeypatch):
 
 def test_two_jobs_on_the_same_messages_ask_once(full):
 	full.delay = 0.02
-	jobs = [
-		threading.Thread(target=ms.finish, args=(ACCOUNT.name, "INBOX", 7, list(range(10, 20))))
-		for _ in range(2)
-	]
+	_owe(*range(10, 20))
+	jobs = [threading.Thread(target=ms.finish, args=(ACCOUNT.name,)) for _ in range(2)]
 	for job in jobs:
 		job.start()
 	for job in jobs:
@@ -118,20 +308,12 @@ def test_two_jobs_on_the_same_messages_ask_once(full):
 
 
 def test_a_job_does_not_ask_what_was_settled_while_it_waited(full, monkeypatch):
-	full.delay = 0.03
-	monkeypatch.setattr(ms, "BUDGET_S", 0.04)
+	monkeypatch.setattr(ms, "BUDGET_S", 0.0)
 	_ask(_ids(*range(10, 40)))
-	((_args, job),) = full.enqueued
-	full.cache.forward(
-		ms.CACHE_S - 1
-	)  # the job waited longer than its claims lasted, and others asked meanwhile
 	monkeypatch.setattr(ms, "BUDGET_S", 4.0)
-	_ask(_ids(*range(10, 40)))
-	_until(lambda: len(full.cache.store) == 30)
-	before = len(full.asked)
-	full.enqueued = [(_args, job)]
+	assert _ask(_ids(*range(10, 40)))["pending"] == []
 	_play_jobs(full)
-	assert len(full.asked) == before
+	assert len(full.asked) == 30
 
 
 def test_what_was_settled_while_the_mailbox_was_read_is_not_asked(full, monkeypatch):
@@ -146,18 +328,20 @@ def test_what_was_settled_while_the_mailbox_was_read_is_not_asked(full, monkeypa
 	monkeypatch.setattr(ms, "_read", read_while_another_settles)
 	answer = _ask(_ids(10))
 	assert [e["stream"] for e in answer["list"]] == ["newsletter"] and full.asked == []
-	assert not ms.Claims(ACCOUNT.name, "INBOX", 7, [10]).taken([10]), "and it is held by nobody"
+	assert not ms.Line(ACCOUNT.name).busy(), "and the line is given up"
 
 
 def test_a_job_ends_after_the_answers_it_asked_for(full, monkeypatch):
 	"""The worker's process ends with the job: an answer still on its way would be lost, and asked again."""
 	full.delay = 0.1
-	monkeypatch.setattr(ms, "JOB_BUDGET_S", 0.02)
-	ms.finish(ACCOUNT.name, "INBOX", 7, list(range(10, 40)))
+	monkeypatch.setattr(ms, "JOB_BUDGET_S", 0.05)
+	_owe(*range(10, 40))
+	ms.finish(ACCOUNT.name)
 	asked = len(full.asked)
 	assert asked == len(full.cache.store) == ms.WORKERS
 	time.sleep(0.2)
 	assert len(full.asked) == asked
+	assert len(ms.Line(ACCOUNT.name).owed(100)) == 30 - ms.WORKERS
 
 
 def test_a_mailbox_that_fails_in_the_middle_leaves_nothing_held(full, monkeypatch):
@@ -173,11 +357,12 @@ def test_a_mailbox_that_fails_in_the_middle_leaves_nothing_held(full, monkeypatc
 	assert _ask(_ids(10, 11))["pending"] == []
 
 
-def test_what_a_job_answers_in_time_is_in_the_reply_of_the_page(full, monkeypatch):
+def test_what_a_job_answers_in_time_is_in_the_reply_of_the_page(full):
 	"""NeoMail gives a message up after five replies without an answer: a reply that did not wait at all for the messages a job
 	is asking would spend the five in a few seconds."""
 	full.delay = 0.05
-	job = threading.Thread(target=ms.finish, args=(ACCOUNT.name, "INBOX", 7, list(range(10, 18))))
+	_owe(*range(10, 18))
+	job = threading.Thread(target=ms.finish, args=(ACCOUNT.name,))
 	job.start()
 	_until(lambda: full.asked)
 	answer = _ask(_ids(*range(10, 18)))
@@ -195,37 +380,33 @@ def test_a_message_that_waits_is_not_read_again_from_the_mailbox(full, monkeypat
 	assert full.reads == [] and len(full.previews) == 1
 
 
-def test_what_no_job_could_take_is_asked_by_the_next_ask(full, monkeypatch):
-	full.delay = 0.03
-	monkeypatch.setattr(ms, "BUDGET_S", 0.04)
-	monkeypatch.setattr(ms, "_job_busy", lambda job_id: True)
-	ids = _ids(*range(10, 40))
-	_ask(ids)
-	assert full.enqueued == []
-	monkeypatch.setattr(ms, "BUDGET_S", 4.0)
-	assert _ask(ids)["pending"] == []
+def test_a_window_larger_than_one_reading_is_settled_all_the_same(full, monkeypatch):
+	monkeypatch.setattr(ms, "BATCH", 8)
+	pending = _ask(_ids(*range(10, 40)))["pending"]
+	assert len(pending) == 22 and full.previews == [list(range(39, 31, -1))], "the newest first"
+	_play_jobs(full)
+	assert _ask(_ids(*range(10, 40)))["pending"] == []
 	assert set(_asked_of(full).values()) == {1}
 
 
 def test_what_a_dead_process_was_asking_is_asked_again_later(full, monkeypatch):
 	uids = list(range(10, 40))
-	assert ms.Claims(ACCOUNT.name, "INBOX", 7, uids).take(uids) == uids  # a worker takes them, then dies
+	assert ms.Line(ACCOUNT.name).take()  # a worker takes the line, then dies
 	monkeypatch.setattr(ms, "BUDGET_S", 0.05)
-	assert (
-		_ask(_ids(*uids))["pending"] == _ids(*uids) and full.asked == []
-	), "still its own, as far as anyone knows"
-	full.cache.forward(ms.CLAIM_S + 1)
+	answer = _ask(_ids(*uids))
+	assert answer["pending"] == _ids(*uids) and full.asked == [], "still its own, as far as anyone knows"
+	full.cache.forward(ms.LINE_S + 1)
 	monkeypatch.setattr(ms, "BUDGET_S", 4.0)
 	assert _ask(_ids(*uids))["pending"] == []
 
 
-def test_who_comes_back_too_late_does_not_free_the_claim_of_the_next_one(full):
-	late, next_one = (ms.Claims(ACCOUNT.name, "INBOX", 7, [10]) for _ in range(2))
-	late.take([10])
-	full.cache.forward(ms.CLAIM_S + 1)
-	assert next_one.take([10]) == [10]
-	late.release(10)
-	assert late.taken([10]) == {10}
+def test_who_comes_back_too_late_does_not_free_the_line_of_the_next_one(full):
+	late, next_one = ms.Line(ACCOUNT.name), ms.Line(ACCOUNT.name)
+	assert late.take() and not next_one.take()
+	full.cache.forward(ms.LINE_S + 1)
+	assert next_one.take()
+	late.release()
+	assert late.busy()
 
 
 def test_the_threads_that_ask_have_no_site(full, monkeypatch):
@@ -285,7 +466,7 @@ def test_each_silence_in_a_row_makes_the_wait_longer_and_an_answer_ends_it(full)
 		while seconds < 2 * ms.REST_MAX_S:
 			seconds += 1
 			full.cache.forward(1)
-			if not ms.Claims(ACCOUNT.name, "INBOX", 7, [uid]).resting():
+			if not ms.Line(ACCOUNT.name).resting():
 				return seconds
 		return None
 
@@ -293,7 +474,7 @@ def test_each_silence_in_a_row_makes_the_wait_longer_and_an_answer_ends_it(full)
 	waits = [rest_after_an_ask(10) for _ in range(10)]
 	assert waits[:4] == [ms.REST_S, 2 * ms.REST_S, 4 * ms.REST_S, 8 * ms.REST_S]
 	assert waits == sorted(waits) and waits[-1] == waits[-2] == ms.REST_MAX_S
-	full.model = {"label": "person", "probability": 0.99, "abstain": False, "source": "llm"}
+	full.model = SURE
 	assert _ask(_ids(11))["pending"] == []
 	full.model = SILENT
 	assert rest_after_an_ask(12) == ms.REST_S
@@ -301,10 +482,11 @@ def test_each_silence_in_a_row_makes_the_wait_longer_and_an_answer_ends_it(full)
 
 def test_a_job_that_meets_a_silent_model_ends_and_holds_nothing(full):
 	full.model = SILENT
-	ms.finish(ACCOUNT.name, "INBOX", 7, list(range(10, 40)))
-	assert len(full.asked) <= ms.WORKERS and full.cache.store == {}
-	full.cache.forward(ms.REST_S + 0.1)
-	full.model = {"label": "person", "probability": 0.99, "abstain": False, "source": "llm"}
+	_owe(*range(10, 40))
+	ms.finish(ACCOUNT.name)
+	assert len(full.asked) <= 8 * ms.WORKERS and full.cache.store == {}
+	full.cache.forward(ms.REST_MAX_S)
+	full.model = SURE
 	assert _ask(_ids(*range(10, 40)))["pending"] == []
 
 
@@ -374,4 +556,4 @@ def test_a_text_the_box_refuses_is_a_persons_for_a_short_while_and_stops_nobody(
 	answer = _ask(_ids(10, 11))
 	assert [(e["stream"], e["source"]) for e in answer["list"]] == [("person", "default")] * 2
 	assert set(full.cache.ttl.values()) == {ms.DEFAULT_CACHE_S}
-	assert not ms.Claims(ACCOUNT.name, "INBOX", 7, []).resting()
+	assert not ms.Line(ACCOUNT.name).resting()

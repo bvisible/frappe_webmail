@@ -17,14 +17,16 @@ This module is the part that reads the mailbox and keeps the answer:
 - **The cache holds the kind and how it was settled, never a word of a message**, under a hash of the mailbox, the folder, its
   UIDVALIDITY and the uid: a message does not change, and a folder that was recreated has another validity.
 - **A reply is never kept waiting.** The model has FOUR SECONDS for a window of messages; what it has not answered by then comes back
-  in `pending`, and is finished by a background job, so that the next ask (a few seconds later) finds it in the cache.
-- **A message is asked of the model once** (24.12.2026, neoffice-maintenance#4261: about two asks a message were sent). Who asks
-  claims it first (`Claims`): the page that asks again, the phone and a second job leave it to them and wait for their answer, which
-  is kept even when it comes after the reply. A job claims when it starts, not when it is queued: while it waits for a worker, the
-  page goes on by itself.
-- **A model that gives no answer (busy, too slow, out of reach) is not a model that is not sure.** Without an answer the message
-  stays `pending`, nothing is kept of it, and nobody asks the model for a while: three seconds, twice as long at each silence in
-  a row, five minutes at most. Read and not sure, it is a person's, kept as long as any other answer.
+  in `pending`, and the next ask (a few seconds later) finds it in the cache.
+- **A message is asked of the model once, and a mailbox has one line to it** (24.12.2026, neoffice-maintenance#4261: about two asks a
+  message were sent). Three asks at a time (`Line`), which is what the box takes for this whole class: the page that asks again, the
+  phone and the job never ask beside each other; who does not hold the line waits for the answers of who does.
+- **A mailbox is finished without anybody looking.** What the model has not answered is owed (`Line.leave`) until it is: a job asks
+  for thirty seconds, then the app's minute hand (`tick`) queues the next one, with the page open or closed.
+- **A model that gives no answer (busy, too slow, out of reach) is not a model that is not sure.** The box serves the people who talk
+  to Nora first, so at a busy hour most asks come back without an answer. Nothing is kept of the message, which stays `pending`
+  and owed, and nobody asks for a while: three seconds, twice as long at each silence in a row, five minutes at most; the first
+  answer ends it. Read and not sure, it is a person's, kept as long as any other answer.
 - **Only where the site asks for it**: `nora_decide_mail` = `on` (the box's decisions, nora.api.decide). Elsewhere the capability is
   not offered, and the method answers `unknownMethod`.
 
@@ -45,8 +47,8 @@ import json
 import pickle
 import secrets
 import time
-from concurrent.futures import ThreadPoolExecutor, wait
-from functools import partial
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 import frappe
 from frappe import _
@@ -57,15 +59,19 @@ from frappe_webmail import stream
 STREAM = "https://neoffice.me/jmap/neomail-stream"
 MAX_IDS = 200  # a window of the list (the client asks for 200 emails at once)
 BUDGET_S = 4.0  # what the model has, for one ask
-JOB_BUDGET_S = 60  # and what the job that finishes a window has
-WORKERS = 4
+JOB_BUDGET_S = 30  # and what a job has, each minute, for the mailbox it finishes
+WORKERS = 3  # the asks a mailbox has at once: what the box takes for this class (a fourth waits in line, then is refused)
+BATCH = 100  # the messages whose words are read at once before they are asked about
 CACHE_S = (
 	30 * 24 * 3600
 )  # settled by the headers, or read by the model (sure or not): a message does not change
 DEFAULT_CACHE_S = 3600  # no model on this site, or a text it does not take: another look later
-CLAIM_S = 150  # a message someone is asking about: more than a job may run (its timeout is 120)
+LINE_S = 150  # the line of a mailbox, when its holder died: more than a job may run (its timeout is 120)
 NOTE_S = 24 * 3600  # that a message waits for the model, with its sender's hash: not read again meanwhile
-POLL_S = 0.2  # between two looks at what someone else is asking
+OWED_S = 24 * 3600  # what a mailbox is owed, since the last time somebody looked at it
+MAX_OWED = 2_000  # and how many messages of it, the newest
+MAX_MAILBOXES = 50  # the mailboxes the minute hand queues a job for
+POLL_S = 0.2  # between two looks at the answers that come
 REST_S = 3  # how long nobody asks a model that gave no answer; twice as long at each silence in a row
 REST_MAX_S = 300
 REFUSED = (400, 413, 422, "label")  # the box answered, and does not take this text: no silence
@@ -75,10 +81,6 @@ STREAMS = ("person", "notification", "newsletter")
 PREFS_DOCTYPE = "NeoMail Setting"
 PREFS_FIELD = "sender_streams"
 MAX_PREFS = 1_000
-# Background jobs one person may have queued or running at once for one mailbox (_finish_later). Each different set of
-# messages left pending made a job of its own, so that one person asking with other sets kept the short queue busy for
-# everyone; past these, what is pending waits for the next ask, which tries again (it is asked within seconds).
-JOBS_PER_MAILBOX = 2
 
 
 def enabled():
@@ -188,82 +190,116 @@ def _count(outcome, amount=1):
 		pass
 
 
-class Claims:
-	"""Who asks the model about which message of a folder, and what it answered: one for each request or job.
+def _pause(seconds):
+	"""Let a rest of the model pass, in a thread that asks (replaced in the tests)."""
+	time.sleep(seconds)
 
-	A claim is a key that only its holder frees, or its lifetime when the holder died. The answer is written before the
-	claim is given up, so that a message is never without both. `keep`, `release`, `resting`, `silent` and `answered` also run in
-	the threads that ask: plain Redis under names made beforehand, because those threads have no frappe on purpose (with a site,
-	nora's door of the paid calls would count each message against the person's monthly allowance)."""
+
+class Shelf:
+	"""What is known of some messages of a folder: the answers, and the note that one waits for the model.
+
+	Plain Redis under names made beforehand, here and in `Line`: the threads that ask use both and have no frappe, on purpose
+	(with a site, nora's door of the paid calls would count each message against the person's monthly allowance)."""
 
 	def __init__(self, account_name, folder, validity, uids):
 		self.cache = cache = _cache()
-		self.token = secrets.token_hex(8)
-		self.keys = {uid: _key(account_name, folder, validity, uid) for uid in uids}
-		self.entries = {uid: cache.make_key(key) for uid, key in self.keys.items()}
-		self.claims = {uid: cache.make_key(key + ":asking") for uid, key in self.keys.items()}
-		self.notes = {uid: cache.make_key(key + ":waits") for uid, key in self.keys.items()}
-		self.rest = cache.make_key("neomail_stream:rest")
-		self.silences = cache.make_key("neomail_stream:silences")
+		self.entries = {uid: cache.make_key(_key(account_name, folder, validity, uid)) for uid in uids}
+		self.waits = {uid: name + b":waits" for uid, name in self.entries.items()}
 
-	def answer(self, uid):
-		"""What is known of this message, or None. `expires`: a miss is not remembered by the request, which looks again."""
-		hit = self.cache.get_value(self.keys[uid], expires=True)
+	def _of(self, names, uids):
+		values = self.cache.mget([names[uid] for uid in uids]) if uids else []
+		return {uid: value for uid, value in zip(uids, values, strict=True) if value is not None}
+
+	def answers(self, uids):
+		"""{uid: entry} of those that are settled."""
+		found = {uid: pickle.loads(value) for uid, value in self._of(self.entries, uids).items()}
 		# A person's choice is never the mailbox's (#3151): an entry of that source, written before, is read again.
-		return hit if hit and hit.get("source") != "person" else None
+		return {uid: entry for uid, entry in found.items() if entry.get("source") != "person"}
 
 	def keep(self, uid, entry, seconds=CACHE_S):
 		self.cache.set(self.entries[uid], pickle.dumps(entry), ex=seconds)
 
-	def take(self, uids):
-		"""Those of `uids` nobody was asking about: this holder's from now on."""
-		return [uid for uid in uids if self.cache.set(self.claims[uid], self.token, nx=True, ex=CLAIM_S)]
-
-	def taken(self, uids):
-		"""Those someone is asking about now."""
-		held = self.cache.mget([self.claims[uid] for uid in uids]) if uids else []
-		return {uid for uid, holder in zip(uids, held, strict=True) if holder is not None}
-
-	def release(self, *uids):
-		for uid in uids:
-			if self.cache.get(self.claims[uid]) == self.token.encode():
-				self.cache.delete(self.claims[uid])
-
 	def note(self, uid, sender):
 		"""This message waits for the model: its sender's hash is what an ask still needs of it (the person's choices)."""
-		self.cache.set(self.notes[uid], sender, ex=NOTE_S)
+		self.cache.set(self.waits[uid], sender, ex=NOTE_S)
 
-	def waiting(self, uids):
-		"""{uid: its sender's hash} of the messages there is nothing to do for but wait: someone asks about them, or nobody may
-		ask now. The mailbox is not read again for them."""
-		if not uids:
-			return {}
-		notes = self.cache.mget([self.notes[uid] for uid in uids])
-		noted = {uid: note.decode() for uid, note in zip(uids, notes, strict=True) if note is not None}
-		if self.resting():
-			return noted
-		taken = self.taken(list(noted))
-		return {uid: sender for uid, sender in noted.items() if uid in taken}
+	def noted(self, uids):
+		"""{uid: its sender's hash} of the messages that wait: the mailbox is not read again to say so."""
+		return {uid: value.decode() for uid, value in self._of(self.waits, uids).items()}
 
-	def wait(self, uids, deadline):
-		"""{uid: entry}: what the others bring for these messages before the deadline; what nobody is asking about any more is
-		not waited for."""
-		found, left = {}, list(uids)
-		while left:
-			taken = self.taken(left)
-			for uid in left:
-				if uid not in taken and (entry := self.answer(uid)):
-					found[uid] = entry
-			left = [uid for uid in left if uid in taken]
-			pause = min(POLL_S, deadline - time.monotonic())
-			if not left or pause <= 0:
-				break
-			time.sleep(pause)
-		return found
+	def forget(self, *uids):
+		if uids:
+			self.cache.delete(*[self.waits[uid] for uid in uids])
+
+
+class Line:
+	"""The one line of a mailbox to the model: who holds it asks, WORKERS at a time, and the others wait for the answers. With it,
+	what the mailbox is still owed, and the rest of a model that gave no answer (the whole site's: there is one box).
+
+	The line is a key that only its holder frees, or its lifetime when the holder died."""
+
+	OWED = "neomail_stream:owed"  # the mailboxes the minute hand looks at
+
+	def __init__(self, account_name):
+		self.cache = cache = _cache()
+		self.account_name = account_name
+		self.token = secrets.token_hex(8)
+		self.job_id = "neomail_stream:" + hashlib.sha256(account_name.encode()).hexdigest()[:24]
+		self.held = cache.make_key(self.job_id + ":line")
+		self.left = cache.make_key(self.job_id + ":left")
+		self.mailboxes = cache.make_key(self.OWED)
+		self.rest = cache.make_key("neomail_stream:rest")
+		self.silences = cache.make_key("neomail_stream:silences")
+
+	def take(self, wait=0):
+		"""Whether the line is this holder's from now on; `wait` is how long to wait for the one who has it."""
+		end = time.monotonic() + wait
+		while not self.cache.set(self.held, self.token, nx=True, ex=LINE_S):
+			if time.monotonic() >= end:
+				return False
+			time.sleep(POLL_S)
+		return True
+
+	def busy(self):
+		return self.cache.get(self.held) is not None
+
+	def release(self):
+		if self.cache.get(self.held) == self.token.encode():
+			self.cache.delete(self.held)
+
+	# What the mailbox is owed: places of messages (a folder, its validity, a uid), never a word of one
+
+	@staticmethod
+	def _place(folder, validity, uid):
+		return f"{int(validity)}:{int(uid)}:{folder}"
+
+	def leave(self, folder, validity, uids):
+		"""These messages are owed an answer: the newest MAX_OWED of the mailbox are kept."""
+		self.cache.zadd(self.left, {self._place(folder, validity, uid): int(uid) for uid in uids})
+		self.cache.zremrangebyrank(self.left, 0, -(MAX_OWED + 1))
+		self.cache.expire(self.left, OWED_S)
+		self.cache.zadd(self.mailboxes, {self.account_name: time.time()})
+
+	def settled(self, folder, validity, uids):
+		"""These are owed nothing any more: answered, or gone."""
+		if uids:
+			self.cache.zrem(self.left, *[self._place(folder, validity, uid) for uid in uids])
+
+	def owed(self, limit):
+		"""[(folder, validity, uid)], the newest first."""
+		places = [place.decode().split(":", 2) for place in self.cache.zrevrange(self.left, 0, limit - 1)]
+		return [(folder, int(validity), int(uid)) for validity, uid, folder in places]
+
+	def forget(self):
+		"""Nothing is owed to this mailbox: the minute hand does not look at it any more."""
+		self.cache.delete(self.left)
+		self.cache.zrem(self.mailboxes, self.account_name)
+
+	# A model that gave no answer
 
 	def resting(self):
-		"""Whether the model is left alone now, after it gave no answer."""
-		return self.cache.get(self.rest) is not None
+		"""How long the model is still left alone after it gave no answer, in seconds: 0 when it may be asked."""
+		return max(0, self.cache.pttl(self.rest)) / 1000
 
 	def silent(self):
 		"""The model gave no answer: nobody asks it for a while, longer at each silence in a row."""
@@ -313,90 +349,85 @@ def _previews(account, folder, validity, uids):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# The two stages over a window of messages
+# Asking the model, by who holds the line
 # ---------------------------------------------------------------------------------------------------------------
 
 
-def classify(messages, previews_of, ask, deadline, claims, stay=False):
-	"""({uid: {stream, source, from}}, [uid not begun]): the headers' answer for every message that has one, then the model's for
-	the rest within `deadline` (time.monotonic()), each answer kept in the cache. `previews_of(uids)` gives the first words of the
-	ones that need the model; `ask(text)` is the box's answer or None (no model: those messages are a person's by default).
+def _ask_all(account, folder, validity, uids, messages, ask, shelf, line, deadline, stay=False):
+	"""The model's answers for these messages, WORKERS at a time until `deadline` (time.monotonic()), each put on the shelf as it
+	comes. `messages` are the ones read already; the others are read here. The list of the asks that got no answer.
 
-	A message someone else claimed is left to them, and none is asked while the model rests. `not begun` are the messages the
-	model was not asked about in time, free again. What it is reading at the deadline is not among them: its thread keeps the
-	answer when it comes; `stay` waits for it (a job, whose process ends with it)."""
-	results, unsettled = {}, []
-	for uid, message in messages.items():
-		sender = sender_hash(message.get("address"))
-		first = stream.of_headers(message.get("headers") or {}, message.get("address", ""))
-		if first["stream"]:
-			results[uid] = {"stream": first["stream"], "source": "headers", "from": sender}
-			claims.keep(uid, results[uid])
-		elif ask is None:
-			results[uid] = {"stream": "person", "source": "default", "from": sender}
-			claims.keep(uid, results[uid], DEFAULT_CACHE_S)
-			_count("unavailable")
-		else:
-			claims.note(uid, sender)
-			unsettled.append(uid)
-	if not unsettled or claims.resting():
-		return results, []
-	mine = []
-	for uid in claims.take(unsettled):
-		if entry := claims.answer(uid):  # settled since this ask looked
-			results[uid] = entry
-			claims.release(uid)
-		else:
-			mine.append(uid)
-	if not mine:
-		return results, []
+	A request (`stay` false) starts them and goes on: it reads the answers on the shelf, and the line is given up by the last
+	thread, since what the model is reading at the deadline is still being asked. A job stays until they end, keeps the line,
+	and waits a short rest out."""
+	silences = []
 	try:
-		previews = previews_of(mine)
+		known = shelf.answers(uids)  # settled since somebody looked
+		line.settled(folder, validity, list(known))
+		uids = [uid for uid in uids if uid not in known]
+		if unread := [uid for uid in uids if uid not in messages]:
+			read, gone = _read(account, folder, validity, unread)
+			missing = uids if gone else [uid for uid in unread if uid not in read]
+			line.settled(folder, validity, missing)
+			shelf.forget(*missing)
+			messages = {**messages, **read}
+			uids = [uid for uid in uids if uid not in missing]
+		previews = _previews(account, folder, validity, uids) if uids else {}
+		todo = deque((uid, {**messages[uid], "preview": previews.get(uid, "")}) for uid in uids)
+		asking = [None] * min(
+			WORKERS, len(todo)
+		)  # one place for each thread: the last one out gives the line up
 	except Exception:
-		claims.release(*mine)
+		line.release()
 		raise
-	pool = ThreadPoolExecutor(max_workers=WORKERS)
-	futures = {
-		pool.submit(_ask_one, uid, {**messages[uid], "preview": previews.get(uid, "")}, ask, claims): uid
-		for uid in mine
-	}
-	wait(futures, timeout=max(0.0, deadline - time.monotonic()))
-	pool.shutdown(wait=stay, cancel_futures=True)  # what has not started never will; what runs ends by itself
-	not_begun, silences = [], 0
-	for future, uid in futures.items():
-		if future.cancelled():
-			not_begun.append(uid)
-		elif future.done() and not future.exception():
-			entry, silent = future.result()
-			silences += silent
-			if entry:
-				results[uid] = entry
-	claims.release(*not_begun)
-	if silences:
-		_count("unavailable", silences)
-	return results, not_begun
+
+	def one_after_the_other():
+		try:
+			while (left := deadline - time.monotonic()) > 0:
+				if rest := line.resting():
+					if not stay or rest >= left:
+						return
+					_pause(rest)
+					continue
+				try:
+					uid, message = todo.popleft()
+				except IndexError:
+					return
+				entry, seconds = _answer(message, ask)
+				if entry:
+					shelf.keep(uid, entry, seconds)
+					line.answered()
+					line.settled(folder, validity, [uid])
+				else:
+					silences.append(uid)
+					line.silent()
+					todo.append((uid, message))
+		finally:
+			asking.pop()
+			if not asking and not stay:
+				line.release()
+
+	if asking:
+		pool = ThreadPoolExecutor(max_workers=len(asking))
+		for _place in list(asking):
+			pool.submit(one_after_the_other)
+		pool.shutdown(wait=stay)
+	elif not stay:
+		line.release()
+	return silences
 
 
-def _ask_one(uid, message, ask, claims):
-	"""(entry or None, whether the model gave no answer), in a thread without frappe: one message, its answer kept, its claim
-	given up whatever happened."""
+def _answer(message, ask):
+	"""(what the model makes of one message, how long it is kept), None when it gave no answer. In a thread, without frappe."""
 	try:
-		if claims.resting():
-			return None, False
 		decided = stream.decide(message, ask)
-		if not decided["stream"]:
-			claims.silent()
-			return None, True
-		claims.answered()
-		entry = {
-			"stream": decided["stream"],
-			"source": decided["source"],
-			"from": sender_hash(message.get("address")),
-		}
-		claims.keep(uid, entry, DEFAULT_CACHE_S if decided["again"] else CACHE_S)
-		return entry, False
-	finally:
-		claims.release(uid)
+	except Exception:
+		return None, 0
+	if not decided["stream"]:
+		return None, 0
+	sender = sender_hash(message.get("address"))
+	entry = {"stream": decided["stream"], "source": decided["source"], "from": sender}
+	return entry, DEFAULT_CACHE_S if decided["again"] else CACHE_S
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -428,51 +459,17 @@ def stream_get(args):
 		for jid, validity, uid in wanted:
 			by_validity.setdefault(validity, []).append((jid, uid))
 		for validity, items in by_validity.items():
-			claims = Claims(account.name, folder, validity, [uid for _jid, uid in items])
-			misses = []
+			results, waiting = _window(
+				account, folder, validity, [uid for _jid, uid in items], ask, prefs, deadline
+			)
 			for jid, uid in items:
-				if hit := claims.answer(uid):
-					listed.append(
-						{"id": jid, **_said(_apply(hit, prefs, message_key(folder, validity, uid)))}
-					)
-				else:
-					misses.append((jid, uid))
-			if not misses:
-				continue
-			senders = claims.waiting([uid for _jid, uid in misses])
-			fresh = [uid for _jid, uid in misses if uid not in senders]
-			messages, gone = _read(account, folder, validity, fresh) if fresh else ({}, False)
-			if gone:
-				not_found += [jid for jid, _uid in misses]
-				continue
-			senders.update({uid: sender_hash(m.get("address")) for uid, m in messages.items()})
-			# A message or a sender this person chose a tab for is answered by their choice, without the model: nothing is
-			# cached of it, since the cache is the mailbox's and the choice is theirs alone (#3151).
-			chosen = {}
-			for uid, sender in senders.items():
-				if tab := _chosen(prefs, message_key(folder, validity, uid), sender):
-					chosen[uid] = {"stream": tab, "source": "person", "from": sender}
-			messages = {uid: m for uid, m in messages.items() if uid not in chosen}
-			_count("asked", len(messages))
-			results, not_begun = classify(
-				messages, partial(_previews, account, folder, validity), ask, deadline, claims
-			)
-			if not_begun and not claims.resting():
-				_finish_later(account.name, folder, validity, not_begun)
-			results.update(
-				claims.wait([uid for uid in senders if uid not in chosen and uid not in results], deadline)
-			)
-			for jid, uid in misses:
-				if uid in chosen:
-					listed.append({"id": jid, **_said(chosen[uid])})
-				elif uid in results:
-					listed.append(
-						{"id": jid, **_said(_apply(results[uid], prefs, message_key(folder, validity, uid)))}
-					)
-				elif uid in senders:
+				if uid in results:
+					entry = _apply(results[uid], prefs, message_key(folder, validity, uid))
+					listed.append({"id": jid, "stream": entry["stream"], "source": entry["source"]})
+				elif uid in waiting:
 					pending.append(jid)
 				else:
-					not_found.append(jid)  # the message is gone from the folder
+					not_found.append(jid)  # the message is gone from the folder, or the folder is
 	return {
 		"accountId": args.get("accountId"),
 		"state": "0",
@@ -482,33 +479,75 @@ def stream_get(args):
 	}
 
 
-def _said(entry):
-	"""What NeoMail is told of an entry: the stream and how it was settled, not the sender's hash."""
-	return {"stream": entry["stream"], "source": entry["source"]}
+def _window(account, folder, validity, uids, ask, prefs, deadline):
+	"""({uid: entry}, {uid still waiting}) for these messages of a folder; those in neither are not there any more.
+
+	The headers' answer for every message that has one, then the model's for the rest: asked here when the line of the mailbox is
+	free, awaited until `deadline` when somebody else holds it. What it has not answered by then is owed to the mailbox."""
+	shelf = Shelf(account.name, folder, validity, uids)
+	results = shelf.answers(uids)
+	senders = shelf.noted([uid for uid in uids if uid not in results])
+	fresh = [uid for uid in uids if uid not in results and uid not in senders]
+	messages, gone = _read(account, folder, validity, fresh) if fresh else ({}, False)
+	if gone:
+		return results, set()
+	for uid, message in messages.items():
+		senders[uid] = sender_hash(message.get("address"))
+		first = stream.of_headers(message.get("headers") or {}, message.get("address", ""))
+		if first["stream"]:
+			results[uid] = {"stream": first["stream"], "source": "headers", "from": senders[uid]}
+			shelf.keep(uid, results[uid])
+	waiting = []
+	for uid, sender in senders.items():
+		# A message or a sender this person chose a tab for is answered by their choice, without the model: nothing is
+		# cached of it, since the cache is the mailbox's and the choice is theirs alone (#3151).
+		if tab := _chosen(prefs, message_key(folder, validity, uid), sender):
+			results[uid] = {"stream": tab, "source": "person", "from": sender}
+		elif uid in results:
+			continue
+		elif ask is None:
+			results[uid] = {"stream": "person", "source": "default", "from": sender}
+			shelf.keep(uid, results[uid], DEFAULT_CACHE_S)
+			_count("unavailable")
+		else:
+			waiting.append(uid)
+			if uid in messages:
+				shelf.note(uid, sender)
+	_count("asked", sum(1 for uid in messages if results.get(uid, {}).get("source") != "person"))
+	if not waiting:
+		return results, set()
+	line = Line(account.name)
+	line.leave(folder, validity, waiting)
+	silences = []
+	if not line.resting() and line.take():
+		newest = sorted(waiting, reverse=True)[:BATCH]
+		silences = _ask_all(account, folder, validity, newest, messages, ask, shelf, line, deadline)
+	while True:
+		busy = line.busy()  # before the answers: the last one is on the shelf when the line is given up
+		answers = shelf.answers(waiting)
+		pause = min(POLL_S, deadline - time.monotonic())
+		if len(answers) == len(waiting) or not busy or pause <= 0:
+			break
+		time.sleep(pause)
+	if silences:
+		_count("unavailable", len(silences))
+	still = set(waiting) - set(answers)
+	if still and not line.resting():
+		_finish_later(line)
+	return {**results, **answers}, still
 
 
-def _finish_later(account_name, folder, validity, uids):
-	"""The messages the model was not asked about in time, for a background job that puts the answers in the cache: in one of the
-	person's JOBS_PER_MAILBOX places for this mailbox, the first one free. When all are taken, the ids stay pending, and the
-	next ask tries again."""
+def _finish_later(line):
+	"""What the mailbox is owed, for a background job: one for a mailbox, whoever asks and however often."""
 	try:
-		place = hashlib.sha256(f"{_who()}\x00{account_name}".encode()).hexdigest()[:24]
-		for slot in range(JOBS_PER_MAILBOX):
-			job_id = f"neomail_stream:{place}:{slot}"
-			if _job_busy(job_id):
-				continue
-			frappe.enqueue(
-				"frappe_webmail.mailcraft_stream.finish",
-				queue="short",
-				timeout=120,
-				job_id=job_id,
-				deduplicate=True,
-				account_name=account_name,
-				folder=folder,
-				validity=validity,
-				uids=list(uids),
-			)
-			return
+		frappe.enqueue(
+			"frappe_webmail.mailcraft_stream.finish",
+			queue="short",
+			timeout=120,
+			job_id=line.job_id,
+			deduplicate=True,
+			account_name=line.account_name,
+		)
 	except Exception:
 		frappe.log_error("NeoMail stream: the job could not be queued", frappe.get_traceback())
 
@@ -518,23 +557,65 @@ def _who():
 	return frappe.session.user
 
 
-def _job_busy(job_id):
-	"""Whether a job of this id is queued or running (replaced in the tests)."""
-	from frappe.utils.background_jobs import is_job_enqueued
+def _as_owner(account_name):
+	"""The mailbox, opened as its owner whoever's ask is being finished (the minute hand is nobody's), or None when it is gone,
+	closed, or not theirs to open any more (replaced in the tests)."""
+	owner = frappe.db.get_value("Webmail Account", account_name, "user")
+	if not owner:
+		return None
+	frappe.set_user(owner)
+	try:
+		return jmap.webmail.get_account(account_name)
+	except Exception:
+		return None
 
-	return is_job_enqueued(job_id)
+
+def finish(account_name):
+	"""The background job: what the mailbox is owed, the newest first, for JOB_BUDGET_S at most. What is left when the time is up,
+	or when the model gives no answer for longer than that, is for the job of the next minute."""
+	line, account, ask = Line(account_name), _as_owner(account_name), _model()
+	if not account or not ask:
+		line.forget()
+		return
+	if not line.take(wait=2 * BUDGET_S):
+		return  # somebody is asking for this mailbox: the next minute sees what they left
+	deadline = time.monotonic() + JOB_BUDGET_S
+	silences = 0
+	try:
+		while time.monotonic() < deadline and (owed := line.owed(BATCH)):
+			folders = {}
+			for folder, validity, uid in owed:
+				folders.setdefault((folder, validity), []).append(uid)
+			for (folder, validity), uids in folders.items():
+				shelf = Shelf(account.name, folder, validity, uids)
+				silences += len(
+					_ask_all(account, folder, validity, uids, {}, ask, shelf, line, deadline, stay=True)
+				)
+			if line.resting():
+				break  # a rest longer than the time that was left
+	except Exception:
+		line.forget()  # a mailbox that cannot be read is said once, not every minute: the next ask of a person owes it again
+		raise
+	finally:
+		line.release()
+		if silences:
+			_count("unavailable", silences)
 
 
-def finish(account_name, folder, validity, uids):
-	"""The background job: the same two stages with a longer budget, the answers put in the cache. What was settled since it was
-	queued, or is asked by someone else now, is left alone."""
-	account = jmap.webmail.get_account(account_name)
-	claims = Claims(account.name, folder, validity, uids)
-	open_uids = [uid for uid in uids if not claims.answer(uid)]
-	messages, gone = _read(account, folder, validity, open_uids) if open_uids else ({}, True)
-	if not gone:
-		previews_of = partial(_previews, account, folder, validity)
-		classify(messages, previews_of, _model(), time.monotonic() + JOB_BUDGET_S, claims, stay=True)
+def tick():
+	"""Every minute (neomail_snooze.tick, the app's minute hand): one job for each mailbox that is still owed answers. One look at
+	Redis when none is, and none while the model rests."""
+	if not enabled():
+		return
+	names = [name.decode() for name in _cache().zrevrange(_cache().make_key(Line.OWED), 0, MAX_MAILBOXES - 1)]
+	for name in names:
+		line = Line(name)
+		if line.resting():
+			return
+		if line.owed(1):
+			_finish_later(line)
+		else:
+			line.forget()
 
 
 # ---------------------------------------------------------------------------------------------------------------

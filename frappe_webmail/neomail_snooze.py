@@ -837,7 +837,13 @@ def _set(name, **values):
 
 def tick():
 	"""Every minute: what is due, by mailbox, each to one job (one at a time per mailbox). One indexed read when nothing
-	is due."""
+	is due. The app has one minute hand: the tabs' answers a mailbox is still owed are looked at here too."""
+	from frappe_webmail import mailcraft_stream
+
+	try:
+		mailcraft_stream.tick()
+	except Exception:
+		frappe.log_error("NeoMail stream: the minute hand", frappe.get_traceback())
 	if not ready():
 		return
 	now = _naive(_now())
