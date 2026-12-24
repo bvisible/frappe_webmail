@@ -61,7 +61,9 @@ from frappe_webmail import stream
 STREAM = "https://neoffice.me/jmap/neomail-stream"
 MAX_IDS = 200  # a window of the list (the client asks for 200 emails at once)
 BUDGET_S = 4.0  # what a person waits for, at most, and how long an ask of their page listens
-ASK_S = 15.0  # how long an ask of a job listens: the box goes on with a mail when nobody does, and its answer is worth keeping
+# How long an ask of a job listens: the box goes on with a mail when nobody does, and its answer is worth keeping. Measured beside
+# three agents and a chat: an answer in 4.3 s at most, once it is served; 3.5 s in the box's line before, when others hold it.
+ASK_S = 8.0
 JOB_BUDGET_S = 60  # the turn of a job; what is left then is for the next one, behind the queue's other jobs
 JOB_TIMEOUT_S = 120
 WORKERS = 3  # the asks a mailbox has at once: what the box takes for this class (a fourth waits in line, then is refused)

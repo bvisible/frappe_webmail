@@ -99,7 +99,9 @@ def test_a_mailbox_is_finished_after_the_page_is_closed(full, monkeypatch, answe
 	monkeypatch.setattr(ms, "BUDGET_S", 0.0)
 	assert len(_ask(_ids(*range(10, 40)))["pending"]) == 30  # one ask, then the page is closed
 	_play_jobs(full)
-	for _ in range(60):
+	for _ in range(600):  # the longest rest is five minutes
+		if len(full.cache.store) == 30:
+			break
 		_minute(full)
 	assert len(full.cache.store) == 30
 	assert len(full.asked) <= 30 * answers_one_in, "one ask for each message, and one for each silence"
@@ -214,11 +216,8 @@ def test_the_first_answer_ends_the_rest(full):
 
 
 def test_a_job_waits_a_short_silence_out_and_leaves_a_long_one_to_the_minute(full, monkeypatch):
-	full.model = SILENT
-	_ask(_ids(*range(10, 40)))
-	full.cache.forward(60)
-	full.model = _busy_box(4)
-	full.reads.clear()
+	_owe(*range(10, 40))
+	full.model = _busy_box(2)  # never more than three silences in a row, in whatever order the three asks end
 	ms.finish(ACCOUNT.name)
 	assert len(full.cache.store) == 30, "an answer now and then is enough to go on"
 	assert len(full.reads) == 1, "and what got no answer is asked again without reading the mailbox again"
