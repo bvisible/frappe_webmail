@@ -46,6 +46,13 @@ IMAP_PROBE_TIMEOUT = 10
 IMAP_REQUEST_BUDGET = 90
 # A set of messages written as IMAP writes one (`1:*`, `12:40,57`), not a list of UIDs.
 MESSAGE_SET = re.compile(r"[0-9*]+(?:[:,][0-9*]+)+")
+# How long the messages named in one command may be, in bytes. imapclient writes every number of a list, separated by
+# commas: past some 800 messages our mail server refuses the command (« Argument exceeds maximum length of 4096 bytes »,
+# 24.12.2026: the history of a mailbox was never read, and asked for again without end). RFC 2683 (3.2.1.5) has a client
+# keep a command line to about 1000 bytes, the rest of the line included.
+MESSAGE_SET_BYTES = 900
+# The UIDs a search is limited to, as our callers write them (`3,7,12`)
+UID_LIST = re.compile(r"[0-9]+(?:,[0-9]+)*")
 # The IMAP commands that change something on the server (UID ones included): one sent on a connection that then fails
 # may have been done (WebmailConnectionLost in webmail_api).
 WRITES = frozenset(
@@ -66,6 +73,32 @@ WRITES = frozenset(
 
 class MailServerTooSlow(TimeoutError):
 	"""The web request's time for its mail servers is spent (IMAP_REQUEST_BUDGET): nothing more is asked of them."""
+
+
+def message_sets(messages):
+	"""A list of messages too long for one command, as the sets that name them all and no other: [(set, its numbers)], in
+	order, the numbers that follow each other written as a range (`1:500`), each set within MESSAGE_SET_BYTES. None for a
+	list that holds in one command, or anything else a command takes (one number, `1:*`): sent as it is."""
+	if not isinstance(messages, list | tuple | set | frozenset) or len(messages) < 2:
+		return None
+	texts = [text.decode() if isinstance(text, bytes) else str(text) for text in messages]
+	if len(",".join(texts)) <= MESSAGE_SET_BYTES or not all(text.isdecimal() for text in texts):
+		return None
+	ranges = []
+	for number in sorted({int(text) for text in texts}):
+		if ranges and ranges[-1][1] == number - 1:
+			ranges[-1][1] = number
+		else:
+			ranges.append([number, number])
+	sets = []
+	for first, last in ranges:
+		text = str(first) if first == last else f"{first}:{last}"
+		if sets and len(sets[-1][0]) + 1 + len(text) <= MESSAGE_SET_BYTES:
+			sets[-1] = (f"{sets[-1][0]},{text}", sets[-1][1])
+		else:
+			sets.append((text, set()))
+		sets[-1][1].update(range(first, last + 1))
+	return sets
 
 
 def imap_timeout():
@@ -255,10 +288,21 @@ if _IMAPClient is not None:
 			imapclient 4 (the only one that runs on Python 3.14, so every instance on Frappe 16) keeps the answers of the
 			messages asked for, and reads what was asked as numbers: a set raised ValueError once the server had answered.
 			No folder's changes were seen, and a message moved or put to sleep was not found where it went (23.12.2026).
-			To remove when imapclient reads a set again."""
+			To remove when imapclient reads a set again.
+			A list too long for one command is asked for in several (message_sets), and only what was asked is answered."""
 			asked = messages.decode() if isinstance(messages, bytes) else messages
-			if not (isinstance(asked, str) and MESSAGE_SET.fullmatch(asked)):
+			if isinstance(asked, str) and MESSAGE_SET.fullmatch(asked):
+				return self._fetch_set(asked, data, modifiers)
+			sets = message_sets(messages)
+			if sets is None:
 				return super().fetch(messages, data, modifiers)
+			found = {}
+			for asked, numbers in sets:
+				answer = self._fetch_set(asked, data, modifiers)
+				found.update((number, answer[number]) for number in sorted(numbers & set(answer)))
+			return found
+
+		def _fetch_set(self, asked, data, modifiers):
 			args = ["UID", "FETCH"] if self.use_uid else ["FETCH"]
 			args += [asked, seq_to_parenstr_upper(data)]
 			if modifiers:
@@ -267,6 +311,56 @@ if _IMAPClient is not None:
 			self._checkok("fetch", typ, answer)
 			typ, answer = self._imap._untagged_response(typ, answer, "FETCH")
 			return parse_fetch_response(answer, self.normalise_times, self.use_uid)
+
+		def search(self, criteria="ALL", charset=None):
+			"""As imapclient's; among a list of UIDs too long for one command (["UID", "3,7,…"], and what is asked of them
+			besides), in several."""
+			listed = isinstance(criteria, list) and len(criteria) > 1 and criteria[0] == "UID"
+			named = criteria[1] if listed and isinstance(criteria[1], str) else ""
+			sets = message_sets(named.split(",")) if UID_LIST.fullmatch(named) else None
+			if sets is None:
+				return super().search(criteria, charset)
+			found = []
+			for asked, _numbers in sets:
+				found += super().search(["UID", asked, *criteria[2:]], charset)
+			return found
+
+		def add_flags(self, messages, flags, silent=False):
+			return self._mark(super().add_flags, messages, flags, silent)
+
+		def remove_flags(self, messages, flags, silent=False):
+			return self._mark(super().remove_flags, messages, flags, silent)
+
+		def _mark(self, mark, messages, flags, silent):
+			"""As imapclient's; a list too long for one command is marked in several, silently (their flags are not handed
+			back). One that fails raises, and what the earlier ones marked stays marked: asked again, the whole list is."""
+			sets = message_sets(messages)
+			if sets is None:
+				return mark(messages, flags, silent=silent)
+			for asked, _numbers in sets:
+				mark(asked, flags, silent=True)
+
+		def uid_expunge(self, messages):
+			"""As imapclient's; a long list in several commands: only what is marked deleted goes, asked again too."""
+			sets = message_sets(messages)
+			if sets is None:
+				return super().uid_expunge(messages)
+			return [
+				line for asked, _numbers in sets for line in super(BoundedIMAPClient, self).uid_expunge(asked)
+			]
+
+		def copy(self, messages, folder):
+			return super().copy(self._in_one_command(messages), folder)
+
+		def move(self, messages, folder):
+			return super().move(self._in_one_command(messages), folder)
+
+		def _in_one_command(self, messages):
+			"""A long list written with ranges, never cut: a copy stopped halfway and asked again would copy its first
+			messages twice, and a move would have taken away messages its caller says stayed. Still too long, the server
+			refuses it whole."""
+			sets = message_sets(messages)
+			return messages if sets is None else ",".join(asked for asked, _numbers in sets)
 
 		def begin_session(self):
 			"""A session of the pool begins with this connection: nothing written yet."""
