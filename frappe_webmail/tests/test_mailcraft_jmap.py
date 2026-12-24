@@ -1031,6 +1031,49 @@ class TestMailCraftJmap(FrappeTestCase):
 		self.assertEqual(len(copies), 1, "the copy MailCraft filed, and no second one from sending")
 		self.assertIn(b"\\Seen", copies[0]["flags"])
 
+	def test_a_message_being_sent_outlives_clear_cache_and_still_goes_once(self):
+		"""A message goes in three requests: the upload, its copy in Sent, the submission. frappe.clear_cache between two
+		of them (a deploy, a translation) lost it: "the server lost the message it was sent"."""
+
+		def upload(data):
+			with (
+				patch.object(frappe.local, "form_dict", frappe._dict({"accountId": self.aid})),
+				patch.object(frappe.local, "request", SimpleNamespace(get_data=lambda: data), create=True),
+			):
+				return json.loads(jmap.upload().get_data())["blobId"]
+
+		cache, server = frappe.cache(), FakeServer()
+		with served(server), smtp() as outgoing:
+			blob = upload(message("Plans"))
+			self.addCleanup(jmap._forget_upload, blob)
+			uploads = jmap._uploads_key(SHARED)
+			for key in (jmap._upload_key(blob), uploads):
+				self.assertTrue(
+					0 < cache.ttl(cache.make_key(key)) <= jmap.UPLOAD_SECONDS, f"{key} ends by itself"
+				)
+			frappe.clear_cache()
+			self.assertIn(blob, [u[0] for u in cache.get_value(uploads) or []], "and still counts in the cap")
+			spec = {
+				"blobId": blob,
+				"mailboxIds": {jmap.mailbox_id("Sent"): True},
+				"keywords": {"$seen": True},
+			}
+			filing = {"accountId": self.aid, "emails": {"m": spec}}
+			filed = self._call("Email/import", filing)[1]
+			self.assertIn("m", filed["created"], filed["notCreated"])
+			self.assertIsNone(cache.get_value(jmap._upload_key(blob)), "nothing of a filed upload is kept")
+			jid = filed["created"]["m"]["id"]
+			self.assertTrue(0 < cache.ttl(cache.make_key(jmap._filed_key(jid))) <= jmap.FILED_SECONDS)
+			frappe.clear_cache()
+			sent = self._submit(self._submission(jid))
+			self.assertIn("s", sent["created"], sent["notCreated"])
+			frappe.clear_cache()
+			self.assertEqual(self._call("Email/import", filing)[1]["notCreated"]["m"]["type"], "blobNotFound")
+			self.assertEqual(self._submit(self._submission(jid))["notCreated"]["s"]["type"], "invalidEmail")
+			self.assertIsNone(cache.get_value(jmap._filed_key(jid)), "nothing of a sent message is kept")
+		self.assertEqual(len(outgoing.taken), 1)
+		self.assertEqual(len(server.folders["Sent"]["messages"]), 1)
+
 	def test_sending_as_someone_else_is_refused(self):
 		server = FakeServer()
 		with served(server), smtp() as outgoing:

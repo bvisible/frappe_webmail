@@ -157,6 +157,10 @@ has_permission = {
 # days: erased, every open window was refused in the middle of its run (osiris, 16.12: up to 25 clear-cache an hour), so
 # a whole run was rarely had and moved messages stayed listed (maintenance#4120). A token is still judged against its
 # desk session or bearer token on every request: signing out ends it as before.
+# And a message on its way (mailcraft_jmap): what was uploaded and the list that caps it (15 minutes), then the mark that
+# says this person just filed it (an hour). A message goes in three requests; erased between two of them, it was held
+# with "the server lost the message it was sent" (osiris, 24.12, twice). Each is erased once used, so that nothing is
+# filed or sent twice.
 persistent_cache_keys = [
 	"mailcraft_event_uid:*",
 	"mailcraft_card_uid:*",
@@ -164,6 +168,9 @@ persistent_cache_keys = [
 	"mailcraft_jmap_changes*",
 	"mailcraft_jmap_token:*",
 	"mailcraft_jmap_active:*",
+	"mailcraft_jmap_upload:*",
+	"mailcraft_jmap_uploads:*",
+	"mailcraft_jmap_filed:*",
 	"neomail_stream:*",
 ]
 
