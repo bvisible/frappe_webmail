@@ -1,12 +1,14 @@
 name: Upstream preview
-# Weekly measurement for the frappe/erpnext upgrade (tracker #138): the same CI
+# Measurement for a frappe/erpnext upgrade, on demand (tracker #138): the same CI
 # as tests.yml but the bench is initialised on UPSTREAM frappe/frappe and
 # frappe/erpnext (version-15) instead of our forks. Reports to a separate
 # [CI amont] issue (key ci-upstream::) — never pollutes the normal [CI] issue.
 on:
+  # On demand only since 2026-12-25 (neoffice-maintenance#3274), as for the other apps since November (#342, #263). The
+  # upgrade the weekly run priced is done (#138): on pure upstream it can only show what our forks keep on purpose (a
+  # customer in a parent group, an only_for that refuses under test too...), red every Monday with nothing to fix. Run it
+  # before the next upstream merge, and read its reds against those: gh workflow run upstream-preview.yml -R <this repo>
   workflow_dispatch:
-  schedule:
-    - cron: "40 5 * * 1"
 jobs:
   preview:
     uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
