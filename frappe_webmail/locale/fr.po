@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-24 10:13+0000\n"
+"POT-Creation-Date: 2026-12-25 10:22+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -561,7 +561,7 @@ msgstr "Au moins une condition de filtre doit être spécifiée"
 msgid "At most 100 messages can be asked for at once"
 msgstr "Vous ne pouvez demander que 100 messages au maximum à la fois"
 
-#: frappe_webmail/mailcraft_stream.py:643
+#: frappe_webmail/mailcraft_stream.py:669
 #, python-brace-format
 msgid "At most {0} messages can be asked for at once."
 msgstr "Vous ne pouvez demander que {0} messages au maximum à la fois."
@@ -1730,7 +1730,7 @@ msgstr "Échec"
 msgid "Failed to attach file: {0}"
 msgstr "Échec de l'ajout de la pièce jointe : {0}"
 
-#: frappe_webmail/utils/imap_client.py:340
+#: frappe_webmail/utils/imap_client.py:434
 #, python-brace-format
 msgid "Failed to connect to IMAP server: {0}"
 msgstr "Échec de connexion au serveur IMAP : {0}"
@@ -2150,7 +2150,7 @@ msgstr "Port IMAP"
 msgid "IMAP Settings"
 msgstr "Paramètres IMAP"
 
-#: frappe_webmail/utils/imap_client.py:460
+#: frappe_webmail/utils/imap_client.py:554
 msgid "IMAP client is not connected"
 msgstr "Le client IMAP n'est pas connecté"
 
@@ -4776,7 +4776,7 @@ msgid "The mail server could not be reached."
 msgstr "Le serveur de messagerie est injoignable."
 
 #: frappe_webmail/tests/test_imap_timeouts.py:470
-#: frappe_webmail/utils/imap_client.py:97
+#: frappe_webmail/utils/imap_client.py:130
 msgid "The mail server is not answering quickly enough."
 msgstr "Le serveur de messagerie ne répond pas assez vite."
 
@@ -4866,7 +4866,7 @@ msgstr "Le Message-ID du message, qui permet de le retrouver quand son UID a cha
 msgid "The messages asked for are not a list"
 msgstr "Les messages demandés ne forment pas une liste."
 
-#: frappe_webmail/mailcraft_stream.py:640
+#: frappe_webmail/mailcraft_stream.py:666
 msgid "The messages asked for are not valid."
 msgstr "Les messages demandés ne sont pas valides."
 
@@ -5752,7 +5752,7 @@ msgstr "e-mails sélectionnés"
 msgid "imapclient package is not installed"
 msgstr "Le paquet imapclient n'est pas installé"
 
-#: frappe_webmail/utils/imap_client.py:307
+#: frappe_webmail/utils/imap_client.py:401
 msgid "imapclient package is not installed. Run: pip install imapclient"
 msgstr "Le paquet imapclient n'est pas installé. Exécutez : pip install imapclient"
 
