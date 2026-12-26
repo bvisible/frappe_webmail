@@ -2,21 +2,28 @@
 # For license information, please see license.txt
 
 """
-What NeoMail keeps of a person's window between two visits (maintenance#1956): their rules, their categories, and the
-Safe Senders and Blocked Senders of each of their mailboxes, and what they marked done in each (« Marqués comme traités »).
-NeoMail's tab in the desk and Neodesk's window keep nothing of their own (the browser build's `keeps_local`): without
-this, all of it was gone at the next visit.
+What NeoMail keeps of a person's window between two visits (maintenance#1956): their rules, their categories, the
+signatures they made (maintenance#3596), and, for each of their mailboxes, its Safe Senders and Blocked Senders, what they
+marked done in it (« Marqués comme traités ») and which signatures it starts with. NeoMail's tab in the desk and the
+window of Neodesk keep nothing of their own (the browser build's `keeps_local`): without this, all of it was gone at the
+next visit.
 
 Where it is kept. The mailboxes are the person's own at their provider (IMAP, read through the webmail): no standard place
 there takes MailCraft's rules or lists (no JMAP for Sieve, RFC 9661, over IMAP; ManageSieve is not offered by every
-provider). So the instance keeps them, in `NeoMail Setting`: one record of the person (`account` empty) for the rules and
-the categories, which are their whole window's (`account` PERSON), and one record per mailbox for its two lists and what
-was marked done in it, the person's own even in a mailbox shared with them. What they hold is MailCraft's own shape (a
-rule's conditions and actions, a category's name and colour), checked for its shape and its size only; a rule that files
-into a folder names it by its mailbox and the folder's id on the server, never by an id of this visit. What was marked done
-names each message by its Message-ID (an id of the facade names the place, and changes as the message goes to the
-Archive) and the folder it came from by its id on the server, with when (seconds) and what its row said; NeoMail keeps
-the last week's, MAX_DONE at most, and puts back those whose message is in the mailbox's Archive.
+provider). So the instance keeps them, in `NeoMail Setting`: one record of the person for the rules, the categories and
+the signatures, which are their whole window's (`account` PERSON), and one record per mailbox for its two lists, what was
+marked done in it and the signatures it starts with, the person's own even in a mailbox shared with them. What they hold
+is MailCraft's own shape (a rule's conditions and actions, a category's name and colour), checked for its shape and its
+size only; a rule that files into a folder names it by its mailbox and the folder's id on the server, never by an id of
+this visit. What was marked done names each message by its Message-ID (an id of the facade names the place, and changes
+as the message goes to the Archive) and the folder it came from by its id on the server, with when (seconds) and what its
+row said; NeoMail keeps the last week's, MAX_DONE at most, and puts back those whose message is in the mailbox's Archive.
+
+The signatures are those the person made in NeoMail, or changed there: the one a mailbox's page hands over (the company's,
+webmail) is not among them, NeoMail tells them apart. Their pictures go with them, by their bytes: they weigh, and every
+window reads this object again and again. So NeomailSettings/get answers them only when `properties` names them, and says
+otherwise the state they are at (`signaturesState`, None: never kept). `signatureChoice` is each mailbox's: the names of
+the ones its new messages and its replies start with ("": none), or None to start with what its page hands over.
 
 JMAP has no standard for these: a data type of our own in its shape, under SETTINGS, with NeomailSettings/get and
 NeomailSettings/set (one object, `singleton`, in each mailbox). Offered in every mailbox of the facade (mailcraft_jmap):
@@ -26,6 +33,7 @@ writes another person's.
 
 import hashlib
 import json
+import string
 
 import frappe
 
@@ -45,12 +53,27 @@ MAX_DONE = 200  # as NeoMail keeps (the web build's kept.rs)
 MAX_DONE_TEXT = 1_000  # a Message-ID, a folder's id, a sender, a subject
 MAX_DONE_AT = 1 << 41  # seconds: far past any date
 MAX_DONE_BYTES = 512 * 1024
-# The record of the person's rules and categories, which are their whole window's (no Webmail Account is named so).
+# How MailCraft compares two names of signatures: the letters of ASCII alone lose their case (`eq_ignore_ascii_case`).
+ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
+MAX_SIGNATURES = 100  # as MailCraft keeps (its engine's cmd/signature.rs)
+MAX_SIGNATURES_BYTES = 4 * 1024 * 1024  # their pictures with them (MailCraft: 512 KB of pictures in one)
+# The record of the person's rules, categories and signatures, which are their whole window's (no Webmail Account is named
+# so).
 PERSON = "*"
 PERSON_FIELDS = {"rules": "rules", "categories": "categories"}
 SENDER_FIELDS = {"safeSenders": "safe_senders", "blockedSenders": "blocked_senders"}
 MAILBOX_FIELDS = {**SENDER_FIELDS, "done": "done_messages"}
 FIELDS = (*PERSON_FIELDS.values(), *MAILBOX_FIELDS.values())
+# What an answer says of the signatures without them (`signatures` itself is read only when it is asked for).
+SIGNATURE_FIELDS = ("signatures_state", "signature_choice")
+PROPERTIES = {
+	"id",
+	*PERSON_FIELDS,
+	*MAILBOX_FIELDS,
+	"signatures",
+	"signaturesState",
+	"signatureChoice",
+}
 
 
 def session_parts(account):
@@ -58,6 +81,8 @@ def session_parts(account):
 	takes = {"maxRules": MAX_RULES, "maxCategories": MAX_CATEGORIES, "maxSenders": MAX_SENDERS}
 	if _keeps_done():
 		takes["maxDone"] = MAX_DONE
+	if _keeps_signatures():
+		takes.update(maxSignatures=MAX_SIGNATURES, maxSignaturesBytes=MAX_SIGNATURES_BYTES)
 	return {SETTINGS: {}}, {SETTINGS: takes}
 
 
@@ -72,13 +97,27 @@ def _keeps_done():
 	return frappe.db.table_exists(DOCTYPE) and frappe.db.has_column(DOCTYPE, "done_messages")
 
 
+def _keeps_signatures():
+	"""As `_keeps_done`, for the signatures and which one a mailbox starts with."""
+	return frappe.db.table_exists(DOCTYPE) and frappe.db.has_column(DOCTYPE, "signature_choice")
+
+
 def _read(user, account):
 	name = _record(user, account)
 	if not name:
 		return {}
 	fields = [field for field in FIELDS if field != "done_messages" or _keeps_done()]
+	if _keeps_signatures():
+		fields += SIGNATURE_FIELDS
 	row = frappe.db.get_value(DOCTYPE, name, fields, as_dict=True)
-	return {key: _loaded(row.get(key)) for key in fields}
+	# (The state is a text of our own, not JSON.)
+	return {key: row.get(key) if key == "signatures_state" else _loaded(row.get(key)) for key in fields}
+
+
+def _signatures_of(user):
+	"""The signatures of the person, None when none were ever kept."""
+	name = _record(user, PERSON)
+	return _loaded(frappe.db.get_value(DOCTYPE, name, "signatures")) if name else None
 
 
 def _loaded(value):
@@ -110,7 +149,24 @@ def _object(person, mailbox):
 	# Said whenever it is kept, [] when nothing was: NeoMail writes it only to a server that says it
 	if _keeps_done():
 		answer["done"] = mailbox.get("done_messages") or []
+	# As above. The signatures themselves are another question (`properties`): their pictures weigh
+	if _keeps_signatures():
+		answer["signaturesState"] = person.get("signatures_state") or None
+		answer["signatureChoice"] = mailbox.get("signature_choice")
 	return answer
+
+
+def _properties(properties):
+	"""The properties a get asks for, or None for all of them (but the signatures, which are only answered by name)."""
+	if properties is None:
+		return None
+	if (
+		not isinstance(properties, list)
+		or len(properties) > 50
+		or not all(isinstance(p, str) and p in PROPERTIES for p in properties)
+	):
+		raise jmap.JmapError("invalidArguments", "properties")
+	return {"id", *properties}
 
 
 def settings_get(args):
@@ -123,12 +179,18 @@ def settings_get(args):
 		or not all(isinstance(i, str) and len(i) <= 255 for i in ids)
 	):
 		raise jmap.JmapError("invalidArguments", "ids")
+	properties = _properties(args.get("properties"))
 	person, mailbox = _read(user, PERSON), _read(user, account.name)
 	wanted = ids is None or SINGLETON in ids
+	answer = _object(person, mailbox)
+	if properties is not None:
+		if "signatures" in properties and _keeps_signatures():
+			answer["signatures"] = _signatures_of(user)
+		answer = {key: value for key, value in answer.items() if key in properties}
 	return {
 		"accountId": args.get("accountId"),
 		"state": _state(person, mailbox),
-		"list": [_object(person, mailbox)] if wanted else [],
+		"list": [answer] if wanted else [],
 		"notFound": [i for i in (ids or []) if i != SINGLETON],
 	}
 
@@ -182,6 +244,8 @@ def _checked(patch):
 	if not isinstance(patch, dict):
 		raise ValueError("the object is not a JSON object")
 	unknown = set(patch) - set(PERSON_FIELDS) - set(MAILBOX_FIELDS if _keeps_done() else SENDER_FIELDS)
+	if _keeps_signatures():
+		unknown -= {"signatures", "signatureChoice"}
 	if unknown:
 		raise ValueError("unknown properties: " + ", ".join(sorted(str(u)[:40] for u in unknown)[:10]))
 	person, mailbox = {}, {}
@@ -194,6 +258,10 @@ def _checked(patch):
 			mailbox[field] = _senders(patch[key], key)
 	if "done" in patch:
 		mailbox["done_messages"] = _done(patch["done"])
+	if "signatures" in patch:
+		person["signatures"] = _signatures(patch["signatures"])
+	if "signatureChoice" in patch:
+		mailbox["signature_choice"] = _signature_choice(patch["signatureChoice"])
 	return person, mailbox
 
 
@@ -287,9 +355,49 @@ def _done(done):
 	return kept
 
 
+def _signatures(signatures):
+	"""The signatures of the person, in MailCraft's own shape: a list of objects, each with a name of its own (MailCraft
+	finds a signature by it, whatever its letter case, ASCII_LOWER), as large together as MAX_SIGNATURES_BYTES."""
+	if not isinstance(signatures, list) or len(signatures) > MAX_SIGNATURES:
+		raise ValueError(f"signatures: a list of {MAX_SIGNATURES} signatures at most")
+	names = set()
+	for signature in signatures:
+		name = signature.get("name") if isinstance(signature, dict) else None
+		if not isinstance(name, str) or not name.strip() or len(name) > MAX_NAME:
+			raise ValueError("signatures: each signature is an object with a name")
+		name = name.strip().translate(ASCII_LOWER)
+		if name in names:
+			raise ValueError("signatures: each signature has a name of its own")
+		names.add(name)
+	try:
+		size = len(json.dumps(signatures, separators=(",", ":"), allow_nan=False).encode())
+	except ValueError:
+		raise ValueError("signatures: a number is no JSON number") from None
+	if size > MAX_SIGNATURES_BYTES:
+		raise ValueError("signatures: too large")
+	return signatures
+
+
+def _signature_choice(choice):
+	"""Which signatures a mailbox starts with: {"new", "reply"}, each a signature's name or "" for none; None to start with
+	what its page hands over. (A name no signature has is NeoMail's to put right: it then starts with the page's.)"""
+	if choice is None:
+		return None
+	if (
+		not isinstance(choice, dict)
+		or set(choice) != {"new", "reply"}
+		or not all(isinstance(name, str) and len(name) <= MAX_NAME for name in choice.values())
+	):
+		raise ValueError("signatureChoice: the names of two signatures, new and reply")
+	return choice
+
+
 def _write(user, account, fields):
 	name = _record(user, account)
 	values = {field: json.dumps(value) for field, value in fields.items()}
+	if "signatures" in values:
+		# Read in place of them by every window, again and again (`_object`), and part of what `ifInState` compares.
+		values["signatures_state"] = hashlib.sha256(values["signatures"].encode()).hexdigest()[:16]
 	if not name:
 		try:
 			frappe.get_doc({"doctype": DOCTYPE, "user": user, "account": account, **values}).insert(

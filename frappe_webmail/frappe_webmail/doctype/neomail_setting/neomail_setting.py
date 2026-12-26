@@ -2,8 +2,8 @@
 # For license information, please see license.txt
 
 """NeoMail Setting: what NeoMail keeps of a person's window between two visits (mailcraft_settings.py): the person's
-rules and categories (`account` "*"), or the Safe Senders and Blocked Senders of one of their mailboxes and what was
-marked done in it. Written and read by the facade alone, for the person whose token it is; a System Manager may look."""
+rules, categories and signatures (`account` "*"), or the Safe Senders and Blocked Senders of one of their mailboxes, what
+was marked done in it and the signatures it starts with. Written and read by the facade alone, for the person whose token it is; a System Manager may look."""
 
 import frappe
 from frappe.model.document import Document
@@ -24,6 +24,10 @@ class NeoMailSetting(Document):
 		done_messages: DF.JSON | None
 		rules: DF.JSON | None
 		safe_senders: DF.JSON | None
+		sender_streams: DF.JSON | None
+		signature_choice: DF.JSON | None
+		signatures: DF.JSON | None
+		signatures_state: DF.Data | None
 		user: DF.Link
 	# end: auto-generated types
 

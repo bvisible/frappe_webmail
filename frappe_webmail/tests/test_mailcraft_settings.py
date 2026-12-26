@@ -2,13 +2,14 @@
 # For license information, please see license.txt
 
 """What NeoMail keeps of a person's window between two visits (mailcraft_settings, maintenance#1956): their rules and
-categories, and the Safe Senders and Blocked Senders of each of their mailboxes and what was marked done in it.
+categories, the signatures they made, and the Safe Senders and Blocked Senders of each of their mailboxes, what was marked
+done in it and which signature it starts with (maintenance#3596).
 
 Every mailbox offers it; the person reads and writes their own, in a mailbox they may open: a mailbox shared with them
 holds their own lists, not its owner's, and a mailbox of somebody else is refused. What is not a rule, a category, a
-list of addresses or a list of messages marked done is refused, and so is too much of it. A site whose records have no
-field for what was marked done yet (its `bench migrate` to come) neither says it nor takes it. A person or a mailbox
-deleted takes its records with it.
+list of addresses, a list of messages marked done or a list of signatures is refused, and so is too much of it. A site
+whose records have no field for what was marked done, or for the signatures, yet (its `bench migrate` to come) neither
+says it nor takes it. A person or a mailbox deleted takes its records with it.
 
 Run with:
     bench --site prodclone.local run-tests --app frappe_webmail --module frappe_webmail.tests.test_mailcraft_settings
@@ -49,6 +50,19 @@ DONE = {
 	"who": "Grace",
 	"subject": "The plans",
 }
+SIGNATURE = {
+	"name": "Work",
+	"text": "Ada\nEngines",
+	"html": '<p style="color:#1f2937">Ada <a href="https://example.com">Engines</a></p>',
+	"pictures": [
+		{"id": 1, "name": "logo.png", "mime": "image/png", "data": "iVBORw0KGgo=", "alt": "Engines"}
+	],
+}
+
+
+def make_the_fields():
+	"""The fields of the records, on a trial copy that was not migrated since the last one was added (`--before`)."""
+	frappe.reload_doc("frappe_webmail", "doctype", "neomail_setting", force=True)
 
 
 class TestMailCraftSettings(FrappeTestCase):
@@ -140,6 +154,8 @@ class TestMailCraftSettings(FrappeTestCase):
 					"safeSenders": [],
 					"blockedSenders": [],
 					"done": [],
+					"signaturesState": None,
+					"signatureChoice": None,
 				}
 			],
 		)
@@ -228,7 +244,7 @@ class TestMailCraftSettings(FrappeTestCase):
 			{"blockedSenders": [""]},
 			{"blockedSenders": ["x" * 400]},
 			{"safeSenders": ["a@example.com"] * (settings.MAX_SENDERS + 1)},
-			{"signatures": []},
+			{"vacation": []},
 		):
 			done = self._set(OWNER_BOX, **patch_)
 			self.assertIsNone(done["updated"], patch_)
@@ -398,3 +414,155 @@ class TestMailCraftSettings(FrappeTestCase):
 	def test_a_site_without_the_table_yet_doesnt_fail_on_what_was_marked_done(self):
 		with patch.object(frappe.db, "table_exists", return_value=False):
 			self.assertFalse(settings._keeps_done())
+
+	def _signatures(self, box):
+		"""The person's signatures, asked for by name: the answer without `properties` only says at which state they are."""
+		args = {"accountId": jmap.account_id(box), "ids": ["singleton"], "properties": ["signatures"]}
+		answer = self._calls(("NeomailSettings/get", args))[0]
+		self.assertEqual(answer[0], "NeomailSettings/get", answer)
+		return answer[1]["list"][0]
+
+	def test_a_signature_made_in_one_window_is_read_in_the_next(self):
+		self._as(OWNER)
+		self.assertEqual(self._signatures(OWNER_BOX), {"id": "singleton", "signatures": None}, "never kept")
+		before = self._get(OWNER_BOX)
+		choice = {"new": "Work", "reply": ""}
+		done = self._set(OWNER_BOX, signatures=[SIGNATURE], signatureChoice=choice)
+		self.assertEqual(done["updated"], {"singleton": None}, done)
+		self.assertNotEqual(done["newState"], before["state"])
+		# As it was made, its HTML and its pictures with it, at the first write and at the next ones.
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], [SIGNATURE])
+		self._set(OWNER_BOX, signatures=[SIGNATURE])
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], [SIGNATURE])
+		got = self._get(OWNER_BOX)["list"][0]
+		self.assertEqual(got["signatureChoice"], choice)
+		self.assertTrue(got["signaturesState"])
+		# Taken away, all of them: an empty list, which is not « never kept ».
+		self._set(OWNER_BOX, signatures=[], signatureChoice=None)
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], [])
+		after = self._get(OWNER_BOX)["list"][0]
+		self.assertIsNone(after["signatureChoice"])
+		self.assertNotIn(after["signaturesState"], (None, got["signaturesState"]))
+
+	def test_the_answer_every_window_reads_again_and_again_doesnt_carry_the_signatures(self):
+		self._as(OWNER)
+		self._set(OWNER_BOX, signatures=[SIGNATURE])
+		got = self._get(OWNER_BOX)
+		self.assertNotIn("signatures", got["list"][0], "their pictures weigh: only the state they are at")
+		# The same signatures are at the same state in each mailbox; others are at another one, and so is the object.
+		self.assertEqual(
+			self._get(SECOND_BOX)["list"][0]["signaturesState"], got["list"][0]["signaturesState"]
+		)
+		self._set(SECOND_BOX, signatures=[{**SIGNATURE, "text": "Ada"}])
+		later = self._get(OWNER_BOX)
+		self.assertNotEqual(later["list"][0]["signaturesState"], got["list"][0]["signaturesState"])
+		self.assertNotEqual(later["state"], got["state"], "a write from an older state is refused")
+
+	def test_the_properties_asked_for_are_the_ones_answered(self):
+		self._as(OWNER)
+		self._set(OWNER_BOX, signatures=[SIGNATURE], categories=[CATEGORY])
+		args = {"accountId": jmap.account_id(OWNER_BOX), "properties": ["categories", "signaturesState"]}
+		got = self._calls(("NeomailSettings/get", args))[0][1]["list"][0]
+		self.assertEqual(set(got), {"id", "categories", "signaturesState"})
+		for properties in ("signatures", [3], ["signature"], ["x"] * 51):
+			args = {"accountId": jmap.account_id(OWNER_BOX), "properties": properties}
+			answer = self._calls(("NeomailSettings/get", args))[0]
+			self.assertEqual((answer[0], answer[1]["type"]), ("error", "invalidArguments"), properties)
+
+	def test_the_signatures_are_the_persons_and_which_one_a_mailbox_starts_with_is_its_own(self):
+		self._as(OWNER)
+		self._set(OWNER_BOX, signatures=[SIGNATURE], signatureChoice={"new": "Work", "reply": "Work"})
+		self.assertEqual(self._signatures(SECOND_BOX)["signatures"], [SIGNATURE], "the whole window's")
+		self.assertIsNone(self._get(SECOND_BOX)["list"][0]["signatureChoice"], "another mailbox has its own")
+
+	def test_nobody_reads_or_writes_another_persons_signatures(self):
+		self._as(OWNER)
+		self._set(OWNER_BOX, signatures=[SIGNATURE], signatureChoice={"new": "Work", "reply": "Work"})
+		# A colleague the mailbox is shared with: their own, not the owner's.
+		self._as(COLLEAGUE)
+		self.assertIsNone(self._signatures(OWNER_BOX)["signatures"])
+		got = self._get(OWNER_BOX)["list"][0]
+		self.assertEqual((got["signaturesState"], got["signatureChoice"]), (None, None))
+		self._set(OWNER_BOX, signatures=[{"name": "Theirs", "text": "Grace"}])
+		self._as(OWNER)
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], [SIGNATURE])
+		# Somebody else, in the owner's mailbox: refused, reading and writing.
+		self._as(STRANGER)
+		aid = jmap.account_id(OWNER_BOX)
+		for name, args in (
+			("NeomailSettings/get", {"accountId": aid, "properties": ["signatures"]}),
+			("NeomailSettings/set", {"accountId": aid, "update": {"singleton": {"signatures": []}}}),
+		):
+			answer = self._calls((name, args))[0]
+			self.assertEqual((answer[0], answer[1]["type"]), ("error", "forbidden"), answer)
+		self._as(OWNER)
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], [SIGNATURE])
+		# Nor through the desk: an ordinary person has no right on the records, not even on their own.
+		frappe.set_user(COLLEAGUE)
+		with self.assertRaises(frappe.PermissionError):
+			frappe.get_list(settings.DOCTYPE, fields=["signatures"])
+
+	def test_what_is_not_a_list_of_signatures_or_a_choice_is_refused(self):
+		self._as(OWNER)
+		heavy = {**SIGNATURE, "html": "é" * 100_000}
+		for patch_ in (
+			{"signatures": "all"},
+			{"signatures": ["Work"]},
+			{"signatures": [{"text": "no name"}]},
+			{"signatures": [{"name": " "}]},
+			{"signatures": [{"name": 3}]},
+			{"signatures": [{"name": "x" * 256}]},
+			{"signatures": [SIGNATURE, {"name": "WORK"}]},  # two of a name: MailCraft finds one by it
+			{"signatures": [{"name": "Work", "score": float("nan")}]},  # no JSON the browser reads
+			{"signatures": [{"name": f"s{n}"} for n in range(settings.MAX_SIGNATURES + 1)]},
+			{"signatures": [{**heavy, "name": f"s{n}"} for n in range(50)]},
+			{"signatureChoice": "Work"},
+			{"signatureChoice": {"new": "Work"}},
+			{"signatureChoice": {"new": "Work", "reply": 3}},
+			{"signatureChoice": {"new": "Work", "reply": "x" * 256}},
+			{"signatureChoice": {"new": "Work", "reply": "", "other": ""}},
+		):
+			done = self._set(OWNER_BOX, **patch_)
+			self.assertIsNone(done["updated"], str(patch_)[:80])
+			self.assertEqual(done["notUpdated"]["singleton"]["type"], "invalidProperties", str(patch_)[:80])
+		frappe.set_user("Administrator")
+		self.assertFalse(frappe.db.exists(settings.DOCTYPE, {"user": OWNER}), "nothing was written")
+
+	def test_two_names_mailcraft_tells_apart_are_two_signatures(self):
+		self._as(OWNER)
+		both = [{"name": "Équipe", "text": "Marc"}, {"name": "équipe", "text": "Marc Favre"}]
+		self.assertEqual(self._set(OWNER_BOX, signatures=both)["updated"], {"singleton": None})
+		self.assertEqual(self._signatures(OWNER_BOX)["signatures"], both)
+
+	def test_every_mailbox_says_how_many_signatures_it_takes(self):
+		self._as(OWNER)
+		session = json.loads(jmap.session(OWNER_BOX).get_data())
+		taken = session["accounts"][jmap.account_id(OWNER_BOX)]["accountCapabilities"][settings.SETTINGS]
+		self.assertEqual(taken["maxSignatures"], settings.MAX_SIGNATURES)
+		self.assertEqual(taken["maxSignaturesBytes"], settings.MAX_SIGNATURES_BYTES)
+		most = session["capabilities"][jmap.CORE]["maxSizeRequest"]
+		self.assertLess(settings.MAX_SIGNATURES_BYTES, most / 2, "a request may carry them all")
+
+	def test_a_site_still_to_migrate_neither_says_nor_takes_the_signatures(self):
+		self._as(OWNER)
+		with patch.object(settings, "_keeps_signatures", return_value=False):
+			session = json.loads(jmap.session(OWNER_BOX).get_data())
+			taken = session["accounts"][jmap.account_id(OWNER_BOX)]["accountCapabilities"][settings.SETTINGS]
+			self.assertNotIn("maxSignatures", taken, "its session doesn't offer what it refuses")
+			self.assertEqual(taken["maxDone"], settings.MAX_DONE)
+			got = self._get(OWNER_BOX)["list"][0]
+			self.assertNotIn("signaturesState", got, "NeoMail then never sends them")
+			self.assertNotIn("signatureChoice", got)
+			for patch_ in ({"signatures": [SIGNATURE]}, {"signatureChoice": {"new": "", "reply": ""}}):
+				answer = self._set(OWNER_BOX, **patch_)
+				self.assertEqual(answer["notUpdated"]["singleton"]["type"], "invalidProperties", patch_)
+			self.assertEqual(self._set(OWNER_BOX, categories=[CATEGORY])["updated"], {"singleton": None})
+			self.assertEqual(self._get(OWNER_BOX)["list"][0]["categories"], [CATEGORY])
+		self.assertIsNone(self._signatures(OWNER_BOX)["signatures"])
+
+	def test_a_person_deleted_takes_their_signatures(self):
+		self._as(OWNER)
+		self._set(OWNER_BOX, signatures=[SIGNATURE], signatureChoice={"new": "Work", "reply": ""})
+		frappe.set_user("Administrator")
+		settings.on_user_trash(SimpleNamespace(name=OWNER))
+		self.assertFalse(frappe.db.exists(settings.DOCTYPE, {"user": OWNER}))

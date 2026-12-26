@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "hash",
  "creation": "2026-10-28 18:00:00.000000",
- "description": "What NeoMail keeps of a person's window between two visits: their rules and categories, and each mailbox's Safe Senders and Blocked Senders and what was marked done in it.",
+ "description": "What NeoMail keeps of a person's window between two visits: their rules, categories and signatures, and each mailbox's Safe Senders and Blocked Senders, what was marked done in it and the signatures it starts with.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -11,11 +11,14 @@
   "sb_window",
   "rules",
   "categories",
+  "signatures",
+  "signatures_state",
   "sb_mailbox",
   "safe_senders",
   "blocked_senders",
   "done_messages",
-  "sender_streams"
+  "sender_streams",
+  "signature_choice"
  ],
  "fields": [
   {
@@ -30,7 +33,7 @@
    "search_index": 1
   },
   {
-   "description": "The Webmail Account the lists are of; * for the person's rules and categories.",
+   "description": "The Webmail Account the lists are of; * for the person's rules, categories and signatures.",
    "fieldname": "account",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -53,6 +56,22 @@
    "fieldname": "categories",
    "fieldtype": "JSON",
    "label": "Categories",
+   "read_only": 1
+  },
+  {
+   "description": "The signatures the person made or changed in NeoMail, their pictures with them; not the one a mailbox's page hands over.",
+   "fieldname": "signatures",
+   "fieldtype": "JSON",
+   "ignore_xss_filter": 1,
+   "label": "Signatures",
+   "read_only": 1
+  },
+  {
+   "description": "Changes when the signatures do: every window reads it in place of them.",
+   "fieldname": "signatures_state",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "State of the Signatures",
    "read_only": 1
   },
   {
@@ -85,12 +104,20 @@
    "fieldtype": "JSON",
    "label": "Tabs Chosen per Sender",
    "read_only": 1
+  },
+  {
+   "description": "The names of the signatures this mailbox's new messages and its replies start with; empty: the one its page hands over.",
+   "fieldname": "signature_choice",
+   "fieldtype": "JSON",
+   "ignore_xss_filter": 1,
+   "label": "Default Signatures",
+   "read_only": 1
   }
  ],
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-19 20:00:00.000000",
+ "modified": "2026-12-26 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Frappe Webmail",
  "name": "NeoMail Setting",
