@@ -28,6 +28,16 @@ jobs:
       app: frappe_webmail
       install_apps: ""
       test_args: ${{ inputs.test_args || '' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      pytest_paths: >-
+        frappe_webmail/tests/test_mailcraft_stream.py
+        frappe_webmail/tests/test_mailcraft_stream_asked_once.py
+        frappe_webmail/tests/test_mailcraft_stream_persons.py
+        frappe_webmail/tests/test_new_senders.py
+        frappe_webmail/tests/test_stream.py
+      pytest_blocking: true
+      pytest_site: true  # they read frappe: the site is open, as for the runner of Frappe
     # inherit: CI_REPORT_SECRET + FLEET_READ_TOKEN (private bvisible deps)
     secrets: inherit
   # The Vue frontend has its own suite (vitest, happy-dom). It does not need a bench;
