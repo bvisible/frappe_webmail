@@ -105,6 +105,13 @@ def test_a_domain_in_a_list_leaves_out_its_every_address():
 	assert not ns.listed("promo@marque.test", ["autre.test", "x@marque.test"])
 
 
+def test_an_organisations_whole_domain_leaves_out_its_subdomains_too():
+	for address in ("a@marque.test", "no-reply-x7@mail.marque.test", "A@eu.news.Marque.test"):
+		assert ns.listed(address, ["@*.marque.test"])
+	for address in ("a@mamarque.test", "a@marque.test.org", "a@test", "a@mail.marque.test.org", ""):
+		assert not ns.listed(address, ["@*.marque.test"])
+
+
 def test_the_answer_is_kept_a_while_and_dropped_once_someone_is_accepted(box):
 	ns.get_new_senders(ACCOUNT.name)
 	ns.get_new_senders(ACCOUNT.name)

@@ -40,12 +40,15 @@ VERDICTS = ("accept", "block")
 
 
 def listed(address, entries):
-	"""Whether `address` is in a Safe or Blocked list: the address itself, or its domain (« exemple.ch », « @exemple.ch »)."""
+	"""Whether `address` is in a Safe or Blocked list: the address itself, its domain (« exemple.ch », « @exemple.ch »), or
+	its organisation's whole domain, subdomains included (« @*.exemple.ch », what NeoMail writes since 28.12.2026)."""
 	address = (address or "").strip().lower()
 	domain = address.rpartition("@")[2]
 	for entry in entries or ():
 		entry = (entry or "").strip().lower()
 		if entry and (entry == address or entry.lstrip("@") == domain):
+			return True
+		if entry.startswith("@*.") and f".{domain}".endswith(entry[2:]):
 			return True
 	return False
 
