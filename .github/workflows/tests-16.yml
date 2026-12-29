@@ -1,0 +1,66 @@
+# The suite of this app on Frappe 16, every app of the bench at its
+# branch version-16 (one that has none is taken at version-15). version-16 is the branch the work goes on since 29.12.2026.
+# It plays on each push there, at night, on a pull request and by hand.
+# Its red opens an issue of its own (lane suite-16), which the next green one closes.
+name: Tests on Frappe 16
+on:
+  push:
+    branches: [version-16]
+    paths-ignore: ["**.md", "**/locale/**"]
+  pull_request:
+    branches: [version-16]
+  workflow_dispatch:
+    inputs:
+      night:
+        description: "The run of the night (started by the CI machine)"
+        type: boolean
+        default: false
+      test_args:
+        description: "Extra args for bench run-tests (e.g. --module x.tests.y)"
+        type: string
+        default: ""
+  schedule:
+    - cron: "50 3 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: tests-16${{ github.event_name == 'pull_request' && github.ref || '' }}
+  cancel-in-progress: false
+jobs:
+  ci:
+    uses: bvisible/neoffice-ci/.github/workflows/frappe-app-ci.yml@main
+    with:
+      app: frappe_webmail
+      frappe_major: "fleet-16"
+      python-version: "3.14"
+      node_version: "24"
+      install_apps: ""
+      test_args: ${{ inputs.test_args || '' }}
+      app_ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || startsWith(github.ref_name, 'agent/') && github.ref_name || 'version-16' }}
+      lane: ${{ inputs.test_args && 'suite-16-part' || 'suite-16' }}
+      # Their tests are functions outside any class: the runner of Frappe finds none of them, and no CI played them until 27.12.2026.
+      # A new test file of that kind is added here.
+      pytest_paths: >-
+        frappe_webmail/tests/test_mailcraft_stream.py
+        frappe_webmail/tests/test_mailcraft_stream_asked_once.py
+        frappe_webmail/tests/test_mailcraft_stream_persons.py
+        frappe_webmail/tests/test_new_senders.py
+        frappe_webmail/tests/test_stream.py
+      pytest_blocking: true
+      pytest_site: true  # they read frappe: the site is open, as for the runner of Frappe
+    # inherit: CI_REPORT_SECRET + FLEET_READ_TOKEN (private bvisible deps)
+    secrets: inherit
+  # The Vue frontend has its own suite (vitest, happy-dom). It does not need a bench;
+  # it ran nowhere before 2026-09-07, so the specs had drifted red for months (#276).
+  frontend-tests:
+    name: frontend (vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - run: yarn --cwd frontend install --frozen-lockfile
+      - run: yarn --cwd frontend test:run
