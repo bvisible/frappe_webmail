@@ -113,7 +113,7 @@ npm test:coverage
 
 1. **EXPLORER** le code localement
 2. **MODIFIER** les fichiers localement
-3. **TESTER** sur l'instance cible via SSH (osiris)
+3. **TESTER** sur l'instance cible via SSH (Horus, `ssh horus`)
 4. **VÉRIFIER** que le fix fonctionne à 100%
 5. **DEMANDER** la permission à l'utilisateur avant de commit/push
 
@@ -127,8 +127,8 @@ npm test:coverage
 ### Déploiement après fix
 
 ```bash
-# Sur l'instance cible (osiris)
-cd /home/neoffice/frappe-bench/apps/frappe_webmail && git pull upstream develop
+# Sur l'instance cible (Horus)
+cd /home/neoffice/frappe-bench/apps/frappe_webmail && git pull --ff-only origin version-16
 cd /home/neoffice/frappe-bench && bench restart
 ```
 
@@ -136,7 +136,7 @@ cd /home/neoffice/frappe-bench && bench restart
 
 | Instance | URL | Serveur SSH |
 |----------|-----|-------------|
-| Osiris | `https://osiris.neoffice.me` | `osiris` |
+| Horus | `https://horus.neoffice.me` | `horus` |
 
 ---
 
