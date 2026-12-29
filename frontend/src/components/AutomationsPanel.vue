@@ -240,10 +240,10 @@ export default {
 					icon: FileText,
 					title: __("Invoices → Document Scan"),
 					description: __(
-						"Every new PDF attachment is read by the OCR and filed in Document Scan."
+						"Nora reads every new PDF attachment and files the accounting papers in Document Scan."
 					),
 					hint: __(
-						"Nora reads the new emails of this mailbox, sends each PDF attachment through the OCR pipeline and files it as a Document Scan, ready for accounting. Emails already processed are remembered (they are never re-imported)."
+						"Nora reads the new emails of this mailbox and files each PDF that is an accounting paper as a Document Scan, ready for accounting. A PDF that is surely something else stays in the email, and the report of the rule names it. Emails already processed are remembered (they are never re-imported)."
 					),
 					title_fn: (email) => __("Invoices from {0}", [email]),
 				},

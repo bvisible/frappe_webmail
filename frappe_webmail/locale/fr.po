@@ -1667,8 +1667,8 @@ msgstr "Toutes les heures"
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AutomationsPanel.vue:242
-msgid "Every new PDF attachment is read by the OCR and filed in Document Scan."
-msgstr "Chaque nouvelle pièce jointe PDF est lue par l’OCR et classée dans Document Scan."
+msgid "Nora reads every new PDF attachment and files the accounting papers in Document Scan."
+msgstr "Nora lit chaque nouvelle pièce jointe PDF et classe les pièces comptables dans Document Scan."
 
 #. Description of the 'Roles' (Table MultiSelect) field in DocType 'Email
 #. Signature Template'
@@ -3160,8 +3160,8 @@ msgstr "Nora prépare des réponses à vos e-mails à votre manière d'écrire."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AutomationsPanel.vue:245
-msgid "Nora reads the new emails of this mailbox, sends each PDF attachment through the OCR pipeline and files it as a Document Scan, ready for accounting. Emails already processed are remembered (they are never re-imported)."
-msgstr "Nora lit les nouveaux e-mails de cette boîte, envoie chaque pièce jointe PDF dans le pipeline OCR et la classe en tant que Document Scan, prête pour la comptabilité. Les e-mails déjà traités sont mémorisés (ils ne sont jamais réimportés)."
+msgid "Nora reads the new emails of this mailbox and files each PDF that is an accounting paper as a Document Scan, ready for accounting. A PDF that is surely something else stays in the email, and the report of the rule names it. Emails already processed are remembered (they are never re-imported)."
+msgstr "Nora lit les nouveaux e-mails de cette boîte et classe chaque PDF qui est une pièce comptable comme Document Scan, prêt pour la comptabilité. Un PDF qui est, à coup sûr, autre chose reste dans l’e-mail, et le compte rendu de la règle en donne le nom. Les e-mails déjà traités sont mémorisés (ils ne sont jamais réimportés)."
 
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.js:336
 msgid "Nora will forget what she learnt of your way of writing, and learn no more until you ask her to."
