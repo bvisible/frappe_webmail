@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-25 10:22+0000\n"
+"POT-Creation-Date: 2026-12-29 10:50+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -682,7 +682,7 @@ msgid "Blind copy..."
 msgstr "Copie cachée..."
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:72
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:91
 msgid "Blocked Senders"
 msgstr "Expéditeurs bloqués"
 
@@ -751,7 +751,7 @@ msgid "Carbon copy..."
 msgstr "Copie carbone..."
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:55
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:58
 msgid "Categories"
 msgstr "Catégories"
 
@@ -771,6 +771,12 @@ msgstr "Cc :"
 #, python-brace-format
 msgid "Cc: {0}"
 msgstr "Cc : {0}"
+
+#. Description of the 'State of the Signatures' (Data) field in DocType
+#. 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:70
+msgid "Changes when the signatures do: every window reads it in place of them."
+msgstr "Change avec les signatures : chaque fenêtre le lit à leur place."
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
@@ -820,7 +826,7 @@ msgstr "Choisissez le département auquel ce modèle s'applique."
 msgid "Choose the user group this template applies to."
 msgstr "Choisissez le groupe d'utilisateurs auquel ce modèle s'applique."
 
-#: frappe_webmail/new_senders.py:244
+#: frappe_webmail/new_senders.py:247
 msgid "Choose to accept or to block the sender."
 msgstr "Choisissez d'accepter ou de bloquer l'expéditeur."
 
@@ -1095,6 +1101,11 @@ msgstr "Par défaut"
 msgid "Default Signature"
 msgstr "Signature par défaut"
 
+#. Label of a JSON field in DocType 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:113
+msgid "Default Signatures"
+msgstr "Signatures par défaut"
+
 #: frontend/src/components/SignatureEditor.vue:82
 msgid "Default signature"
 msgstr "Signature par défaut"
@@ -1323,7 +1334,7 @@ msgstr "E-mail"
 
 #. Description of the 'Marked as Done' (JSON) field in DocType 'NeoMail
 #. Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:76
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:95
 msgid "Each message marked done in this mailbox (by its Message-ID): the folder it came from, when, and what its row said."
 msgstr "Chaque message marqué comme traité dans cette boîte (par son Message-ID) : le dossier d'où il venait, quand, et ce qu'en disait sa ligne."
 
@@ -2617,7 +2628,7 @@ msgstr "Paramètres de messagerie"
 #. Label of a Data field in DocType 'NeoMail Setting'
 #. Label of a Section Break field in DocType 'NeoMail Setting'
 #. Label of a Data field in DocType 'NeoMail Snooze'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:37
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:40
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:43
 #: frontend/src/components/AgentPanel.vue:115
 msgid "Mailbox"
@@ -2680,7 +2691,7 @@ msgid "Mark as unread"
 msgstr "Marquer comme non lu"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:79
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:98
 msgid "Marked as Done"
 msgstr "Marqués comme traités"
 
@@ -2828,7 +2839,7 @@ msgid "NeoMail"
 msgstr "NeoMail"
 
 #. Name of a DocType
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:96
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:123
 msgid "NeoMail Setting"
 msgstr ""
 
@@ -3889,7 +3900,7 @@ msgid "Row {0}: the address of a social link must start with https://"
 msgstr "Ligne {0} : l'adresse d'un lien social doit commencer par https://"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:49
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:52
 msgid "Rules"
 msgstr ""
 
@@ -3944,7 +3955,7 @@ msgid "SMTP: Connected successfully"
 msgstr "SMTP : Connexion réussie"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:66
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:85
 msgid "Safe Senders"
 msgstr "Expéditeurs de confiance"
 
@@ -4344,6 +4355,8 @@ msgstr "Signature enregistrée"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
+#. Label of a JSON field in DocType 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:66
 #: frappe_webmail/public/js/signature_builder.js:126
 #: frappe_webmail/public/js/signature_builder.js:128
 #: frontend/src/pages/Webmail.vue:640
@@ -4419,6 +4432,11 @@ msgstr "Démarrage de l’analyse du style…"
 msgid "State"
 msgstr "État"
 
+#. Label of a Data field in DocType 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:74
+msgid "State of the Signatures"
+msgstr "État des signatures"
+
 #. Label of a Section Break field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:138
 msgid "Statistics"
@@ -4492,14 +4510,14 @@ msgstr "Synk n’est pas accessible pour vous."
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:59
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:83
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:414
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:103
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:130
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:160
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:407
 msgid "System Manager"
 msgstr "Gestionnaire système"
 
 #. Label of a JSON field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:86
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:105
 msgid "Tabs Chosen per Sender"
 msgstr "Onglets choisis par expéditeur"
 
@@ -4592,9 +4610,9 @@ msgid "The User's phone, else the company's main number."
 msgstr "Le téléphone de l'utilisateur, sinon le numéro principal de la société."
 
 #. Description of the 'Mailbox' (Data) field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:33
-msgid "The Webmail Account the lists are of; * for the person's rules and categories."
-msgstr "Le compte webmail auquel appartiennent ces listes ; * pour les règles et catégories personnelles de l'utilisateur."
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:36
+msgid "The Webmail Account the lists are of; * for the person's rules, categories and signatures."
+msgstr "Le compte webmail auquel appartiennent les listes ; * pour les règles, catégories et signatures de la personne."
 
 #. Description of the 'Mailbox' (Data) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:39
@@ -4749,7 +4767,7 @@ msgstr "Le dossier de retour (la Boîte de réception si celui-ci n’existe plu
 msgid "The folder it waits in."
 msgstr "Le dossier dans lequel il attend."
 
-#: frappe_webmail/new_senders.py:259
+#: frappe_webmail/new_senders.py:262
 msgid "The list of senders is full."
 msgstr "La liste des expéditeurs est pleine."
 
@@ -4885,6 +4903,12 @@ msgstr "Les plus récents"
 msgid "The most specific template wins: the one for a person's department, else the one for a user group they belong to, else the one for one of their roles, else the one for their company, else the one for everyone."
 msgstr "Le modèle le plus précis l'emporte : celui du département de la personne, sinon celui d'un groupe d'utilisateurs auquel elle appartient, sinon celui de l'un de ses rôles, sinon celui de sa société, sinon celui de tout le monde."
 
+#. Description of the 'Default Signatures' (JSON) field in DocType 'NeoMail
+#. Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:109
+msgid "The names of the signatures this mailbox's new messages and its replies start with; empty: the one its page hands over."
+msgstr "Noms des signatures par lesquelles commencent les nouveaux messages et les réponses de cette boîte ; vide : celle transmise par sa page."
+
 #: frappe_webmail/mailcraft_notes.py:423
 msgid "The note was changed elsewhere: read it again."
 msgstr "La note a été modifiée ailleurs : veuillez la relire."
@@ -4922,6 +4946,11 @@ msgstr "Le logo de signature doit être une image PNG, JPEG ou GIF parmi les fic
 #: frappe_webmail/public/js/signature_builder.js:266
 msgid "The signature your messages carry, from NeoMail, the webmail and the phone alike."
 msgstr "La signature que portent vos messages, depuis NeoMail, le webmail comme le téléphone."
+
+#. Description of the 'Signatures' (JSON) field in DocType 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:62
+msgid "The signatures the person made or changed in NeoMail, their pictures with them; not the one a mailbox's page hands over."
+msgstr "Les signatures créées ou modifiées par la personne dans NeoMail, avec leurs images ; pas celle que transmet la page d'une boîte."
 
 #: frappe_webmail/public/js/signature_builder.js:464
 msgid "The small print"
@@ -4982,7 +5011,7 @@ msgstr "Ce fichier n'existe plus dans le Drive"
 msgid "This folder no longer exists in the Drive"
 msgstr "Ce dossier n'existe plus dans le Drive"
 
-#: frappe_webmail/new_senders.py:249 frappe_webmail/new_senders.py:251
+#: frappe_webmail/new_senders.py:252 frappe_webmail/new_senders.py:254
 msgid "This is not an email address."
 msgstr "Ceci n'est pas une adresse e-mail."
 
@@ -5045,7 +5074,7 @@ msgstr "Cette note a été modifiée dans Notes de Neoffice : veuillez l'ouvrir
 
 #. Description of the 'Tabs Chosen per Sender' (JSON) field in DocType 'NeoMail
 #. Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:83
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:102
 msgid "This person's tab for each sender of this mailbox (Main, Notifications, Newsletters), by a hash of the sender's address: what they chose by moving a message to a tab."
 msgstr "Onglet choisi par cette personne pour chaque expéditeur de cette boîte mail (Principal, Notifications, Infolettres), identifié par un hachage de l'adresse de l'expéditeur : c'est le choix effectué en déplaçant un message vers un onglet."
 
@@ -5349,7 +5378,7 @@ msgstr "Utiliser un autre identifiant de connexion"
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:41
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:20
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:22
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:26
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:29
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:32
 #: frappe_webmail/frappe_webmail/doctype/webmail_account_user/webmail_account_user.json:14
 msgid "User"
@@ -5442,8 +5471,8 @@ msgstr "Bienvenue dans la messagerie"
 
 #. Description of a DocType
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:5
-msgid "What NeoMail keeps of a person's window between two visits: their rules and categories, and each mailbox's Safe Senders and Blocked Senders and what was marked done in it."
-msgstr "Ce que NeoMail retient de l'espace de travail d'un utilisateur entre deux visites : ses règles et catégories, et, pour chaque boîte, ses expéditeurs de confiance et ses expéditeurs bloqués, et ce qui y a été marqué comme traité."
+msgid "What NeoMail keeps of a person's window between two visits: their rules, categories and signatures, and each mailbox's Safe Senders and Blocked Senders, what was marked done in it and the signatures it starts with."
+msgstr "Ce que NeoMail conserve de l'interface d'une personne entre deux visites : ses règles, catégories et signatures, les expéditeurs sûrs et bloqués de chaque boîte, les éléments marqués comme traités et les signatures de départ."
 
 #: frappe_webmail/public/js/signature_builder.js:456
 msgid "What it shows"
@@ -5538,7 +5567,7 @@ msgid "Whose mailbox is it?"
 msgstr "Pour qui est cette boîte ?"
 
 #. Label of a Section Break field in DocType 'NeoMail Setting'
-#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:44
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:47
 msgid "Window"
 msgstr "Fenêtre"
 
@@ -6088,6 +6117,16 @@ msgstr "{0} : {1}"
 msgid "✓ The mailbox signs in."
 msgstr "✓ La boîte se connecte."
 
+
+#. Description of the 'Mailbox' (Data) field in DocType 'NeoMail Setting'
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:33
+msgid "The Webmail Account the lists are of; * for the person's rules and categories."
+msgstr "Le compte webmail auquel appartiennent ces listes ; * pour les règles et catégories personnelles de l'utilisateur."
+
+#. Description of a DocType
+#: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:5
+msgid "What NeoMail keeps of a person's window between two visits: their rules and categories, and each mailbox's Safe Senders and Blocked Senders and what was marked done in it."
+msgstr "Ce que NeoMail retient de l'espace de travail d'un utilisateur entre deux visites : ses règles et catégories, et, pour chaque boîte, ses expéditeurs de confiance et ses expéditeurs bloqués, et ce qui y a été marqué comme traité."
 
 #. Description of the 'Applies To' (Select) field in DocType 'Email Signature
 #. Template'
