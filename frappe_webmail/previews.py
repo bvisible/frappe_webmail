@@ -16,6 +16,10 @@ import re
 
 PREVIEW_BYTES = 800
 PREVIEW_LENGTH = 160
+# A longer start of the text, for a reader that needs to know what a message asks (Nora's tools): at most so many
+# characters, taken from so many bytes of its part (an HTML part begins with its styles).
+MAX_PREVIEW_LENGTH = 4000
+LONG_PREVIEW_BYTES = 16000
 
 
 def _lower(value):
@@ -112,8 +116,12 @@ def preview_text(raw, subtype, encoding, charset, length=PREVIEW_LENGTH):
 	return text
 
 
-def fetch_previews(client, structures, size=PREVIEW_BYTES):
-	"""{uid: preview} for the messages whose BODYSTRUCTURE is given; one FETCH for each text part path."""
+def fetch_previews(client, structures, size=PREVIEW_BYTES, length=PREVIEW_LENGTH):
+	"""{uid: preview} for the messages whose BODYSTRUCTURE is given, each of `length` characters at most; one FETCH for
+	each text part path."""
+	length = min(length, MAX_PREVIEW_LENGTH)
+	if length > PREVIEW_LENGTH:
+		size = max(size, LONG_PREVIEW_BYTES)
 	by_path = {}
 	parts = {}
 	for uid, structure in structures.items():
@@ -129,5 +137,9 @@ def fetch_previews(client, structures, size=PREVIEW_BYTES):
 			raw = (data.get(uid) or {}).get(key)
 			if raw:
 				_path, subtype, encoding, charset = parts[uid]
-				previews[uid] = preview_text(raw, subtype, encoding, charset)
+				text = preview_text(raw, subtype, encoding, charset, length)
+				# A long start is read to know what a message asks: one whose part was not read to its end says so
+				if length > PREVIEW_LENGTH and len(raw) >= size and not text.endswith("…"):
+					text += "…"
+				previews[uid] = text
 	return previews

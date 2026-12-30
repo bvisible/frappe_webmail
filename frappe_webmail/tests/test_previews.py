@@ -118,3 +118,18 @@ class TestFetchPreviews(unittest.TestCase):
 		self.assertEqual(previews, {1: "Premier", 2: "Deuxième", 3: "Troisième"})
 		asked = {items[0]: uids for uids, items in client.fetches}
 		self.assertEqual(asked, {"BODY.PEEK[1]<0.800>": [1, 2], "BODY.PEEK[1.1]<0.800>": [3]})
+
+	def test_a_longer_start_is_read_when_asked_and_never_a_whole_message(self):
+		body = ("mot " * 5000).encode()
+		client = FakeClient({1: body})
+		one = {1: structure('("text" "plain" ("charset" "utf-8") NIL NIL "7bit" 7 1 NIL NIL NIL NIL)')}
+		self.assertGreater(len(fetch_previews(client, one, length=600)[1]), 590)
+		self.assertEqual(client.fetches[-1][1], ["BODY.PEEK[1]<0.16000>"])
+		self.assertLessEqual(len(fetch_previews(client, one, length=90000)[1]), 4001)
+
+	def test_a_part_not_read_to_its_end_says_so_in_a_long_start(self):
+		# A page of styles and little text: its first 16000 bytes hold fewer characters than were asked for.
+		body = b"<p>Bonjour Marc</p><style>" + b"a" * 15974
+		client = FakeClient({1: body[:16000], 2: b"<p>Bonjour Marc</p>"})
+		two = {uid: structure(f"({HTML.replace('base64', '7bit')})") for uid in (1, 2)}
+		self.assertEqual(fetch_previews(client, two, length=600), {1: "Bonjour Marc…", 2: "Bonjour Marc"})

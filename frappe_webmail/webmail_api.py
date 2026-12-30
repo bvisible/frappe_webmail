@@ -40,7 +40,7 @@ from frappe_webmail.inline_images import (
 	to_parts,
 )
 from frappe_webmail.mime_parts import iter_attachments
-from frappe_webmail.previews import fetch_previews
+from frappe_webmail.previews import PREVIEW_LENGTH, fetch_previews
 from frappe_webmail.replies import appended_uid, reply_recipients
 
 # The IMAPClient the app builds: imapclient's, bounded with TLS too and watched (utils/imap_client.py)
@@ -1397,12 +1397,15 @@ def get_conversation(account_name, folder="INBOX", uid=None, limit=20):
 	return {"messages": rows[-limit:]}
 
 
-def _list_previews(client, data):
-	"""The first words of each message of a page, under its subject in the list (previews.py). A server that cannot
+def _list_previews(client, data, length=PREVIEW_LENGTH):
+	"""The first words of each message of a page, under its subject in the list (previews.py), or a longer start of its
+	text (`length`). A server that cannot
 	give them leaves the list without them, never without its messages: a warning in the app's log, not an Error Log
 	at every refresh of the list."""
 	try:
-		return fetch_previews(client, {uid: msg.get(b"BODYSTRUCTURE") for uid, msg in data.items()})
+		return fetch_previews(
+			client, {uid: msg.get(b"BODYSTRUCTURE") for uid, msg in data.items()}, length=length
+		)
 	except Exception:
 		frappe.logger("frappe_webmail").warning("Webmail list previews failed", exc_info=True)
 		return {}
@@ -2324,8 +2327,10 @@ def search_emails(
 	is_nora_seen=None,
 	limit=50,
 	offset=0,
+	preview_length=0,
 ):
-	"""Advanced email search with multiple criteria"""
+	"""Advanced email search with multiple criteria. `preview_length`: with each message, the start of its text
+	(`preview`), of so many characters at most (previews.MAX_PREVIEW_LENGTH); none by default. Nothing is marked read."""
 	if not IMAPClient:
 		frappe.throw(_("imapclient package is not installed"))
 
@@ -2416,6 +2421,8 @@ def search_emails(
 
 		# Fetch envelope data
 		data = client.fetch(page, ["ENVELOPE", "FLAGS", "BODYSTRUCTURE", "RFC822.SIZE"])
+		length = cint(preview_length)
+		previews = _list_previews(client, data, length) if length > 0 else None
 
 		emails = []
 		for uid in page:
@@ -2451,6 +2458,7 @@ def search_emails(
 					"nora_seen": b"$NoraSeen" in flags,
 					"has_attachments": email_has_attachments,
 					"size": msg_data.get(b"RFC822.SIZE", 0),
+					**({"preview": previews.get(uid, "")} if previews is not None else {}),
 				}
 			)
 
