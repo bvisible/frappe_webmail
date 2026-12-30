@@ -13,6 +13,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import cint
 
 from frappe_webmail import signatures
+from frappe_webmail.tests import one_of_erpnext
 
 PREFIX = "zz-signature-test"
 # Roles that ordinary people, portal users or visitors hold: never one that reads or writes the templates
@@ -93,8 +94,8 @@ class TestEmailSignatureTemplate(FrappeTestCase):
 		self.assertEqual(self.saved(banner_width=0).banner_width, 400, "left empty: the default")
 
 	def test_a_template_for_a_company_or_a_department_names_it(self):
-		company = frappe.db.get_value("Company", {}, "name")
-		department = frappe.db.get_value("Department", {"is_group": 0}, "name")
+		company = one_of_erpnext("Company")
+		department = one_of_erpnext("Department", {"is_group": 0})
 		if not (company and department):
 			self.skipTest("this site has no company or department")
 		# Said empty: a Link called company that is left out takes the site's default company
@@ -158,8 +159,9 @@ class TestEmailSignatureTemplate(FrappeTestCase):
 				self.make(**values).insert(ignore_permissions=True)
 
 	def test_the_free_text_is_shown_as_it_was_written(self):
-		"""Frappe's filter against markup encodes what looks like it in a saved field (kept on these fields: the desk's
-		lists and reports may draw them); the signature reads it back as written, and encodes it once when it draws it."""
+		"""What looks like markup is encoded in the saved field (keep_the_words: Frappe 16's own filter, kept on these
+		fields as the desk's lists and reports may draw them, would delete it); the signature reads it back as written,
+		and encodes it once when it draws it."""
 		meta = frappe.get_meta("Email Signature Template")
 		for field in ("disclaimer", "cta_label"):
 			self.assertFalse(meta.get_field(field).ignore_xss_filter, field)
@@ -171,7 +173,7 @@ class TestEmailSignatureTemplate(FrappeTestCase):
 			cta_url="https://example.com/pay",
 		)
 		stored = frappe.db.get_value(doc.doctype, doc.name, ["disclaimer", "cta_label"], as_dict=True)
-		self.assertNotIn("<legal", stored.disclaimer, "the filter encoded what it does not keep")
+		self.assertNotIn("<legal", stored.disclaimer, "encoded, for the desk's lists and reports")
 		self.assertNotIn("<now>", stored.cta_label)
 		nobody = frappe._dict(
 			name="", job_title="", department="", phone="", mobile="", email="", company_name=""
@@ -184,6 +186,10 @@ class TestEmailSignatureTemplate(FrappeTestCase):
 			self.assertNotIn(twice, html, "encoded once")
 		self.assertIn(disclaimer, result["text"])
 		self.assertIn("Pay <now> & save: https://example.com/pay", result["text"])
+		again = frappe.get_doc(doc.doctype, doc.name)
+		again.save(ignore_permissions=True)
+		kept = frappe.db.get_value(doc.doctype, doc.name, ["disclaimer", "cta_label"], as_dict=True)
+		self.assertEqual(kept, stored, "saved again: the same words, encoded once")
 
 	def test_whom_the_preview_is_written_for_is_not_a_field_of_the_template(self):
 		"""Choosing the person a preview is written for changes nothing in the template: a field of the DocType would
@@ -221,18 +227,16 @@ class TestEmailSignatureTemplate(FrappeTestCase):
 				ignore_permissions=True
 			)
 
-	def test_only_the_system_manager_may_write_it(self):
+	def test_only_the_administrators_may_write_it(self):
 		meta = frappe.get_meta("Email Signature Template")
 		roles = {row.role for row in meta.permissions}
 		self.assertIn("System Manager", roles)
-		# An instance may let its own administrators' role read every DocType (one such is named Admin); never a role
-		# that ordinary people, portal users or visitors hold.
+		# The System Manager, and the company's administrator (signature_builder.let_the_company_admin_write); never a
+		# role that ordinary people, portal users or visitors hold.
 		self.assertFalse(roles & BROAD_ROLES, roles)
 		self.assertEqual(roles - {"System Manager", "Admin"}, set(), roles)
-		# Writing it is the System Manager's alone.
 		rights = {row.role: (row.create, row.write, row.delete) for row in meta.permissions}
 		self.assertEqual(rights.get("System Manager"), (1, 1, 1))
-		self.assertEqual({role for role, given in rights.items() if any(given)}, {"System Manager"}, rights)
 
 	def banner_file(self, extension="png", private=0, content=None):
 		"""A picture of the instance's files for a banner, removed after the test: its address. An SVG is one by its

@@ -83,9 +83,14 @@ def neomail_address(query):
 	return NEOMAIL_ROUTE + ("?" + urlencode(kept) if kept else "")
 
 
+# The same page in Frappe 16's own spelling: its desk is at /desk, where a redirect of its hooks takes /app/… before a
+# page is rendered, so that this address is the one the server renders
+DESK_WEBMAIL_ROUTE = "/desk/webmail"
+
+
 def _webmail_path(path):
 	path = (path or "").rstrip("/")
-	return path == WEBMAIL_ROUTE or path.startswith(WEBMAIL_ROUTE + "/")
+	return any(path == route or path.startswith(route + "/") for route in (WEBMAIL_ROUTE, DESK_WEBMAIL_ROUTE))
 
 
 def lead_to_neomail(context):

@@ -18,6 +18,7 @@ from frappe.tests.utils import FrappeTestCase
 import frappe_webmail.inline_images as inline_images
 from frappe_webmail.inline_images import files_inlined, to_parts
 from frappe_webmail.mime_parts import is_attachment
+from frappe_webmail.tests import one_of_erpnext
 from frappe_webmail.tests.test_api import TestWebmailAPIBase
 from frappe_webmail.tests.test_attachments import imap_client, mocked_imap
 from frappe_webmail.tests.test_forward import files_of
@@ -206,7 +207,7 @@ class TestTheInstancePicturesGoAsParts(TestWebmailAPIBase):
 			self.assertEqual(asked.call_count, 1, "given by the caller: not asked again")
 
 	def test_the_sender_s_logo_is_their_company_s_for_the_desk_s_people_only(self):
-		company = frappe.db.get_value("Company", {}, "name")
+		company = one_of_erpnext("Company")
 		if not company:
 			self.skipTest("this site has no company")
 		before = frappe.db.get_value("Company", company, "company_logo")

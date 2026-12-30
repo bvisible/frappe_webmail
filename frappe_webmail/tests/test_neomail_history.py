@@ -389,7 +389,7 @@ class TestNeomailHistory(FrappeTestCase):
 			self.assertEqual([row["name"] for row in answer["rows"]], ["SI-2", "Q-1"])
 			self.assertEqual(answer["total"], 2)
 			self.assertEqual(answer["rows"][0]["amount"], 1260.0)
-			self.assertIn("/app/", answer["rows"][1]["url"])
+			self.assertIn("/desk/quotation/Q-1", answer["rows"][1]["url"], "the desk's address in Frappe 16")
 			# A site without « Tout voir »: no rows, no error
 			with patch.object(neomail_history, "_everything", return_value=None):
 				bare = neomail_history.linked_get({"accountId": account_id(MAILBOX), "address": CLIENT})

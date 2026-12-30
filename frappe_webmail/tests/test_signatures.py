@@ -32,6 +32,7 @@ from frappe_webmail.signatures import (
 	signature_for,
 	template_for,
 )
+from frappe_webmail.tests import one_of_erpnext
 from frappe_webmail.tests.test_api import TestWebmailAPIBase
 from frappe_webmail.tests.test_attachments import imap_client, mocked_imap
 
@@ -953,7 +954,7 @@ class TestFromTheSite(FrappeTestCase):
 
 	def test_the_company_s_address_is_read_from_its_own_address(self):
 		"""The one query of the module that reads ERPNext's tables: an Address linked to the company and marked as its own."""
-		company = frappe.db.get_value("Company", {}, "name")
+		company = one_of_erpnext("Company")
 		country = frappe.db.get_value("Country", {}, "name")
 		if not (company and country and frappe.db.exists("Address Template", {"is_default": 1})):
 			self.skipTest("this site has no company, country or default address template")
@@ -1043,10 +1044,10 @@ class TestTheTemplateThatApplies(SignatureTestCase):
 		super().setUpClass()
 		make_user(USER, "Sigtest", "Person")
 		make_user(PORTAL, "Sigtest", "Portal", desk=False)
-		cls.company = frappe.db.get_value("Company", {}, "name")
-		cls.department = frappe.db.get_value(
-			"Department", {"is_group": 0, "parent_department": ["is", "set"]}, "name"
-		) or frappe.db.get_value("Department", {"is_group": 0}, "name")
+		cls.company = one_of_erpnext("Company")
+		cls.department = one_of_erpnext(
+			"Department", {"is_group": 0, "parent_department": ["is", "set"]}
+		) or one_of_erpnext("Department", {"is_group": 0})
 
 	def setUp(self):
 		if not (self.company and self.department):
@@ -1694,17 +1695,14 @@ class TestThePreview(SignatureTestCase):
 			with self.assertRaises(frappe.PermissionError):
 				signatures.preview(self.doc(), USER)
 
-	def test_only_the_system_manager_reads_the_templates(self):
+	def test_only_the_administrators_read_the_templates(self):
 		rows = frappe.get_meta("Email Signature Template").permissions
 		roles = {row.role for row in rows}
 		self.assertIn("System Manager", roles)
-		# An instance may let its own administrators' role read every DocType (one such is named Admin); nobody else.
+		# The System Manager, and the company's administrator (signature_builder.let_the_company_admin_write); nobody else.
 		self.assertEqual(roles - {"System Manager", "Admin"}, set(), roles)
 		rights = {row.role: (row.create, row.write, row.delete, row.read) for row in rows}
 		self.assertEqual(rights.get("System Manager"), (1, 1, 1, 1))
-		self.assertEqual(
-			{role for role, given in rights.items() if any(given[:3])}, {"System Manager"}, rights
-		)
 		for user in (USER, OTHER):
 			for ptype in ("read", "write", "create", "delete"):
 				self.assertFalse(
@@ -2176,11 +2174,15 @@ class TestThePersonsChoices(PhotoTestCase):
 		self.assertIn(f'src="{copy.file_url}"', drawn["html"])
 		# Taken back: gone from the signature, and the copy from the instance
 		on_disk = signatures._file_on_disk(copy.file_url)
-		self.choose(photo_allowed=0)
-		self.assertEqual(signatures.person_of(USER).photo, "")
-		self.assertIsNone(render_person(template("Photo left"), signatures.person_of(USER))["photo"])
-		self.assertEqual(self.copies(), [])
-		self.assertFalse(frappe.db.exists("File", copy.name))
+		# Frappe 16 deletes the file of a File once its deletion is kept: what the end of the request runs
+		kept = type(frappe.db.after_commit)()
+		with patch.object(frappe.db, "after_commit", kept):
+			self.choose(photo_allowed=0)
+			self.assertEqual(signatures.person_of(USER).photo, "")
+			self.assertIsNone(render_person(template("Photo left"), signatures.person_of(USER))["photo"])
+			self.assertEqual(self.copies(), [])
+			self.assertFalse(frappe.db.exists("File", copy.name))
+			kept.run()
 		self.assertFalse(os.path.exists(on_disk), "the copy's file is deleted too")
 		self.assertEqual(frappe.db.get_value(PREFERENCE, doc.name, ["photo", "photo_source"]), (None, None))
 

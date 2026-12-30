@@ -20,6 +20,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from frappe_webmail import signature_builder, signatures
 from frappe_webmail.signatures import ICONS, render_person, template_for
+from frappe_webmail.tests import one_of_erpnext
 from frappe_webmail.tests.test_signatures import (
 	KEPT_ATTRIBUTES,
 	KEPT_TAGS,
@@ -168,8 +169,8 @@ class TestTemplatesGivenToGroupsAndRoles(SignatureTestCase):
 			frappe.get_doc(
 				{"doctype": "User Group", "name": GROUP, "user_group_members": [{"user": USER}]}
 			).insert(ignore_permissions=True)
-		cls.company = frappe.db.get_value("Company", {}, "name")
-		cls.department = frappe.db.get_value("Department", {"is_group": 0}, "name")
+		cls.company = one_of_erpnext("Company")
+		cls.department = one_of_erpnext("Department", {"is_group": 0})
 
 	def setUp(self):
 		self.quiet_the_site()

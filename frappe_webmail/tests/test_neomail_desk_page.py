@@ -356,10 +356,14 @@ class TestNeoMailDeskPage(FrappeTestCase):
 			"/app/neomail?" + urlencode({"account": MAILBOX, "folder": "Archive", "uid": "31"}),
 		)
 		self.assertEqual(self._loaded("/app/webmail/INBOX/", compose="1"), "/app/neomail?compose=1")
+		self.assertEqual(self._loaded("/desk/webmail"), "/app/neomail", "Frappe 16's spelling of the desk")
+		self.assertEqual(self._loaded("/desk/webmail/INBOX/", compose="1"), "/app/neomail?compose=1")
 		# The webmail's signatures stay the webmail's; its mailboxes' settings and other pages are not its address
 		for path, args in (
 			("/app/webmail", {"signatures": "1"}),
 			("/app/webmail-account/new", {}),
+			("/desk/webmail", {"signatures": "1"}),
+			("/desk/webmail-account/new", {}),
 			("/app/neomail", {}),
 			("/app/home", {}),
 		):
@@ -497,14 +501,21 @@ class TestNeoMailDeskPage(FrappeTestCase):
 		from werkzeug.test import EnvironBuilder
 		from werkzeug.wrappers import Request
 
+		def loaded(path):
+			request = Request(EnvironBuilder(path=path, query_string=query).get_environ())
+			# www/desk.py commits as it builds the desk's boot: not the test's records
+			with (
+				patch.object(frappe.local, "request", request, create=True),
+				patch.object(frappe.db, "commit"),
+			):
+				response = get_response(path.strip("/"))
+			return response.status_code, response.headers.get("Location")
+
 		frappe.set_user(STAFF)
 		query = urlencode({"account": MAILBOX, "folder": "INBOX", "uid": "31"})
-		request = Request(EnvironBuilder(path="/app/webmail", query_string=query).get_environ())
-		# www/app.py commits as it builds the desk's boot: not the test's records
-		with patch.object(frappe.local, "request", request, create=True), patch.object(frappe.db, "commit"):
-			response = get_response("app/webmail")
-		self.assertEqual(response.status_code, 302)
-		self.assertEqual(response.headers["Location"], "/app/neomail?" + query)
+		# Frappe 16 first takes /app to its desk, what the link asked with it
+		self.assertEqual(loaded("/app/webmail"), (301, "/desk/webmail?" + query))
+		self.assertEqual(loaded("/desk/webmail"), (302, "/app/neomail?" + query))
 
 	def test_what_only_the_webmail_has_stays_its_own(self):
 		"""Its signatures, filters and automations: NeoMail has no equivalent of them yet."""

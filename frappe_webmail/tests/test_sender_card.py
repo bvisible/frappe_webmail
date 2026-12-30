@@ -91,7 +91,7 @@ class TestSenderCard(FrappeTestCase):
 		self.assertEqual(card["name"], self.supplier)
 		self.assertEqual(card["title"], SUPPLIER_NAME)
 		self.assertEqual(card["kind"], frappe._("Supplier"))
-		self.assertIn("/app/supplier/", card["url"])
+		self.assertIn("/desk/supplier/", card["url"], "the desk's address in Frappe 16")
 		self.assertEqual(card["invoices"], 0)
 
 	def test_the_invoices_counted_are_the_supplier_s_submitted_ones_since_new_year(self):

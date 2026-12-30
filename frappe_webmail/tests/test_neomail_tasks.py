@@ -176,7 +176,10 @@ class TestNeomailTasks(FrappeTestCase):
 		self.read.assert_not_called()
 
 	def test_only_the_page_asks_it_and_only_where_it_is_offered(self):
-		self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[given.about]), ["GET"])
+		# QUERY: the reading that carries a body, which Frappe 16 opens with every GET. Nothing that writes.
+		allowed = set(frappe.allowed_http_methods_for_whitelisted_func[given.about])
+		self.assertIn("GET", allowed)
+		self.assertLessEqual(allowed, {"GET", "QUERY"})
 		with patch.object(given, "_ready", return_value=False), self.assertRaises(frappe.PermissionError):
 			given.about(account=MAILBOX, email=EMAIL_ID)
 		with patch.object(given, "_ready", return_value=True):

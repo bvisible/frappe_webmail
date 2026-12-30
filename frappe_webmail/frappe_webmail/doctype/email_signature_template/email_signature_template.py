@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Neoservice and contributors
 # For license information, please see license.txt
 
+from html import escape, unescape
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -23,6 +25,9 @@ from frappe_webmail.signatures import (
 
 # The pictures a banner or the signature's own logo may be: the ones every mail client shows, and NeoMail keeps (www/neomail.py)
 BANNER_TYPES = ("image/png", "image/jpeg", "image/gif")
+
+# The words of a template that are plain text, whatever they look like
+FREE_TEXTS = ("disclaimer", "cta_label", "banner_description")
 
 
 class EmailSignatureTemplate(Document):
@@ -81,12 +86,22 @@ class EmailSignatureTemplate(Document):
 	# end: auto-generated types
 
 	def validate(self):
+		self.keep_the_words()
 		self.validate_scope()
 		self.validate_look()
 		self.validate_links()
 		self.validate_contact_email()
 		self.validate_logo()
 		self.validate_banner()
+
+	def keep_the_words(self):
+		"""What a person writes between < and > (an address in the small print, most often) is kept, encoded, as the
+		signature reads it back (signatures.py, unescape). Frappe's filter against markup, which runs after this,
+		encoded what it does not know in Frappe 15; in Frappe 16 it deletes it, the address with it."""
+		for field in FREE_TEXTS:
+			written = self.get(field)
+			if isinstance(written, str) and ("<" in written or ">" in written):
+				self.set(field, escape(unescape(written), quote=False))
 
 	def validate_scope(self):
 		"""A template names what it applies to: a company, a department, a user group or roles (each role once); one for
