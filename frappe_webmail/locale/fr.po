@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-29 10:50+0000\n"
+"POT-Creation-Date: 2026-12-30 10:39+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -194,12 +194,14 @@ msgstr "À propos de l’e-mail « {0} »"
 msgid "About the e-mail \"{0}\" from {1}"
 msgstr "À propos de l’e-mail « {0} » de {1}"
 
-#. Label of a Color field in DocType 'Email Signature Template'
+#. Label of the accent_color (Color) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:288
 msgid "Accent Colour"
 msgstr "Couleur d'accent"
 
-#. Label of a Password field in DocType 'Webmail Account'
+#. Label of the oauth_access_token (Password) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:277
 msgid "Access Token"
 msgstr "Jeton d'accès"
@@ -216,8 +218,8 @@ msgstr "Accès refusé"
 msgid "Access denied to this account"
 msgstr "Accès refusé à ce compte"
 
-#. Label of a Link field in DocType 'Email Draft'
-#. Label of a Link field in DocType 'Email Filter'
+#. Label of the account (Link) field in DocType 'Email Draft'
+#. Label of the account (Link) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:38
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:50
 msgid "Account"
@@ -242,7 +244,7 @@ msgstr "Compte introuvable"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Select field in DocType 'Email Filter'
+#. Label of the action_type (Select) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:109
 #, fuzzy
 msgid "Action"
@@ -250,7 +252,7 @@ msgstr "Action"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Section Break field in DocType 'Email Filter'
+#. Label of the sb_actions (Section Break) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:102
 #: frontend/src/components/FilterManager.vue:162
 #, fuzzy
@@ -269,7 +271,7 @@ msgstr "Actions sur {0}"
 msgid "Active"
 msgstr "Active"
 
-#. Label of a Data field in DocType 'NeoMail Snooze'
+#. Label of the active_key (Data) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:143
 msgid "Active Key"
 msgstr "Clé active"
@@ -312,7 +314,8 @@ msgstr "Ajouter aux contacts"
 msgid "Add {0} to this message's channel in Synk?"
 msgstr "Ajouter {0} au canal de ce message dans Synk ?"
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
+#. Label of the sb_addons (Section Break) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:328
 msgid "Add-ons"
 msgstr "Modules complémentaires"
@@ -327,7 +330,8 @@ msgstr "Ajoutée par {0}"
 msgid "Additional users who can access this email account"
 msgstr "Utilisateurs supplémentaires pouvant accéder à ce compte de messagerie"
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the contact_email (Data) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:212
 msgid "Address for Everyone"
 msgstr "Adresse pour tout le monde"
@@ -374,12 +378,12 @@ msgstr "Déjà parmi les scans de documents"
 msgid "Already in trusted list"
 msgstr "Déjà dans la liste de confiance"
 
-#. Label of a Check field in DocType 'Email Filter'
+#. Label of the mark_as_read (Check) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:127
 msgid "Also Mark as Read"
 msgstr "Marquer aussi comme lu"
 
-#. Label of a Check field in DocType 'Email Filter'
+#. Label of the mark_as_starred (Check) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:133
 msgid "Also Mark as Starred"
 msgstr "Marquer aussi comme important"
@@ -441,7 +445,7 @@ msgstr "Appliqué"
 msgid "Applied {0} times"
 msgstr "Appliqué {0} fois"
 
-#. Label of a Select field in DocType 'Email Signature Template'
+#. Label of the applies_to (Select) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:91
 msgid "Applies To"
 msgstr "S'applique à"
@@ -468,7 +472,7 @@ msgctxt "Mail folder"
 msgid "Archive"
 msgstr "Archives"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the archive_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:377
 msgid "Archive Folder"
 msgstr "Dossier d'archives"
@@ -607,17 +611,17 @@ msgstr "Pièce jointe introuvable"
 msgid "Attachments"
 msgstr "Pièces jointes"
 
-#. Label of a Long Text field in DocType 'Email Draft'
+#. Label of the attachments_json (Long Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:101
 msgid "Attachments JSON"
 msgstr "JSON des pièces jointes"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_auth (Section Break) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:106
 msgid "Authentication"
 msgstr "Authentification"
 
-#. Label of a Select field in DocType 'Webmail Account'
+#. Label of the auth_type (Select) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:113
 msgid "Authentication Type"
 msgstr "Type d'authentification"
@@ -635,39 +639,42 @@ msgstr "Automatisation créée"
 msgid "Automations on this mailbox"
 msgstr "Automatisations sur cette boîte mail"
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
+#. Label of the sb_banner (Section Break) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:356
 #: frappe_webmail/signatures.py:933
 #: frappe_webmail/tests/test_signatures.py:2012
 msgid "Banner"
 msgstr ""
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the banner_description (Data) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:380
 msgid "Banner Description"
 msgstr "Description de la bannière"
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the banner_url (Data) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:368
 msgid "Banner Link"
 msgstr "Lien de la bannière"
 
-#. Label of a Attach Image field in DocType 'Email Signature Template'
+#. Label of the banner_image (Attach Image) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:362
 msgid "Banner Picture"
 msgstr "Image de la bannière"
 
-#. Label of a Int field in DocType 'Email Signature Template'
+#. Label of the banner_width (Int) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:388
 msgid "Banner Width"
 msgstr "Largeur de la bannière"
 
-#. Label of a Int field in DocType 'Email Signature Template'
+#. Label of the font_size (Int) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:299
 msgid "Base Font Size"
 msgstr "Taille de la police de base"
 
-#. Label of a Small Text field in DocType 'Email Draft'
+#. Label of the bcc_recipients (Small Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:55
 #: frontend/src/components/EmailComposer.vue:60
 msgid "Bcc"
@@ -681,7 +688,7 @@ msgstr "Cci :"
 msgid "Blind copy..."
 msgstr "Copie cachée..."
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the blocked_senders (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:91
 msgid "Blocked Senders"
 msgstr "Expéditeurs bloqués"
@@ -704,12 +711,12 @@ msgctxt "NeoMail view"
 msgid "Calendar"
 msgstr "Calendrier"
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the cta_label (Data) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:344
 msgid "Call to Action Label"
 msgstr "Libellé de l'appel à l'action"
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the cta_url (Data) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:349
 msgid "Call to Action URL"
 msgstr "URL de l'appel à l'action"
@@ -750,14 +757,14 @@ msgstr "Impossible de renommer ce dossier"
 msgid "Carbon copy..."
 msgstr "Copie carbone..."
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the categories (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:58
 msgid "Categories"
 msgstr "Catégories"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Small Text field in DocType 'Email Draft'
+#. Label of the cc_recipients (Small Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:50
 #, fuzzy
 msgid "Cc"
@@ -870,7 +877,7 @@ msgstr "Fermer"
 msgid "Collapse"
 msgstr "Réduire"
 
-#. Label of a Code field in DocType 'Webmail Account'
+#. Label of the collapsed_folders (Code) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:334
 msgid "Collapsed Folders"
 msgstr "Dossiers réduits"
@@ -891,19 +898,21 @@ msgstr "Compact"
 
 #. Option for the 'Applies To' (Select) field in DocType 'Email Signature
 #. Template'
-#. Label of a Link field in DocType 'Email Signature Template'
+#. Label of the company (Link) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:92
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:100
 #: frappe_webmail/public/js/signature_builder.js:69
 msgid "Company"
 msgstr ""
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_company_address (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:235
 msgid "Company address"
 msgstr "Adresse de la société"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_company_name (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:229
 msgid "Company name"
 msgstr "Raison sociale"
@@ -914,7 +923,7 @@ msgstr "Signature de l'entreprise"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Section Break field in DocType 'Email Filter'
+#. Label of the sb_conditions (Section Break) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:64
 #: frontend/src/components/FilterManager.vue:115
 #, fuzzy
@@ -931,7 +940,7 @@ msgstr "Configurer un compte"
 msgid "Configure which IMAP folders to use for each category. Leave empty for auto-detection."
 msgstr "Configurez les dossiers IMAP à utiliser pour chaque catégorie. Laissez vide pour une détection automatique."
 
-#. Label of a Button field in DocType 'Webmail Account'
+#. Label of the oauth_connect_btn (Button) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:143
 msgid "Connect OAuth"
 msgstr "Connecter OAuth"
@@ -957,7 +966,8 @@ msgstr "Connexion réussie"
 msgid "Connection successful! Both IMAP and SMTP are working."
 msgstr "Connexion réussie ! IMAP et SMTP fonctionnent."
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_contact_icons (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:268
 msgid "Contact Icons"
 msgstr "Icônes de contact"
@@ -1095,13 +1105,13 @@ msgstr "Date : {0}"
 msgid "Default"
 msgstr "Par défaut"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
-#. Label of a Link field in DocType 'Webmail Account'
+#. Label of the sb_signature (Section Break) field in DocType 'Webmail Account'
+#. Label of the default_signature (Link) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:294
 msgid "Default Signature"
 msgstr "Signature par défaut"
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the signature_choice (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:113
 msgid "Default Signatures"
 msgstr "Signatures par défaut"
@@ -1178,8 +1188,8 @@ msgstr "Bons de livraison"
 
 #. Option for the 'Applies To' (Select) field in DocType 'Email Signature
 #. Template'
-#. Label of a Link field in DocType 'Email Signature Template'
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the department (Link) field in DocType 'Email Signature Template'
+#. Label of the show_department (Check) field in DocType 'Email Signature
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:92
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:109
 #: frappe_webmail/public/js/signature_builder.js:70
@@ -1213,8 +1223,9 @@ msgctxt "Mailbox"
 msgid "Disabled"
 msgstr "Désactivée"
 
-#. Label of a Check field in DocType 'Email Signature Template'
-#. Label of a Small Text field in DocType 'Email Signature Template'
+#. Label of the show_disclaimer (Check) field in DocType 'Email Signature
+#. Template'
+#. Label of the disclaimer (Small Text) field in DocType 'Email Signature
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:261
 msgid "Disclaimer"
 msgstr "Mention légale"
@@ -1306,7 +1317,7 @@ msgctxt "Mail folder"
 msgid "Drafts"
 msgstr "Brouillons"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the drafts_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:359
 msgid "Drafts Folder"
 msgstr "Dossier des brouillons"
@@ -1355,7 +1366,7 @@ msgstr "Modifier le filtre"
 msgid "Editor"
 msgstr "Éditeur"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_email (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:205
 #: frappe_webmail/signatures.py:817
 #: frappe_webmail/tests/test_signature_builder.py:105
@@ -1369,7 +1380,7 @@ msgstr "Éditeur"
 msgid "Email"
 msgstr "E-mail"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the email (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:81
 msgid "Email Address"
 msgstr "Adresse email"
@@ -1388,7 +1399,7 @@ msgstr "Brouillon d'email"
 msgid "Email Filter"
 msgstr "Filtre d'email"
 
-#. Label of a Int field in DocType 'Webmail Account'
+#. Label of the email_list_width (Int) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:318
 msgid "Email List Width"
 msgstr "Largeur de la liste des e-mails"
@@ -1461,7 +1472,7 @@ msgstr "E-mail déplacé vers {0}"
 msgid "Email not found"
 msgstr "Email non trouvé"
 
-#. Label of a Data field in DocType 'Trusted Email Source'
+#. Label of the value (Data) field in DocType 'Trusted Email Source'
 #: frappe_webmail/frappe_webmail/doctype/trusted_email_source/trusted_email_source.json:23
 msgid "Email or Domain"
 msgstr "E-mail ou domaine"
@@ -1506,9 +1517,9 @@ msgstr "Message vide"
 msgid "Enable"
 msgstr "Activer"
 
-#. Label of a Check field in DocType 'Email Filter'
-#. Label of a Check field in DocType 'Email Signature Template'
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the enabled (Check) field in DocType 'Email Filter'
+#. Label of the enabled (Check) field in DocType 'Email Signature Template'
+#. Label of the enabled (Check) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:35
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:77
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:65
@@ -1665,11 +1676,6 @@ msgstr "Tous les jours à {0}"
 msgid "Every hour"
 msgstr "Toutes les heures"
 
-#: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
-#: frontend/src/components/AutomationsPanel.vue:242
-msgid "Nora reads every new PDF attachment and files the accounting papers in Document Scan."
-msgstr "Nora lit chaque nouvelle pièce jointe PDF et classe les pièces comptables dans Document Scan."
-
 #. Description of the 'Roles' (Table MultiSelect) field in DocType 'Email
 #. Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:124
@@ -1822,7 +1828,7 @@ msgstr "Renseignez au moins un champ et cliquez sur Rechercher pour trouver des 
 msgid "Fills the IMAP and SMTP servers of a provider that signs in with an address and a password."
 msgstr "Renseigne les serveurs IMAP et SMTP d'un fournisseur qui se connecte avec une adresse et un mot de passe."
 
-#. Label of a Data field in DocType 'Email Filter'
+#. Label of the filter_name (Data) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:58
 msgid "Filter Name"
 msgstr "Nom du filtre"
@@ -1859,12 +1865,13 @@ msgstr "Filtres"
 msgid "Filters allow you to automatically sort your emails."
 msgstr "Les filtres permettent de trier automatiquement vos emails."
 
-#. Label of a Small Text field in DocType 'NeoMail Snooze'
+#. Label of the folder (Small Text) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:91
 msgid "Folder"
 msgstr "Dossier"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_folder_mapping (Section Break) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:341
 msgid "Folder Mapping"
 msgstr "Mappage des dossiers"
@@ -1913,7 +1920,7 @@ msgstr "Dossier renommé"
 msgid "Folders"
 msgstr "Dossiers"
 
-#. Label of a Select field in DocType 'Email Signature Template'
+#. Label of the font (Select) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:280
 msgid "Font"
 msgstr ""
@@ -1936,12 +1943,12 @@ msgstr "Oublier votre style"
 msgid "Forward"
 msgstr "Transférer"
 
-#. Label of a Data field in DocType 'Email Draft'
+#. Label of the forward_folder (Data) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:96
 msgid "Forward Folder"
 msgstr "Dossier de transfert"
 
-#. Label of a Int field in DocType 'Email Draft'
+#. Label of the forward_uid (Int) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:91
 msgid "Forward UID"
 msgstr "UID de transfert"
@@ -1966,12 +1973,12 @@ msgstr "Frappe Drive n'est pas installé"
 msgid "French"
 msgstr "Français"
 
-#. Label of a Data field in DocType 'Email Filter'
+#. Label of the from_contains (Data) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:81
 msgid "From Contains"
 msgstr "De contient"
 
-#. Label of a Small Text field in DocType 'NeoMail Snooze'
+#. Label of the from_folder (Small Text) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:110
 msgid "From Folder"
 msgstr "Dossier d’origine"
@@ -1999,7 +2006,8 @@ msgstr "De :"
 msgid "From: {0}"
 msgstr "De : {0}"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_full_name (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:172
 msgid "Full name"
 msgstr "Nom complet"
@@ -2062,12 +2070,12 @@ msgstr ""
 msgid "HTML"
 msgstr "HTML"
 
-#. Label of a Long Text field in DocType 'Email Draft'
+#. Label of the html_content (Long Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:66
 msgid "HTML Content"
 msgstr "Contenu HTML"
 
-#. Label of a Check field in DocType 'Email Filter'
+#. Label of the has_attachment (Check) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:97
 msgid "Has Attachment"
 msgstr "Contient une pièce jointe"
@@ -2108,7 +2116,8 @@ msgstr "Masquer Nora"
 msgid "Hide folders"
 msgstr "Masquer les dossiers"
 
-#. Label of a Check field in DocType 'Email Signature Preference'
+#. Label of the hide_mobile (Check) field in DocType 'Email Signature
+#. Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:47
 #: frappe_webmail/public/js/signature_builder.js:721
 #: frontend/src/components/SignatureEditor.vue:67
@@ -2137,12 +2146,12 @@ msgstr "Fréquence"
 msgid "I opened the reply in the editor with a draft — read it, adjust it, then send."
 msgstr "J'ai ouvert la réponse dans l'éditeur avec un brouillon — lisez-le, ajustez-le, puis envoyez."
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the imap_host (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:154
 msgid "IMAP Host"
 msgstr "Serveur IMAP"
 
-#. Label of a Password field in DocType 'Webmail Account'
+#. Label of the imap_password (Password) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:200
 msgid "IMAP Password"
 msgstr "Mot de passe IMAP"
@@ -2151,12 +2160,12 @@ msgstr "Mot de passe IMAP"
 msgid "IMAP Password is required for Password authentication"
 msgstr "Le mot de passe IMAP est requis pour l'authentification par mot de passe"
 
-#. Label of a Int field in DocType 'Webmail Account'
+#. Label of the imap_port (Int) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:161
 msgid "IMAP Port"
 msgstr "Port IMAP"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_imap (Section Break) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:148
 msgid "IMAP Settings"
 msgstr "Paramètres IMAP"
@@ -2286,7 +2295,8 @@ msgstr "À la place du logo de la société : une image PNG, JPEG ou GIF parmi 
 msgid "In the Photo left layout, for the people who agree to show theirs: each person chooses in their own signature settings."
 msgstr "Dans la mise en page « Photo à gauche », pour les personnes qui acceptent de montrer la leur : chacun choisit dans ses propres paramètres de signature."
 
-#. Label of a Section Break field in DocType 'Email Signature Preference'
+#. Label of the sb_choices (Section Break) field in DocType 'Email Signature
+#. Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:31
 msgid "In the company signature"
 msgstr "Dans la signature de la société"
@@ -2300,7 +2310,7 @@ msgctxt "Mail folder"
 msgid "Inbox"
 msgstr "Réception"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the inbox_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:347
 msgid "Inbox Folder"
 msgstr "Dossier de réception"
@@ -2373,7 +2383,7 @@ msgstr "Factures de {0}"
 msgid "Invoices → Document Scan"
 msgstr "Factures → Document Scan"
 
-#. Label of a Check field in DocType 'Email Signature'
+#. Label of the is_default (Check) field in DocType 'Email Signature'
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:36
 msgid "Is Default"
 msgstr "Par défaut"
@@ -2394,7 +2404,8 @@ msgstr "Italique"
 msgid "JSON array of collapsed folder names"
 msgstr "Tableau JSON des noms de dossiers réduits"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_job_title (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:178
 msgid "Job title"
 msgstr "Fonction"
@@ -2410,17 +2421,17 @@ msgstr "Karla"
 msgid "Language"
 msgstr ""
 
-#. Label of a Datetime field in DocType 'Email Filter'
+#. Label of the last_applied (Datetime) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:150
 msgid "Last Applied"
 msgstr "Dernière application"
 
-#. Label of a Small Text field in DocType 'NeoMail Snooze'
+#. Label of the last_error (Small Text) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:135
 msgid "Last Error"
 msgstr "Dernière erreur"
 
-#. Label of a Datetime field in DocType 'Email Draft'
+#. Label of the last_saved (Datetime) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:107
 msgid "Last Saved"
 msgstr "Dernière sauvegarde"
@@ -2447,8 +2458,9 @@ msgstr "Dernière utilisation"
 msgid "Late"
 msgstr "En retard"
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
-#. Label of a Select field in DocType 'Email Signature Template'
+#. Label of the sb_layout (Section Break) field in DocType 'Email Signature
+#. Template'
+#. Label of the layout (Select) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:152
 #: frappe_webmail/public/js/signature_builder.js:443
 msgid "Layout"
@@ -2558,21 +2570,21 @@ msgstr "Local"
 msgid "Location"
 msgstr "Emplacement"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the login_id (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:193
 msgid "Login ID"
 msgstr "Identifiant de connexion"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_logo (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:242
 #: frappe_webmail/signatures.py:887
 #, fuzzy
 msgid "Logo"
 msgstr "Logo"
 
-#. Label of a Int field in DocType 'Email Signature Template'
+#. Label of the logo_width (Int) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:313
 msgid "Logo Width"
 msgstr "Largeur du logo"
@@ -2596,7 +2608,8 @@ msgstr "Logo au centre"
 msgid "Logo left"
 msgstr "Logo à gauche"
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
+#. Label of the sb_look (Section Break) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:273
 msgid "Look"
 msgstr "Apparence"
@@ -2625,9 +2638,9 @@ msgstr "Les clients de messagerie ne chargent aucune police du web : Karla s'af
 msgid "Mail settings"
 msgstr "Paramètres de messagerie"
 
-#. Label of a Data field in DocType 'NeoMail Setting'
-#. Label of a Section Break field in DocType 'NeoMail Setting'
-#. Label of a Data field in DocType 'NeoMail Snooze'
+#. Label of the account (Data) field in DocType 'NeoMail Setting'
+#. Label of the sb_mailbox (Section Break) field in DocType 'NeoMail Setting'
+#. Label of the account (Data) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:40
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:43
 #: frontend/src/components/AgentPanel.vue:115
@@ -2690,7 +2703,7 @@ msgstr "Marquer comme spam"
 msgid "Mark as unread"
 msgstr "Marquer comme non lu"
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the done_messages (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:98
 msgid "Marked as Done"
 msgstr "Marqués comme traités"
@@ -2704,7 +2717,7 @@ msgstr "Marqué comme non lu"
 msgid "Match"
 msgstr "Correspondance"
 
-#. Label of a Select field in DocType 'Email Filter'
+#. Label of the match_type (Select) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:70
 msgid "Match Type"
 msgstr "Type de correspondance"
@@ -2715,7 +2728,7 @@ msgstr "Maximum 25 Mo par fichier"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Section Break field in DocType 'NeoMail Snooze'
+#. Label of the sb_message (Section Break) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:78
 #: frontend/src/components/AgentPanel.vue:222
 #, fuzzy
@@ -2726,7 +2739,7 @@ msgstr "Message"
 msgid "Message subject"
 msgstr "Objet du message"
 
-#. Label of a Small Text field in DocType 'NeoMail Snooze'
+#. Label of the message_id (Small Text) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:84
 msgid "Message-ID"
 msgstr "Message-ID"
@@ -2741,7 +2754,7 @@ msgstr ""
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_mobile (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:198
 #: frappe_webmail/signatures.py:814
 #: frappe_webmail/tests/test_signature_builder.py:105
@@ -2865,7 +2878,7 @@ msgstr "Neoffice n'a pas pu trouver chez qui {0} reçoit son courrier : réessa
 msgid "Neoservice e-mail"
 msgstr "E-mail Neoservice"
 
-#. Label of a Select field in DocType 'Email Signature Social Link'
+#. Label of the network (Select) field in DocType 'Email Signature Social Link'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_social_link/email_signature_social_link.json:16
 msgid "Network"
 msgstr "Réseau"
@@ -2949,7 +2962,7 @@ msgstr "Nouveau nom"
 msgid "Newest first"
 msgstr "Plus récents"
 
-#. Label of a Datetime field in DocType 'NeoMail Snooze'
+#. Label of the next_try (Datetime) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:129
 msgid "Next Try (UTC)"
 msgstr "Prochaine tentative (UTC)"
@@ -3159,6 +3172,11 @@ msgid "Nora prepares replies to your e-mails in your way of writing."
 msgstr "Nora prépare des réponses à vos e-mails à votre manière d'écrire."
 
 #: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
+#: frontend/src/components/AutomationsPanel.vue:242
+msgid "Nora reads every new PDF attachment and files the accounting papers in Document Scan."
+msgstr "Nora lit chaque nouvelle pièce jointe PDF et classe les pièces comptables dans Document Scan."
+
+#: frappe_webmail/public/js/frappe_webmail.bundle.iife.js:632
 #: frontend/src/components/AutomationsPanel.vue:245
 msgid "Nora reads the new emails of this mailbox and files each PDF that is an accounting paper as a Document Scan, ready for accounting. A PDF that is surely something else stays in the email, and the report of the rule names it. Emails already processed are remembered (they are never re-imported)."
 msgstr "Nora lit les nouveaux e-mails de cette boîte et classe chaque PDF qui est une pièce comptable comme Document Scan, prêt pour la comptabilité. Un PDF qui est, à coup sûr, autre chose reste dans l’e-mail, et le compte rendu de la règle en donne le nom. Les e-mails déjà traités sont mémorisés (ils ne sont jamais réimportés)."
@@ -3234,7 +3252,7 @@ msgstr "Liste numérotée"
 msgid "OAuth"
 msgstr "OAuth"
 
-#. Label of a Select field in DocType 'Webmail Account'
+#. Label of the oauth_provider (Select) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:129
 msgid "OAuth Provider"
 msgstr "Fournisseur OAuth"
@@ -3243,12 +3261,13 @@ msgstr "Fournisseur OAuth"
 msgid "OAuth Provider is required for OAuth2 authentication"
 msgstr "Le fournisseur OAuth est requis pour l'authentification OAuth2"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the oauth_status (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:136
 msgid "OAuth Status"
 msgstr "Statut OAuth"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_oauth_tokens (Section Break) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:271
 msgid "OAuth Tokens (Internal)"
 msgstr "Jetons OAuth (Interne)"
@@ -3302,7 +3321,8 @@ msgstr "OAuth2 non connecté. Veuillez d'abord autoriser votre compte."
 msgid "Oldest first"
 msgstr "Plus anciens"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the sign_as_writer_on_shared_mailbox (Check) field in DocType
+#. 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:147
 msgid "On a shared mailbox, each person signs as themselves"
 msgstr "Sur une boîte partagée, chacun signe à son nom"
@@ -3470,7 +3490,7 @@ msgstr "Outlook"
 msgid "Outlook or Microsoft 365. The person signs in once at Microsoft: no password here."
 msgstr "Outlook ou Microsoft 365. La personne se connecte une seule fois chez Microsoft : aucun mot de passe ici."
 
-#. Label of a Link field in DocType 'Webmail Account'
+#. Label of the user (Link) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:73
 msgid "Owner"
 msgstr "Propriétaire"
@@ -3515,7 +3535,8 @@ msgctxt "NeoMail view"
 msgid "People"
 msgstr "Contacts"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the allow_personal (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:140
 msgid "People may use their own signature instead"
 msgstr "Les personnes peuvent utiliser leur propre signature à la place."
@@ -3525,7 +3546,7 @@ msgstr "Les personnes peuvent utiliser leur propre signature à la place."
 msgid "Permanently delete {0} emails? This action cannot be undone."
 msgstr "Supprimer définitivement {0} e-mails ? Cette action est irréversible."
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_phone (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:191
 #: frappe_webmail/public/js/signature_builder.js:545
 #: frappe_webmail/signatures.py:812
@@ -3542,19 +3563,21 @@ msgstr ""
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_photo (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:249
 #: frappe_webmail/signatures.py:904
 #, fuzzy
 msgid "Photo"
 msgstr "Photo"
 
-#. Label of a Small Text field in DocType 'Email Signature Preference'
+#. Label of the photo_source (Small Text) field in DocType 'Email Signature
+#. Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:65
 msgid "Photo Made From"
 msgstr "Photo issue de"
 
-#. Label of a Attach Image field in DocType 'Email Signature Preference'
+#. Label of the photo (Attach Image) field in DocType 'Email Signature
+#. Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:57
 msgid "Photo in the signature"
 msgstr "Photo dans la signature"
@@ -3624,8 +3647,9 @@ msgstr "Préparer des réponses prêtes"
 msgid "Press {0} for advanced search."
 msgstr "Appuyez sur {0} pour la recherche avancée."
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
-#. Label of a HTML field in DocType 'Email Signature Template'
+#. Label of the sb_preview (Section Break) field in DocType 'Email Signature
+#. Template'
+#. Label of the preview_html (HTML) field in DocType 'Email Signature Template'
 #: frappe_webmail/attachments.py:54
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:393
 #: frappe_webmail/public/js/signature_builder.js:528
@@ -3662,7 +3686,7 @@ msgstr "Corrige mon brouillon"
 msgid "Proofreading..."
 msgstr "Correction en cours…"
 
-#. Label of a Select field in DocType 'Webmail Account'
+#. Label of the provider_preset (Select) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:122
 msgid "Provider preset"
 msgstr "Préréglage du fournisseur"
@@ -3728,7 +3752,8 @@ msgstr "Redirection en cours…"
 msgid "Refresh"
 msgstr "Actualiser"
 
-#. Label of a Password field in DocType 'Webmail Account'
+#. Label of the oauth_refresh_token (Password) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:283
 msgid "Refresh Token"
 msgstr "Jeton de rafraîchissement"
@@ -3813,17 +3838,17 @@ msgstr "Répondre"
 msgid "Reply All"
 msgstr "Répondre à tous"
 
-#. Label of a Data field in DocType 'Email Draft'
+#. Label of the reply_to_folder (Data) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:86
 msgid "Reply To Folder"
 msgstr "Dossier de réponse"
 
-#. Label of a Data field in DocType 'Email Draft'
+#. Label of the reply_to_message_id (Data) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:76
 msgid "Reply To Message ID"
 msgstr "ID du message de réponse"
 
-#. Label of a Int field in DocType 'Email Draft'
+#. Label of the reply_to_uid (Int) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:81
 msgid "Reply To UID"
 msgstr "UID de réponse"
@@ -3870,20 +3895,21 @@ msgstr "Réessayer"
 msgid "Returned"
 msgstr "Revenu"
 
-#. Label of a Datetime field in DocType 'NeoMail Snooze'
+#. Label of the returned_at (Datetime) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:72
 msgid "Returned At (UTC)"
 msgstr "Revenu à (UTC)"
 
 #. Option for the 'Applies To' (Select) field in DocType 'Email Signature
 #. Template'
-#. Label of a Link field in DocType 'Email Signature Template Role'
+#. Label of the role (Link) field in DocType 'Email Signature Template Role'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:92
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template_role/email_signature_template_role.json:15
 msgid "Role"
 msgstr ""
 
-#. Label of a Table MultiSelect field in DocType 'Email Signature Template'
+#. Label of the roles (Table MultiSelect) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:127
 #: frappe_webmail/public/js/signature_builder.js:72
 msgid "Roles"
@@ -3899,7 +3925,7 @@ msgstr "Racine"
 msgid "Row {0}: the address of a social link must start with https://"
 msgstr "Ligne {0} : l'adresse d'un lien social doit commencer par https://"
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the rules (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:52
 msgid "Rules"
 msgstr ""
@@ -3913,17 +3939,17 @@ msgstr "Échec de l’exécution"
 msgid "Run now"
 msgstr "Exécuter maintenant"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the smtp_host (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:211
 msgid "SMTP Host"
 msgstr "Serveur SMTP"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the smtp_login_id (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:256
 msgid "SMTP Login ID"
 msgstr "Identifiant de connexion SMTP"
 
-#. Label of a Password field in DocType 'Webmail Account'
+#. Label of the smtp_password (Password) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:263
 msgid "SMTP Password"
 msgstr "Mot de passe SMTP"
@@ -3932,12 +3958,12 @@ msgstr "Mot de passe SMTP"
 msgid "SMTP Password is required for Password authentication"
 msgstr "Le mot de passe SMTP est requis pour l'authentification par mot de passe"
 
-#. Label of a Int field in DocType 'Webmail Account'
+#. Label of the smtp_port (Int) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:218
 msgid "SMTP Port"
 msgstr "Port SMTP"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_smtp (Section Break) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:206
 msgid "SMTP Settings"
 msgstr "Paramètres SMTP"
@@ -3954,7 +3980,7 @@ msgstr "Serveur SMTP"
 msgid "SMTP: Connected successfully"
 msgstr "SMTP : Connexion réussie"
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the safe_senders (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:85
 msgid "Safe Senders"
 msgstr "Expéditeurs de confiance"
@@ -4128,7 +4154,7 @@ msgstr "Erreur d'envoi"
 msgid "Sender"
 msgstr "Expéditeur"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the sender_name (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:89
 msgid "Sender Name"
 msgstr "Nom de l'expéditeur"
@@ -4160,7 +4186,7 @@ msgctxt "Mail folder"
 msgid "Sent"
 msgstr "Envoyés"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the sent_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:353
 msgid "Sent Folder"
 msgstr "Dossier Envoyés"
@@ -4203,7 +4229,8 @@ msgstr "Partager aussi les pièces jointes"
 msgid "Share with"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_shared_access (Section Break) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:94
 msgid "Shared Access"
 msgstr "Accès partagé"
@@ -4213,7 +4240,7 @@ msgstr "Accès partagé"
 msgid "Shared Drive"
 msgstr "Drive partagé"
 
-#. Label of a Table field in DocType 'Webmail Account'
+#. Label of the allowed_users (Table) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:100
 msgid "Shared With"
 msgstr "Partagé avec"
@@ -4265,7 +4292,8 @@ msgstr "Afficher les dossiers"
 msgid "Show my photo"
 msgstr "Afficher ma photo"
 
-#. Label of a Check field in DocType 'Email Signature Preference'
+#. Label of the photo_allowed (Check) field in DocType 'Email Signature
+#. Preference'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_preference/email_signature_preference.json:39
 #: frontend/src/components/SignatureEditor.vue:45
 msgid "Show my photo in the company signature"
@@ -4291,12 +4319,12 @@ msgstr "Affichée dans la signature de tout le monde à la place de sa propre ad
 msgid "Shown under the signature, in small print, when Disclaimer is ticked above."
 msgstr "Affichée sous la signature, en petits caractères, lorsque « Mention légale » est cochée ci-dessus."
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the sidebar_collapsed (Check) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:326
 msgid "Sidebar Collapsed"
 msgstr "Colonne des dossiers repliée"
 
-#. Label of a Int field in DocType 'Webmail Account'
+#. Label of the sidebar_width (Int) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:312
 msgid "Sidebar Width"
 msgstr "Largeur de la barre latérale"
@@ -4322,17 +4350,17 @@ msgstr "La connexion"
 msgid "Signature"
 msgstr "Signature"
 
-#. Label of a Text Editor field in DocType 'Email Signature'
+#. Label of the content (Text Editor) field in DocType 'Email Signature'
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:42
 msgid "Signature Content"
 msgstr "Contenu de la signature"
 
-#. Label of a Attach Image field in DocType 'Email Signature Template'
+#. Label of the logo (Attach Image) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:306
 msgid "Signature Logo"
 msgstr "Logo de signature"
 
-#. Label of a Data field in DocType 'Email Signature'
+#. Label of the signature_name (Data) field in DocType 'Email Signature'
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:28
 msgid "Signature Name"
 msgstr "Nom de la signature"
@@ -4355,7 +4383,7 @@ msgstr "Signature enregistrée"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the signatures (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:66
 #: frappe_webmail/public/js/signature_builder.js:126
 #: frappe_webmail/public/js/signature_builder.js:128
@@ -4364,12 +4392,14 @@ msgstr "Signature enregistrée"
 msgid "Signatures"
 msgstr "Signatures"
 
-#. Label of a Table field in DocType 'Email Signature Template'
+#. Label of the social_links (Table) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:322
 msgid "Social Links"
 msgstr "Liens vers les réseaux sociaux"
 
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_social_links (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:255
 msgid "Social links"
 msgstr "Liens sociaux"
@@ -4398,7 +4428,7 @@ msgctxt "Mail folder"
 msgid "Spam"
 msgstr "Indésirables"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the spam_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:371
 msgid "Spam Folder"
 msgstr "Dossier Indésirables"
@@ -4427,17 +4457,17 @@ msgstr "Suivis"
 msgid "Starting style analysis..."
 msgstr "Démarrage de l’analyse du style…"
 
-#. Label of a Select field in DocType 'NeoMail Snooze'
+#. Label of the state (Select) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:54
 msgid "State"
 msgstr "État"
 
-#. Label of a Data field in DocType 'NeoMail Setting'
+#. Label of the signatures_state (Data) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:74
 msgid "State of the Signatures"
 msgstr "État des signatures"
 
-#. Label of a Section Break field in DocType 'Email Filter'
+#. Label of the sb_stats (Section Break) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:138
 msgid "Statistics"
 msgstr "Statistiques"
@@ -4446,13 +4476,13 @@ msgstr "Statistiques"
 msgid "Stop ready replies"
 msgstr "Arrêter les réponses prêtes"
 
-#. Label of a Data field in DocType 'Email Draft'
+#. Label of the subject (Data) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:61
 #: frontend/src/components/AgentPanel.vue:218
 msgid "Subject"
 msgstr "Objet"
 
-#. Label of a Data field in DocType 'Email Filter'
+#. Label of the subject_contains (Data) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:91
 msgid "Subject Contains"
 msgstr "Sujet contient"
@@ -4516,7 +4546,7 @@ msgstr "Synk n’est pas accessible pour vous."
 msgid "System Manager"
 msgstr "Gestionnaire système"
 
-#. Label of a JSON field in DocType 'NeoMail Setting'
+#. Label of the sender_streams (JSON) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:105
 msgid "Tabs Chosen per Sender"
 msgstr "Onglets choisis par expéditeur"
@@ -4534,7 +4564,7 @@ msgstr "Tahoma"
 msgid "Takes {0}"
 msgstr "Prend {0}"
 
-#. Label of a Data field in DocType 'Email Filter'
+#. Label of the target_folder (Data) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:121
 msgid "Target Folder"
 msgstr "Dossier cible"
@@ -4547,7 +4577,8 @@ msgstr "Le dossier cible est requis pour l'action de déplacement"
 msgid "Template"
 msgstr ""
 
-#. Label of a Data field in DocType 'Email Signature Template'
+#. Label of the template_name (Data) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:66
 msgid "Template Name"
 msgstr "Nom du modèle"
@@ -4560,7 +4591,7 @@ msgstr "Tester la connexion"
 msgid "Testing Connection"
 msgstr "Test de connexion"
 
-#. Label of a Long Text field in DocType 'Email Draft'
+#. Label of the text_content (Long Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:71
 msgid "Text Content"
 msgstr "Contenu texte"
@@ -5114,7 +5145,7 @@ msgstr "Pour cette personne, ce modèle ne contient rien : tout ce qu'il affich
 msgid "Those of the recipients first, then the most recent"
 msgstr "Ceux des destinataires d'abord, puis les plus récents"
 
-#. Label of a Int field in DocType 'Email Filter'
+#. Label of the times_applied (Int) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:144
 msgid "Times Applied"
 msgstr "Nombre d'applications"
@@ -5124,14 +5155,14 @@ msgctxt "Search help"
 msgid "Tips"
 msgstr "Astuces"
 
-#. Label of a Small Text field in DocType 'Email Draft'
+#. Label of the to_recipients (Small Text) field in DocType 'Email Draft'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:45
 #: frontend/src/components/AgentPanel.vue:214
 #: frontend/src/components/AgentPanel.vue:245
 msgid "To"
 msgstr "À"
 
-#. Label of a Data field in DocType 'Email Filter'
+#. Label of the to_contains (Data) field in DocType 'Email Filter'
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:86
 msgid "To Contains"
 msgstr "À contient"
@@ -5184,7 +5215,8 @@ msgstr "À : {0}"
 msgid "Toggle star"
 msgstr "Étoile (activer/désactiver)"
 
-#. Label of a Datetime field in DocType 'Webmail Account'
+#. Label of the oauth_token_expiry (Datetime) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:289
 msgid "Token Expiry"
 msgstr "Expiration du jeton"
@@ -5230,7 +5262,7 @@ msgctxt "Mail folder"
 msgid "Trash"
 msgstr "Corbeille"
 
-#. Label of a Data field in DocType 'Webmail Account'
+#. Label of the trash_folder (Data) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:365
 msgid "Trash Folder"
 msgstr "Dossier Corbeille"
@@ -5243,8 +5275,8 @@ msgstr "Dossier Corbeille"
 msgid "Trebuchet MS"
 msgstr "Trebuchet MS"
 
-#. Label of a Section Break field in DocType 'NeoMail Snooze'
-#. Label of a Int field in DocType 'NeoMail Snooze'
+#. Label of the sb_tries (Section Break) field in DocType 'NeoMail Snooze'
+#. Label of the tries (Int) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:116
 msgid "Tries"
 msgstr "Tentatives"
@@ -5254,8 +5286,9 @@ msgstr "Tentatives"
 msgid "Trusted Email Source"
 msgstr "Source d'e-mail fiable"
 
-#. Label of a Section Break field in DocType 'Webmail Account'
-#. Label of a Table field in DocType 'Webmail Account'
+#. Label of the sb_trusted_sources (Section Break) field in DocType 'Webmail
+#. Account'
+#. Label of the trusted_sources (Table) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:384
 msgid "Trusted Sources"
 msgstr "Sources fiables"
@@ -5274,7 +5307,7 @@ msgstr "Essai des serveurs de la boîte…"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Select field in DocType 'Trusted Email Source'
+#. Label of the source_type (Select) field in DocType 'Trusted Email Source'
 #: frappe_webmail/frappe_webmail/doctype/trusted_email_source/trusted_email_source.json:15
 #, fuzzy
 msgid "Type"
@@ -5296,24 +5329,25 @@ msgstr "Saisissez les serveurs fournis par le fournisseur : IMAP et SMTP."
 msgid "Type words to search subject, body and sender."
 msgstr "Tapez des mots pour chercher dans le sujet, le corps et l'expéditeur."
 
-#. Label of a Section Break field in DocType 'Webmail Account'
+#. Label of the sb_ui_preferences (Section Break) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:306
 msgid "UI Preferences"
 msgstr "Préférences de l'interface"
 
-#. Label of a Long Int field in DocType 'NeoMail Snooze'
+#. Label of the uid (Long Int) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:97
 msgid "UID"
 msgstr "UID"
 
-#. Label of a Long Int field in DocType 'NeoMail Snooze'
+#. Label of the uidvalidity (Long Int) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:103
 msgid "UIDVALIDITY"
 msgstr "UIDVALIDITY"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#. Label of a Data field in DocType 'Email Signature Social Link'
+#. Label of the url (Data) field in DocType 'Email Signature Social Link'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_social_link/email_signature_social_link.json:25
 #, fuzzy
 msgid "URL"
@@ -5342,38 +5376,42 @@ msgstr "Action de dossier inconnue."
 msgid "Unread"
 msgstr "Non lus"
 
-#. Label of a Datetime field in DocType 'NeoMail Snooze'
+#. Label of the until_utc (Datetime) field in DocType 'NeoMail Snooze'
 #: frappe_webmail/frappe_webmail/doctype/neomail_snooze/neomail_snooze.json:64
 msgid "Until (UTC)"
 msgstr "Jusqu’à (UTC)"
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the imap_ssl (Check) field in DocType 'Webmail Account'
+#. Label of the smtp_ssl (Check) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:167
 msgid "Use SSL"
 msgstr "Utiliser SSL"
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the imap_starttls (Check) field in DocType 'Webmail Account'
+#. Label of the smtp_starttls (Check) field in DocType 'Webmail Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:175
 msgid "Use STARTTLS"
 msgstr "Utiliser STARTTLS"
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the smtp_login_id_is_different (Check) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:250
 msgid "Use a different SMTP login ID"
 msgstr "Utiliser un autre identifiant de connexion pour le serveur sortant (SMTP)"
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the login_id_is_different (Check) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:187
 msgid "Use a different login ID"
 msgstr "Utiliser un autre identifiant de connexion"
 
-#. Label of a Link field in DocType 'Email Draft'
-#. Label of a Link field in DocType 'Email Filter'
-#. Label of a Link field in DocType 'Email Signature'
-#. Label of a Link field in DocType 'Email Signature Preference'
-#. Label of a Link field in DocType 'NeoMail Setting'
-#. Label of a Link field in DocType 'NeoMail Snooze'
-#. Label of a Link field in DocType 'Webmail Account User'
+#. Label of the user (Link) field in DocType 'Email Draft'
+#. Label of the user (Link) field in DocType 'Email Filter'
+#. Label of the user (Link) field in DocType 'Email Signature'
+#. Label of the user (Link) field in DocType 'Email Signature Preference'
+#. Label of the user (Link) field in DocType 'NeoMail Setting'
+#. Label of the user (Link) field in DocType 'NeoMail Snooze'
+#. Label of the user (Link) field in DocType 'Webmail Account User'
 #: frappe_webmail/frappe_webmail/doctype/email_draft/email_draft.json:29
 #: frappe_webmail/frappe_webmail/doctype/email_filter/email_filter.json:41
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.json:20
@@ -5386,7 +5424,7 @@ msgstr "Utilisateur"
 
 #. Option for the 'Applies To' (Select) field in DocType 'Email Signature
 #. Template'
-#. Label of a Link field in DocType 'Email Signature Template'
+#. Label of the user_group (Link) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:92
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:118
 #: frappe_webmail/public/js/signature_builder.js:71
@@ -5406,7 +5444,8 @@ msgstr "Utilisateur {0} introuvable"
 msgid "Verdana"
 msgstr "Verdana"
 
-#. Label of a Check field in DocType 'Webmail Account'
+#. Label of the smtp_verify_certificate (Check) field in DocType 'Webmail
+#. Account'
 #: frappe_webmail/frappe_webmail/doctype/webmail_account/webmail_account.json:238
 msgid "Verify the SMTP server's certificate"
 msgstr "Vérifier le certificat du serveur SMTP"
@@ -5442,7 +5481,8 @@ msgstr "La messagerie fait partie du bureau : votre compte n'y a pas accès."
 
 #. Option for the 'Network' (Select) field in DocType 'Email Signature Social
 #. Link'
-#. Label of a Check field in DocType 'Email Signature Template'
+#. Label of the show_website (Check) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_social_link/email_signature_social_link.json:17
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:223
 #: frappe_webmail/signatures.py:819 frappe_webmail/signatures.py:827
@@ -5489,7 +5529,8 @@ msgstr "Que répondre ?"
 msgid "What the banner says, in a few words: shown where the picture is not, and read out to those who listen to their mail."
 msgstr "Ce que dit la bannière, en quelques mots : ce texte s'affiche là où l'image n'apparaît pas, et il est lu à voix haute pour ceux qui écoutent leurs e-mails."
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
+#. Label of the sb_show (Section Break) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:166
 msgid "What to show"
 msgstr "Éléments à afficher"
@@ -5541,7 +5582,8 @@ msgstr "Quelles automatisations sont actives ?"
 msgid "Who else reads this mailbox?"
 msgstr "Qui d'autre lit cette boîte ?"
 
-#. Label of a Section Break field in DocType 'Email Signature Template'
+#. Label of the sb_scope (Section Break) field in DocType 'Email Signature
+#. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:82
 msgid "Who it applies to"
 msgstr "À qui s'applique ce modèle"
@@ -5566,7 +5608,7 @@ msgstr "Pour qui"
 msgid "Whose mailbox is it?"
 msgstr "Pour qui est cette boîte ?"
 
-#. Label of a Section Break field in DocType 'NeoMail Setting'
+#. Label of the sb_window (Section Break) field in DocType 'NeoMail Setting'
 #: frappe_webmail/frappe_webmail/doctype/neomail_setting/neomail_setting.json:47
 msgid "Window"
 msgstr "Fenêtre"
@@ -5859,7 +5901,7 @@ msgstr "déplacer"
 
 #: frappe_webmail/public/js/signature_builder.js:117
 msgid "off"
-msgstr ""
+msgstr "Désactivé"
 
 #: frontend/src/components/AgentPanel.vue:155
 msgid "paused"
