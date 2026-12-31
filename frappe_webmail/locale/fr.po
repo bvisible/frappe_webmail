@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-30 10:39+0000\n"
+"POT-Creation-Date: 2026-12-31 10:44+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -66,7 +66,7 @@ msgstr "1 autre message dans cette conversation"
 msgid "1st of the month at {0}"
 msgstr "Le 1er du mois à {0}"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:156
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:171
 msgid "A call to action needs both its label and its address."
 msgstr "Un appel à l'action doit avoir à la fois son libellé et son adresse."
 
@@ -86,7 +86,7 @@ msgstr "Un contact doit avoir un nom, une entreprise ou une adresse."
 msgid "A copy of this message is put away already."
 msgstr "Une copie de ce message a déjà été archivée."
 
-#: frappe_webmail/webmail_api.py:2057
+#: frappe_webmail/webmail_api.py:2060
 msgid "A folder with this name already exists"
 msgstr "Un dossier portant ce nom existe déjà"
 
@@ -206,10 +206,10 @@ msgstr "Couleur d'accent"
 msgid "Access Token"
 msgstr "Jeton d'accès"
 
-#: frappe_webmail/webmail_api.py:318 frappe_webmail/webmail_api.py:2489
-#: frappe_webmail/webmail_api.py:2552 frappe_webmail/webmail_api.py:2581
-#: frappe_webmail/webmail_api.py:3122 frappe_webmail/webmail_api.py:3164
-#: frappe_webmail/webmail_api.py:3914
+#: frappe_webmail/webmail_api.py:318 frappe_webmail/webmail_api.py:2497
+#: frappe_webmail/webmail_api.py:2560 frappe_webmail/webmail_api.py:2589
+#: frappe_webmail/webmail_api.py:3130 frappe_webmail/webmail_api.py:3172
+#: frappe_webmail/webmail_api.py:3922
 msgid "Access denied"
 msgstr "Accès refusé"
 
@@ -225,7 +225,7 @@ msgstr "Accès refusé à ce compte"
 msgid "Account"
 msgstr "Compte"
 
-#: frappe_webmail/webmail_api.py:3777
+#: frappe_webmail/webmail_api.py:3785
 msgid "Account is disabled"
 msgstr "Le compte est désactivé"
 
@@ -237,8 +237,8 @@ msgstr "Le compte n'est pas configuré pour OAuth2"
 msgid "Account is not using OAuth2"
 msgstr "Le compte n'utilise pas OAuth2"
 
-#: frappe_webmail/webmail_api.py:3756 frappe_webmail/webmail_api.py:3758
-#: frappe_webmail/webmail_api.py:3774
+#: frappe_webmail/webmail_api.py:3764 frappe_webmail/webmail_api.py:3766
+#: frappe_webmail/webmail_api.py:3782
 msgid "Account not found"
 msgstr "Compte introuvable"
 
@@ -374,7 +374,7 @@ msgstr "Tous les réglages : logo, police, mention de confidentialité, bandeau
 msgid "Already among the scanned documents"
 msgstr "Déjà parmi les scans de documents"
 
-#: frappe_webmail/webmail_api.py:3372
+#: frappe_webmail/webmail_api.py:3380
 msgid "Already in trusted list"
 msgstr "Déjà dans la liste de confiance"
 
@@ -601,7 +601,7 @@ msgstr "Joint à {0} {1}"
 msgid "Attaching…"
 msgstr "Ajout en cours…"
 
-#: frappe_webmail/webmail_api.py:2264
+#: frappe_webmail/webmail_api.py:2267
 msgid "Attachment not found"
 msgstr "Pièce jointe introuvable"
 
@@ -643,7 +643,7 @@ msgstr "Automatisations sur cette boîte mail"
 #. Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:356
 #: frappe_webmail/signatures.py:933
-#: frappe_webmail/tests/test_signatures.py:2012
+#: frappe_webmail/tests/test_signatures.py:2010
 msgid "Banner"
 msgstr ""
 
@@ -741,15 +741,15 @@ msgstr "Annuler"
 msgid "Cancelled"
 msgstr "Annulée"
 
-#: frappe_webmail/webmail_api.py:2139
+#: frappe_webmail/webmail_api.py:2142
 msgid "Cannot delete folder with subfolders"
 msgstr "Impossible de supprimer un dossier contenant des sous-dossiers"
 
-#: frappe_webmail/webmail_api.py:2126
+#: frappe_webmail/webmail_api.py:2129
 msgid "Cannot delete this folder"
 msgstr "Impossible de supprimer ce dossier"
 
-#: frappe_webmail/webmail_api.py:2045
+#: frappe_webmail/webmail_api.py:2048
 msgid "Cannot rename this folder"
 msgstr "Impossible de renommer ce dossier"
 
@@ -817,19 +817,19 @@ msgstr "Choisissez une heure à venir."
 msgid "Choose a user group"
 msgstr "Choisissez un groupe d'utilisateurs"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:110
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:125
 msgid "Choose at least one role this template applies to."
 msgstr "Choisissez au moins un rôle auquel ce modèle s'applique."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:96
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:111
 msgid "Choose the company this template applies to."
 msgstr "Choisissez la société à laquelle ce modèle s'applique."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:98
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:113
 msgid "Choose the department this template applies to."
 msgstr "Choisissez le département auquel ce modèle s'applique."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:100
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:115
 msgid "Choose the user group this template applies to."
 msgstr "Choisissez le groupe d'utilisateurs auquel ce modèle s'applique."
 
@@ -978,11 +978,11 @@ msgstr "Icônes de contact"
 msgid "Contact created: {0}"
 msgstr "Contact créé : {0}"
 
-#: frappe_webmail/webmail_api.py:3002
+#: frappe_webmail/webmail_api.py:3010
 msgid "Contact not found"
 msgstr "Contact non trouvé"
 
-#: frappe_webmail/webmail_api.py:2843
+#: frappe_webmail/webmail_api.py:2851
 msgid "Contact with this email already exists"
 msgstr "Un contact avec cet email existe déjà"
 
@@ -1025,7 +1025,7 @@ msgstr "Impossible de supprimer l’automatisation"
 msgid "Could not load the automations"
 msgstr "Impossible de charger les automatisations"
 
-#: frappe_webmail/webmail_api.py:3995
+#: frappe_webmail/webmail_api.py:4003
 msgid "Could not read file content"
 msgstr "Impossible de lire le contenu du fichier"
 
@@ -1234,11 +1234,11 @@ msgstr "Mention légale"
 msgid "Disconnect OAuth"
 msgstr "Déconnecter OAuth"
 
-#: frappe_webmail/webmail_api.py:4228
+#: frappe_webmail/webmail_api.py:4236
 msgid "DocType and document name are required"
 msgstr "Le DocType et le nom du document sont requis"
 
-#: frappe_webmail/webmail_api.py:4101 frappe_webmail/webmail_api.py:4130
+#: frappe_webmail/webmail_api.py:4109 frappe_webmail/webmail_api.py:4138
 msgid "DocType is required"
 msgstr "Le DocType est requis"
 
@@ -1250,7 +1250,7 @@ msgstr "Le DocType est requis"
 msgid "Document"
 msgstr "Document"
 
-#: frappe_webmail/webmail_api.py:4233
+#: frappe_webmail/webmail_api.py:4241
 msgid "Document not found"
 msgstr "Document introuvable"
 
@@ -1303,11 +1303,11 @@ msgstr "Brouillon supprimé"
 msgid "Draft inserted in a new message — add the recipient and the subject, then send."
 msgstr "J'ai inséré le brouillon dans un nouveau message — ajoutez le destinataire et l'objet, puis envoyez."
 
-#: frappe_webmail/webmail_api.py:2547 frappe_webmail/webmail_api.py:2576
+#: frappe_webmail/webmail_api.py:2555 frappe_webmail/webmail_api.py:2584
 msgid "Draft not found"
 msgstr "Brouillon non trouvé"
 
-#: frappe_webmail/webmail_api.py:1936
+#: frappe_webmail/webmail_api.py:1939
 #: frontend/src/components/EmailComposer.vue:787
 msgid "Draft saved"
 msgstr "Brouillon sauvegardé"
@@ -1322,7 +1322,7 @@ msgstr "Brouillons"
 msgid "Drafts Folder"
 msgstr "Dossier des brouillons"
 
-#: frappe_webmail/webmail_api.py:1910
+#: frappe_webmail/webmail_api.py:1913
 msgid "Drafts folder not found"
 msgstr "Dossier Brouillons non trouvé"
 
@@ -1369,13 +1369,13 @@ msgstr "Éditeur"
 #. Label of the show_email (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:205
 #: frappe_webmail/signatures.py:817
-#: frappe_webmail/tests/test_signature_builder.py:105
-#: frappe_webmail/tests/test_signature_builder.py:109
-#: frappe_webmail/tests/test_signatures.py:245
-#: frappe_webmail/tests/test_signatures.py:687
-#: frappe_webmail/tests/test_signatures.py:858
-#: frappe_webmail/tests/test_signatures.py:1234
-#: frappe_webmail/tests/test_signatures.py:1415
+#: frappe_webmail/tests/test_signature_builder.py:106
+#: frappe_webmail/tests/test_signature_builder.py:110
+#: frappe_webmail/tests/test_signatures.py:246
+#: frappe_webmail/tests/test_signatures.py:688
+#: frappe_webmail/tests/test_signatures.py:859
+#: frappe_webmail/tests/test_signatures.py:1235
+#: frappe_webmail/tests/test_signatures.py:1416
 #: frontend/src/components/AutomationsPanel.vue:144
 msgid "Email"
 msgstr "E-mail"
@@ -1437,7 +1437,7 @@ msgstr "Rôle du modèle de signature e-mail"
 msgid "Email address"
 msgstr "Adresse e-mail"
 
-#: frappe_webmail/webmail_api.py:2836
+#: frappe_webmail/webmail_api.py:2844
 msgid "Email address is required"
 msgstr "L'adresse email est requise"
 
@@ -1466,9 +1466,9 @@ msgstr "E-mail déplacé"
 msgid "Email moved to {0}"
 msgstr "E-mail déplacé vers {0}"
 
-#: frappe_webmail/webmail_api.py:1439 frappe_webmail/webmail_api.py:1764
-#: frappe_webmail/webmail_api.py:2253 frappe_webmail/webmail_api.py:2892
-#: frappe_webmail/webmail_api.py:3201
+#: frappe_webmail/webmail_api.py:1442 frappe_webmail/webmail_api.py:1767
+#: frappe_webmail/webmail_api.py:2256 frappe_webmail/webmail_api.py:2900
+#: frappe_webmail/webmail_api.py:3209
 msgid "Email not found"
 msgstr "Email non trouvé"
 
@@ -1477,7 +1477,7 @@ msgstr "Email non trouvé"
 msgid "Email or Domain"
 msgstr "E-mail ou domaine"
 
-#: frappe_webmail/webmail_api.py:1721
+#: frappe_webmail/webmail_api.py:1724
 msgid "Email sent successfully"
 msgstr "Email envoyé avec succès"
 
@@ -1552,7 +1552,7 @@ msgstr "Saisissez le mot de passe actuel de ce compte pour vous reconnecter."
 msgid "Enter the email address to report to"
 msgstr "Saisissez l’adresse e-mail à laquelle envoyer le rapport"
 
-#: frappe_webmail/webmail_api.py:4035
+#: frappe_webmail/webmail_api.py:4043
 msgid "Entity name is required"
 msgstr "Le nom de l'entité est requis"
 
@@ -1752,7 +1752,7 @@ msgstr "Échec de l'ajout de la pièce jointe : {0}"
 msgid "Failed to connect to IMAP server: {0}"
 msgstr "Échec de connexion au serveur IMAP : {0}"
 
-#: frappe_webmail/webmail_api.py:4252
+#: frappe_webmail/webmail_api.py:4260
 #, python-brace-format
 msgid "Failed to generate PDF: {0}"
 msgstr "Échec de la génération du PDF : {0}"
@@ -1780,7 +1780,7 @@ msgstr "Échec du rafraîchissement du jeton OAuth"
 msgid "Failed to refresh OAuth token: {0}"
 msgstr "Échec du rafraîchissement du jeton OAuth : {0}"
 
-#: frappe_webmail/webmail_api.py:1727
+#: frappe_webmail/webmail_api.py:1730
 #, python-brace-format
 msgid "Failed to send email: {0}"
 msgstr "Échec de l'envoi de l'email : {0}"
@@ -1804,11 +1804,11 @@ msgctxt "NeoMail pane"
 msgid "Favourites"
 msgstr "Favoris"
 
-#: frappe_webmail/webmail_api.py:3973
+#: frappe_webmail/webmail_api.py:3981
 msgid "File URL is required"
 msgstr "L'URL du fichier est requise"
 
-#: frappe_webmail/webmail_api.py:3986
+#: frappe_webmail/webmail_api.py:3994
 msgid "File not found"
 msgstr "Fichier introuvable"
 
@@ -1849,7 +1849,7 @@ msgstr "Nom du filtre"
 msgid "Filter name is required"
 msgstr "Le nom du filtre est requis"
 
-#: frappe_webmail/webmail_api.py:3117 frappe_webmail/webmail_api.py:3159
+#: frappe_webmail/webmail_api.py:3125 frappe_webmail/webmail_api.py:3167
 msgid "Filter not found"
 msgstr "Filtre non trouvé"
 
@@ -1906,7 +1906,7 @@ msgstr "Nom du dossier"
 msgid "Folder name is required"
 msgstr "Le nom du dossier est requis"
 
-#: frappe_webmail/webmail_api.py:2053 frappe_webmail/webmail_api.py:2134
+#: frappe_webmail/webmail_api.py:2056 frappe_webmail/webmail_api.py:2137
 msgid "Folder not found"
 msgstr "Dossier introuvable"
 
@@ -2362,7 +2362,7 @@ msgstr "Adresse email invalide : {0}"
 msgid "Invalid or expired OAuth state"
 msgstr "État OAuth invalide ou expiré"
 
-#: frappe_webmail/webmail_api.py:3364
+#: frappe_webmail/webmail_api.py:3372
 msgid "Invalid source type. Must be 'Sender' or 'Domain'"
 msgstr "Type de source invalide. Doit être 'Sender' ou 'Domain'"
 
@@ -2499,7 +2499,7 @@ msgstr "Lien"
 msgid "Link URL:"
 msgstr "URL du lien :"
 
-#: frappe_webmail/webmail_api.py:3012
+#: frappe_webmail/webmail_api.py:3020
 msgid "Link already exists"
 msgstr "Le lien existe déjà"
 
@@ -2757,14 +2757,14 @@ msgstr ""
 #. Label of the show_mobile (Check) field in DocType 'Email Signature Template'
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:198
 #: frappe_webmail/signatures.py:814
-#: frappe_webmail/tests/test_signature_builder.py:105
-#: frappe_webmail/tests/test_signatures.py:245
-#: frappe_webmail/tests/test_signatures.py:284
-#: frappe_webmail/tests/test_signatures.py:311
-#: frappe_webmail/tests/test_signatures.py:653
-#: frappe_webmail/tests/test_signatures.py:857
-#: frappe_webmail/tests/test_signatures.py:909
-#: frappe_webmail/tests/test_signatures.py:2136
+#: frappe_webmail/tests/test_signature_builder.py:106
+#: frappe_webmail/tests/test_signatures.py:246
+#: frappe_webmail/tests/test_signatures.py:285
+#: frappe_webmail/tests/test_signatures.py:312
+#: frappe_webmail/tests/test_signatures.py:654
+#: frappe_webmail/tests/test_signatures.py:858
+#: frappe_webmail/tests/test_signatures.py:910
+#: frappe_webmail/tests/test_signatures.py:2134
 #, fuzzy
 msgid "Mobile"
 msgstr "Mobile"
@@ -2805,7 +2805,7 @@ msgstr "Déplacer vers {0}"
 msgid "My Drive"
 msgstr "Mon Drive"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:249
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:254
 #: frappe_webmail/public/js/mail_team.js:456
 msgid "My mail"
 msgstr "Mon courrier"
@@ -3060,7 +3060,7 @@ msgstr "Aucune autre personne de ce message ne fait partie de votre espace de tr
 msgid "No one else on this message uses Synk."
 msgstr "Aucune autre personne de ce message n’utilise Synk."
 
-#: frappe_webmail/webmail_api.py:4104 frappe_webmail/webmail_api.py:4134
+#: frappe_webmail/webmail_api.py:4112 frappe_webmail/webmail_api.py:4142
 #, python-brace-format
 msgid "No permission to read {0}"
 msgstr "Aucune autorisation pour lire {0}"
@@ -3200,7 +3200,7 @@ msgstr "Le modèle de Nora n'a pas répondu (service surchargé). Veuillez rées
 msgid "Not a template"
 msgstr "Ce n'est pas un modèle."
 
-#: frappe_webmail/webmail_api.py:3395 frappe_webmail/webmail_api.py:3413
+#: frappe_webmail/webmail_api.py:3403 frappe_webmail/webmail_api.py:3421
 msgid "Not found in trusted list"
 msgstr "Introuvable dans la liste de confiance"
 
@@ -3217,7 +3217,7 @@ msgstr "Non utilisé"
 #: frappe_webmail/mail_team.py:70 frappe_webmail/mailcraft_jmap.py:651
 #: frappe_webmail/mailcraft_jmap.py:972 frappe_webmail/mailcraft_notes.py:427
 #: frappe_webmail/signature_builder.py:37 frappe_webmail/signatures.py:1033
-#: frappe_webmail/webmail_api.py:2614 frappe_webmail/webmail_api.py:2682
+#: frappe_webmail/webmail_api.py:2622 frappe_webmail/webmail_api.py:2690
 msgid "Not permitted"
 msgstr ""
 
@@ -3345,7 +3345,7 @@ msgstr "Un modèle par groupe de personnes : attribuez-le à des rôles, à un 
 msgid "Only Trash and Junk Email are emptied."
 msgstr "Seuls les dossiers Éléments supprimés et Courrier indésirable peuvent être vidés."
 
-#: frappe_webmail/webmail_api.py:2099
+#: frappe_webmail/webmail_api.py:2102
 msgid "Only Trash and Spam folders can be emptied"
 msgstr "Seuls les dossiers Corbeille et Indésirables peuvent être vidés"
 
@@ -3392,7 +3392,7 @@ msgstr "Seul l'administrateur de la société gère les boîtes de l'équipe."
 msgid "Only the desk's people have choices of the company signature."
 msgstr "Seuls les utilisateurs du bureau peuvent faire des choix pour la signature de la société."
 
-#: frappe_webmail/webmail_api.py:3792
+#: frappe_webmail/webmail_api.py:3800
 msgid "Only the owner of this mailbox can change its settings."
 msgstr "Seul le propriétaire de cette boîte mail peut en modifier les paramètres."
 
@@ -3550,14 +3550,14 @@ msgstr "Supprimer définitivement {0} e-mails ? Cette action est irréversible.
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:191
 #: frappe_webmail/public/js/signature_builder.js:545
 #: frappe_webmail/signatures.py:812
-#: frappe_webmail/tests/test_signature_builder.py:105
 #: frappe_webmail/tests/test_signature_builder.py:106
-#: frappe_webmail/tests/test_signature_builder.py:108
-#: frappe_webmail/tests/test_signature_builder.py:113
-#: frappe_webmail/tests/test_signatures.py:245
-#: frappe_webmail/tests/test_signatures.py:652
-#: frappe_webmail/tests/test_signatures.py:856
-#: frappe_webmail/tests/test_signatures.py:1673
+#: frappe_webmail/tests/test_signature_builder.py:107
+#: frappe_webmail/tests/test_signature_builder.py:109
+#: frappe_webmail/tests/test_signature_builder.py:114
+#: frappe_webmail/tests/test_signatures.py:246
+#: frappe_webmail/tests/test_signatures.py:653
+#: frappe_webmail/tests/test_signatures.py:857
+#: frappe_webmail/tests/test_signatures.py:1674
 msgid "Phone"
 msgstr ""
 
@@ -3920,7 +3920,7 @@ msgstr ""
 msgid "Root level"
 msgstr "Racine"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:150
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:165
 #, python-brace-format
 msgid "Row {0}: the address of a social link must start with https://"
 msgstr "Ligne {0} : l'adresse d'un lien social doit commencer par https://"
@@ -4054,7 +4054,7 @@ msgstr "Sauvegarde..."
 msgid "Saving…"
 msgstr "Enregistrement…"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:223
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:238
 msgid "Say in a few words what the banner shows: it is what a recipient reads where the picture is not."
 msgstr "Indiquez en quelques mots ce que montre la bannière : c'est ce que lit le destinataire là où l'image ne s'affiche pas."
 
@@ -4435,7 +4435,7 @@ msgstr "Dossier Indésirables"
 
 # no opinion on purpose: repeating the source erases the translation another
 # app ships (neoffice-maintenance#335)
-#: frappe_webmail/webmail_api.py:4189
+#: frappe_webmail/webmail_api.py:4197
 #, fuzzy
 msgid "Standard"
 msgstr "Standard"
@@ -4623,8 +4623,8 @@ msgstr "Le Drive est injoignable. Réessayez dans un instant."
 #: frappe_webmail/attachments.py:102 frappe_webmail/attachments.py:121
 #: frappe_webmail/attachments.py:132 frappe_webmail/drive.py:87
 #: frappe_webmail/neomail_attachments.py:547
-#: frappe_webmail/neomail_attachments.py:597 frappe_webmail/webmail_api.py:4022
-#: frappe_webmail/webmail_api.py:4033
+#: frappe_webmail/neomail_attachments.py:597 frappe_webmail/webmail_api.py:4030
+#: frappe_webmail/webmail_api.py:4041
 msgid "The Drive is not installed on this instance"
 msgstr "Le Drive n'est pas installé sur cette instance"
 
@@ -4650,7 +4650,7 @@ msgstr "Le compte webmail auquel appartiennent les listes ; * pour les règles,
 msgid "The Webmail Account the message is in."
 msgstr "Le compte de messagerie web où se trouve le message."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:127
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:142
 #, python-brace-format
 msgid "The accent colour must be written as #rrggbb, for example {0}."
 msgstr "La couleur d'accent doit être saisie au format #rrggbb, par exemple {0}."
@@ -4659,16 +4659,16 @@ msgstr "La couleur d'accent doit être saisie au format #rrggbb, par exemple {0}
 msgid "The address"
 msgstr "L'adresse"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:168
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:183
 #, python-brace-format
 msgid "The address for everyone must be an e-mail address, for example {0}."
 msgstr "L'adresse pour tout le monde doit être une adresse e-mail, par exemple {0}."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:205
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:220
 msgid "The address of the banner's link must start with https://"
 msgstr "L'adresse du lien de la bannière doit commencer par https://"
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:160
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:175
 msgid "The address of the call to action must start with https://"
 msgstr "L'adresse de l'appel à l'action doit commencer par https://"
 
@@ -4696,16 +4696,16 @@ msgstr "La pièce jointe n’a pas pu être envoyée aux scans de documents."
 msgid "The automation could not be created — see the message above."
 msgstr "L'automatisation n'a pas pu être créée — voir le message ci-dessus."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:217
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:232
 msgid "The banner must be a PNG, JPEG or GIF picture among this instance's public files (not private): everyone who writes with this signature shows it."
 msgstr "La bannière doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : tous ceux qui écrivent avec cette signature l'afficheront."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:141
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:156
 #, python-brace-format
 msgid "The banner width must be between {0} and {1} pixels."
 msgstr "La largeur de la bannière doit être comprise entre {0} et {1} pixels."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:135
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:150
 #, python-brace-format
 msgid "The base font size must be between {0} and {1} pixels."
 msgstr "La taille de la police de base doit être comprise entre {0} et {1} pixels."
@@ -4802,7 +4802,7 @@ msgstr "Le dossier dans lequel il attend."
 msgid "The list of senders is full."
 msgstr "La liste des expéditeurs est pleine."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:138
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:153
 #, python-brace-format
 msgid "The logo width must be between {0} and {1} pixels."
 msgstr "La largeur du logo doit être comprise entre {0} et {1} pixels."
@@ -4970,7 +4970,7 @@ msgstr "Le scan de document n'a pas pu être créé"
 msgid "The sending server wants another login ID than the one the mailbox is read with, as a sending relay with an account of its own does."
 msgstr "Le serveur sortant demande un autre identifiant de connexion que celui avec lequel la boîte est consultée, comme c'est le cas d'un relais d'envoi disposant de son propre compte."
 
-#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:189
+#: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.py:204
 msgid "The signature logo must be a PNG, JPEG or GIF picture among this instance's public files (not private): everyone who writes with this signature shows it."
 msgstr "Le logo de signature doit être une image PNG, JPEG ou GIF parmi les fichiers publics de cette instance (et non privés) : toutes les personnes qui écrivent avec cette signature l'affichent."
 
@@ -5054,8 +5054,8 @@ msgstr "Cette boîte ne peut envoyer qu'avec sa propre adresse."
 msgid "This message"
 msgstr "Ce message"
 
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:195
-#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:198
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:200
+#: frappe_webmail/frappe_webmail/page/neomail/neomail.py:203
 #: frappe_webmail/mailcraft_jmap.py:1415 frappe_webmail/neomail_share.py:191
 msgid "This message cannot be found."
 msgstr "Ce message est introuvable."
@@ -5124,7 +5124,7 @@ msgid "This signature has nothing a recipient could be shown."
 msgstr "Cette signature ne contient rien qu'un destinataire puisse voir."
 
 #: frappe_webmail/frappe_webmail/doctype/email_signature/email_signature.py:49
-#: frappe_webmail/webmail_api.py:2617
+#: frappe_webmail/webmail_api.py:2625
 msgid "This signature is too large."
 msgstr "Cette signature est trop volumineuse."
 
@@ -5293,7 +5293,7 @@ msgstr "Source d'e-mail fiable"
 msgid "Trusted Sources"
 msgstr "Sources fiables"
 
-#: frappe_webmail/webmail_api.py:3359
+#: frappe_webmail/webmail_api.py:3367
 msgid "Trusted sources feature is not available. Please update the Webmail Account DocType."
 msgstr "La fonctionnalité des sources fiables n'est pas disponible. Veuillez mettre à jour le DocType Webmail Account."
 
@@ -5486,11 +5486,11 @@ msgstr "La messagerie fait partie du bureau : votre compte n'y a pas accès."
 #: frappe_webmail/frappe_webmail/doctype/email_signature_social_link/email_signature_social_link.json:17
 #: frappe_webmail/frappe_webmail/doctype/email_signature_template/email_signature_template.json:223
 #: frappe_webmail/signatures.py:819 frappe_webmail/signatures.py:827
-#: frappe_webmail/tests/test_signature_builder.py:105
-#: frappe_webmail/tests/test_signatures.py:245
-#: frappe_webmail/tests/test_signatures.py:548
-#: frappe_webmail/tests/test_signatures.py:616
-#: frappe_webmail/tests/test_signatures.py:859
+#: frappe_webmail/tests/test_signature_builder.py:106
+#: frappe_webmail/tests/test_signatures.py:246
+#: frappe_webmail/tests/test_signatures.py:549
+#: frappe_webmail/tests/test_signatures.py:617
+#: frappe_webmail/tests/test_signatures.py:860
 msgid "Website"
 msgstr ""
 
@@ -5811,15 +5811,15 @@ msgstr "e-mails sélectionnés"
 #: frappe_webmail/webmail_api.py:723 frappe_webmail/webmail_api.py:854
 #: frappe_webmail/webmail_api.py:1109 frappe_webmail/webmail_api.py:1135
 #: frappe_webmail/webmail_api.py:1168 frappe_webmail/webmail_api.py:1258
-#: frappe_webmail/webmail_api.py:1375 frappe_webmail/webmail_api.py:1420
-#: frappe_webmail/webmail_api.py:1530 frappe_webmail/webmail_api.py:1847
-#: frappe_webmail/webmail_api.py:1981 frappe_webmail/webmail_api.py:2004
-#: frappe_webmail/webmail_api.py:2020 frappe_webmail/webmail_api.py:2038
-#: frappe_webmail/webmail_api.py:2068 frappe_webmail/webmail_api.py:2089
-#: frappe_webmail/webmail_api.py:2119 frappe_webmail/webmail_api.py:2150
-#: frappe_webmail/webmail_api.py:2229 frappe_webmail/webmail_api.py:2330
-#: frappe_webmail/webmail_api.py:2881 frappe_webmail/webmail_api.py:3176
-#: frappe_webmail/webmail_api.py:3278
+#: frappe_webmail/webmail_api.py:1375 frappe_webmail/webmail_api.py:1423
+#: frappe_webmail/webmail_api.py:1533 frappe_webmail/webmail_api.py:1850
+#: frappe_webmail/webmail_api.py:1984 frappe_webmail/webmail_api.py:2007
+#: frappe_webmail/webmail_api.py:2023 frappe_webmail/webmail_api.py:2041
+#: frappe_webmail/webmail_api.py:2071 frappe_webmail/webmail_api.py:2092
+#: frappe_webmail/webmail_api.py:2122 frappe_webmail/webmail_api.py:2153
+#: frappe_webmail/webmail_api.py:2232 frappe_webmail/webmail_api.py:2335
+#: frappe_webmail/webmail_api.py:2889 frappe_webmail/webmail_api.py:3184
+#: frappe_webmail/webmail_api.py:3286
 msgid "imapclient package is not installed"
 msgstr "Le paquet imapclient n'est pas installé"
 
@@ -6100,7 +6100,7 @@ msgstr "{0} se connecte une fois chez {1}, depuis « Mon courrier » : Neoffi
 msgid "{0} unread"
 msgstr "{0} non lus"
 
-#: frappe_webmail/attachments.py:256 frappe_webmail/webmail_api.py:3005
+#: frappe_webmail/attachments.py:256 frappe_webmail/webmail_api.py:3013
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr ""
