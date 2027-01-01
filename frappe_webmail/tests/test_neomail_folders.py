@@ -239,3 +239,33 @@ class TestNeomailFolders(FrappeTestCase):
 		with self.assertRaises(JmapError) as refused:
 			self._set(FoldersServer(), create="New")
 		self.assertEqual(refused.exception.type, "invalidArguments")
+
+	def test_a_colleague_s_done_makes_the_archive_a_shared_mailbox_has_not(self):
+		# 01.01.2027: « Done » said so on the colleague's screen, the folder was refused and the message stayed in the Inbox
+		server = FoldersServer()
+		made = self._set(server, user=SHARED, create={"n9": {"name": "Archive", "parentId": None}})
+		self.assertEqual(made["created"], {"n9": {"id": mailbox_id("Archive")}})
+		self.assertIn("Archive", server.folders)
+		# once there, it is the owner's as any other folder is
+		with self.assertRaises(JmapError) as refused:
+			self._set(server, user=SHARED, create={"n9": {"name": "Archive", "parentId": None}})
+		self.assertEqual(refused.exception.type, "forbidden")
+
+	def test_nothing_else_of_a_shared_mailbox_is_set_up_by_a_colleague(self):
+		archive, film = {"name": "Archive", "parentId": None}, mailbox_id("Projects/Film")
+		asked = (
+			{"create": {"n": {"name": "Archive", "parentId": film}}},
+			{"create": {"n": {"name": "Archives of 2026", "parentId": None}}},
+			{"create": {"n": archive, "m": {"name": "New", "parentId": None}}},
+			{"create": {"n": archive}, "update": {film: {"name": "Cinema"}}},
+			{"create": {"n": archive}, "destroy": [film]},
+		)
+		for args in asked:
+			server = FoldersServer()
+			before = set(server.folders)
+			with self.subTest(args=args), self.assertRaises(JmapError) as refused:
+				self._set(server, user=SHARED, **args)
+			self.assertEqual(refused.exception.type, "forbidden")
+			self.assertEqual(set(server.folders), before)
+		with self.assertRaises(JmapError):
+			self._set(FoldersServer(), user=PORTAL, create={"n": archive})

@@ -9,7 +9,8 @@ once). NeoMail itself (its folder pane and its Folder tab, in the desk and in Ne
 folders with JMAP's `Mailbox/set` (`mailbox_set`, a method of the facade, mailcraft_jmap), under the same rules.
 
 The mailbox is named as NeoMail's state names it, by its address, and the folder by NeoMail's id of it (the facade's
-`mailbox_id`). A mailbox of the person's own only: one shared with them is set up by its owner. A special folder (the
+`mailbox_id`). A mailbox of the person's own only: one shared with them is set up by its owner, but for its Archive, made as
+the first message is marked as done by any of them (`_shared_for_its_archive`). A special folder (the
 Inbox, Sent, Drafts, Trash, Junk and Archive, as the facade gives NeoMail their roles) keeps its name and its place, and
 only Trash and Junk are emptied.
 """
@@ -30,6 +31,8 @@ from frappe_webmail.mailcraft_jmap import (
 ACTIONS = ("create", "rename", "delete", "empty", "read")
 # The roles of the folders that are emptied, for good (the webmail's names of them)
 EMPTIED = ("trash", "spam")
+# The name NeoMail makes the Archive with (FolderKind::Archive), which gives the folder its role (webmail.USUAL_NAMES)
+ARCHIVE = "Archive"
 # The longest name a folder is given here
 MAX_NAME = 200
 # What a Mailbox/set changes of a folder: its name and its parent; what it lets be (answered, not applied)
@@ -96,6 +99,24 @@ def _own(address):
 	frappe.throw(_("That mailbox isn't one of yours."), frappe.PermissionError)
 
 
+def _shared_for_its_archive(address, args):
+	"""The Webmail Account of `address`, shared with the person, when all a Mailbox/set asks is its Archive and it has none
+	yet; else None. « Done » moves a message to the Archive, which NeoMail makes as the first one is marked: refused to a
+	colleague, the message was said done on their screen and stayed in everybody's Inbox (01.01.2027)."""
+	create = args.get("create")
+	if args.get("update") or args.get("destroy") or not isinstance(create, dict) or len(create) != 1:
+		return None
+	asked = next(iter(create.values()))
+	if not isinstance(asked, dict) or asked.get("name") != ARCHIVE or asked.get("parentId") is not None:
+		return None
+	for row in webmail.get_accounts() or []:
+		if row.get("is_shared") and (row.get("email") or "").strip().lower() == address.strip().lower():
+			account = webmail.get_account(row["name"])
+			roles = _roles(account, webmail.get_folders(account.name))
+			return None if "archive" in roles.values() else account
+	return None
+
+
 def _roles(account, listed):
 	"""{folder: role} of the mailbox's special folders, as the facade gives NeoMail their roles (mailbox_get): the
 	account's own folder settings, else what the server marks, the Inbox at least."""
@@ -119,8 +140,8 @@ class _Refused(Exception):
 
 def mailbox_set(args):
 	"""Mailbox/set (RFC 8621 §2.5): NeoMail makes, renames, moves and deletes the folders of the person's own mailbox on
-	its IMAP server, under `act`'s rules (a mailbox shared with them is set up by its owner, a special folder keeps its
-	name and its place, a name holds no separator). The creations first, then the updates, then the destructions (RFC
+	its IMAP server, under `act`'s rules (a mailbox shared with them is set up by its owner, its first Archive apart, a
+	special folder keeps its name and its place, a name holds no separator). The creations first, then the updates, then the destructions (RFC
 	8620 §5.3); a folder made by the same call is named in a `parentId` by `#` and its creation id.
 
 	A mailbox id names the folder's place (`mailbox_id` of its path): a folder renamed or moved has another id, which
@@ -133,7 +154,9 @@ def mailbox_set(args):
 	try:
 		own = _own(address)
 	except frappe.PermissionError as e:
-		raise JmapError("forbidden", str(e)) from None
+		own = _shared_for_its_archive(address, args)
+		if not own:
+			raise JmapError("forbidden", str(e)) from None
 	create, update, destroy = args.get("create") or {}, args.get("update") or {}, args.get("destroy") or []
 	if not isinstance(create, dict) or not isinstance(update, dict) or not isinstance(destroy, list):
 		raise JmapError("invalidArguments", "create and update are objects, destroy is a list")
