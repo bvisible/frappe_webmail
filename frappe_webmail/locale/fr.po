@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Frappe Webmail VERSION\n"
 "Report-Msgid-Bugs-To: hello@neoservice.ai\n"
-"POT-Creation-Date: 2026-12-31 10:44+0000\n"
+"POT-Creation-Date: 2027-01-02 10:15+0000\n"
 "PO-Revision-Date: 2026-01-25 15:22+0034\n"
 "Last-Translator: hello@neoservice.ai\n"
 "Language: fr\n"
@@ -110,7 +110,7 @@ msgstr "Lien affiché sous les coordonnées. Il doit avoir à la fois un libell�
 msgid "A mailbox cannot be renamed."
 msgstr "Une boîte mail ne peut pas être renommée."
 
-#: frappe_webmail/neomail_folders.py:94
+#: frappe_webmail/neomail_folders.py:97
 msgid "A mailbox shared with you is set up by its owner."
 msgstr "Une boîte partagée avec vous est configurée par son propriétaire."
 
@@ -174,7 +174,7 @@ msgstr "Une signature ne peut pas être attribuée à une autre personne."
 msgid "A small picture before each number and address, in place of its label."
 msgstr "Une petite icône devant chaque numéro et adresse, à la place de son libellé."
 
-#: frappe_webmail/neomail_folders.py:62
+#: frappe_webmail/neomail_folders.py:65
 msgid "A special folder keeps its name and its place."
 msgstr "Un dossier spécial garde son nom et sa place."
 
@@ -2033,7 +2033,7 @@ msgstr "Georgia"
 msgid "German"
 msgstr "Allemand"
 
-#: frappe_webmail/neomail_folders.py:60
+#: frappe_webmail/neomail_folders.py:63
 #, python-brace-format
 msgid "Give the folder a name, without « {0} »."
 msgstr "Donnez un nom au dossier, sans « {0} »."
@@ -3341,7 +3341,7 @@ msgstr "Une fois connectée, {0} lira aussi cette boîte. La connecter maintenan
 msgid "One model for each group of people: give it to roles, a user group, a department or the whole company. Each person gets it filled from their own record."
 msgstr "Un modèle par groupe de personnes : attribuez-le à des rôles, à un groupe d'utilisateurs, à un département ou à toute la société. Chaque personne le reçoit rempli à partir de sa propre fiche."
 
-#: frappe_webmail/neomail_folders.py:75
+#: frappe_webmail/neomail_folders.py:78
 msgid "Only Trash and Junk Email are emptied."
 msgstr "Seuls les dossiers Éléments supprimés et Courrier indésirable peuvent être vidés."
 
@@ -4608,11 +4608,11 @@ msgstr "Texte seul"
 msgid "That did not work — please try again."
 msgstr "Cela n'a pas fonctionné — veuillez réessayer."
 
-#: frappe_webmail/neomail_folders.py:54
+#: frappe_webmail/neomail_folders.py:57
 msgid "That mailbox has no such folder."
 msgstr "Cette boîte ne contient pas ce dossier."
 
-#: frappe_webmail/neomail_folders.py:96
+#: frappe_webmail/neomail_folders.py:99
 msgid "That mailbox isn't one of yours."
 msgstr "Cette boîte n’est pas l’une des vôtres."
 
@@ -5367,7 +5367,7 @@ msgstr "Souligné"
 msgid "Unknown OAuth provider"
 msgstr "Fournisseur OAuth inconnu"
 
-#: frappe_webmail/neomail_folders.py:49
+#: frappe_webmail/neomail_folders.py:52
 msgid "Unknown folder action."
 msgstr "Action de dossier inconnue."
 
